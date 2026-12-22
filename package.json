@@ -1,0 +1,14 @@
+{
+  "name": "csolar",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.63.0",
+    "eslint": "^10.3.0",
+    "globals": "^17.6.0",
+    "playwright-bdd": "^10.0.0"
+  }
+}

@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_DATABASE: csolar_test
+          MARIADB_USER: csolar
+          MARIADB_PASSWORD: csolar-test
+          MARIADB_RANDOM_ROOT_PASSWORD: "1"
+        ports:
+          - 33060:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: composer install --no-interaction --no-progress
+      - run: npm ci
+      - run: uv sync --locked
+      - run: npm install --global codecharta-analysis@2.5.0
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: .githooks/pre-push
+      - name: Audit PHP dependencies
+        run: composer audit
+      - name: Audit JavaScript dependencies
+        run: npm audit --audit-level=high
+      - name: Audit Python dependencies
+        run: |
+          uv export --locked --no-hashes --output-file requirements-audit.txt
+          uvx pip-audit --disable-pip --no-deps --requirement requirements-audit.txt

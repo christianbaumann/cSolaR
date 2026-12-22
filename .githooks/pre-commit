@@ -1,0 +1,26 @@
+#!/bin/bash
+# Runs only the checks the staged files need. Database and browser tests run in pre-push.
+# Enabled with the other hooks: git config core.hooksPath .githooks
+# Read the index before checks.sh drops GIT_INDEX_FILE, which "git commit <path>" sets.
+staged=$(git -c core.quotepath=off diff --cached --name-only)
+. "$(dirname "$0")/checks.sh"
+
+python=0 php=0 js=0 limits=0
+while IFS= read -r path; do
+  case "$path" in
+    *.py) python=1 limits=1 ;;
+    pyproject.toml | uv.lock | contract/* | *.feature | .githooks/commit-msg | third_party/gitmoji/*) python=1 ;;
+    *.php) php=1 limits=1 ;;
+    composer.json | composer.lock | phpstan.neon | phpunit.xml) php=1 ;;
+    *.js | *.mjs) js=1 limits=1 ;;
+    package.json | package-lock.json) js=1 ;;
+    .codecharta.yml) limits=1 ;;
+  esac
+done <<EOF_STAGED
+$staged
+EOF_STAGED
+
+if [ "$limits" = 1 ]; then check_limits || exit 1; fi
+if [ "$python" = 1 ]; then check_python || exit 1; fi
+if [ "$php" = 1 ]; then check_php || exit 1; fi
+if [ "$js" = 1 ]; then check_js || exit 1; fi

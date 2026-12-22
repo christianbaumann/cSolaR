@@ -1,0 +1,25 @@
+# Quality gate, run by `ccsh gate` in the git hooks and in CI.
+# .gitignore'd folders (vendor, node_modules, .venv) are not analysed.
+
+analysers:
+  unifiedparser:
+    include-build-folders: true
+    exclude:
+      - "^/?([.]agents|third_party)/"
+  dependencyparser:
+    include-build-folders: true
+    include-tests: true
+    exclude:
+      - "^/?([.]agents|third_party)/"
+
+metrics:
+  rloc: {error: {max: 400}}
+  max_complexity_per_function: {error: {max: 10}}
+  max_parameters_per_function: {error: {max: 4}}
+  max_rloc_per_function: {error: {max: 10}}
+
+dependencies:
+  cyclesBetweenFiles:
+    severity: error
+  cyclesInsideFiles:
+    severity: error

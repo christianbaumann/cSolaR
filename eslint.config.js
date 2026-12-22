@@ -1,0 +1,9 @@
+import js from '@eslint/js';
+import globals from 'globals';
+
+export default [
+  { ignores: ['.agents/', '.features-gen/', 'vendor/', '.venv/', 'web/public/assets/vendor/'] },
+  js.configs.recommended,
+  { languageOptions: { globals: globals.node } },
+  { files: ['web/public/**/*.js'], languageOptions: { globals: globals.browser } },
+];

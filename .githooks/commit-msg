@@ -1,0 +1,79 @@
+#!/bin/bash
+# Commit message gate: the subject needs a gitmoji from the vendored list.
+#
+#   <gitmoji> <Message>
+#   <gitmoji> (scope): <Message>
+#
+# fixup! and squash! subjects pass, because a squash removes them. No other subject rule is checked.
+# Enabled with the other hooks: git config core.hooksPath .githooks
+#
+# Bash builtins only. LC_ALL=C compares the emoji byte
+# by byte and keeps [a-z] to lowercase ASCII.
+export LC_ALL=C
+
+list=third_party/gitmoji/gitmojis.json
+# U+FE0F, which some editors leave out.
+selector=$'\xef\xb8\x8f'
+
+fail() {
+  echo "commit-msg: $1" >&2
+  exit 1
+}
+
+[ -f "$list" ] || fail "the gitmoji list is missing: $list"
+
+# git sets GIT_EDITOR=: when no editor runs, as with -m and -F. Git then keeps a '#' line as
+# written, so it can be the subject. A direct call has no such value and skips comments.
+comments=1
+[ "${GIT_EDITOR-}" = : ] && comments=0
+
+subject=
+while IFS= read -r line || [ -n "$line" ]; do
+  line=${line%$'\r'}
+  if [ "$comments" = 1 ]; then
+    # Git cuts the scissors line and everything below it.
+    case "$line" in
+      '# '*' >8 '*) break ;;
+      '#'*) continue ;;
+    esac
+  fi
+  if [[ $line =~ [^[:space:]] ]]; then
+    subject=$line
+    break
+  fi
+done <"$1"
+
+case "$subject" in 'fixup! '* | 'squash! '*) exit 0 ;; esac
+
+token=${subject%% *}
+entry='"emoji": *"([^"]+)"'
+listed=0
+known=0
+while IFS= read -r line || [ -n "$line" ]; do
+  [[ $line =~ $entry ]] || continue
+  listed=1
+  emoji=${BASH_REMATCH[1]}
+  if [ "${token%"$selector"}" = "${emoji%"$selector"}" ]; then
+    known=1
+    break
+  fi
+done <"$list"
+
+[ "$listed" = 1 ] || fail "no gitmoji found in $list"
+
+# A message that starts with a bracket is read as a scope.
+opens_scope='^[^ ]+ \('
+if [[ $subject =~ $opens_scope ]]; then
+  form='^[^ ]+ \([a-z0-9]+(-[a-z0-9]+)*\): [^[:space:]]'
+else
+  form='^[^ ]+ [^[:space:]]'
+fi
+
+if [ "$known" = 1 ] && [[ $subject =~ $form ]]; then
+  exit 0
+fi
+
+fail "the subject needs a gitmoji from $list, in one of these forms:
+  <gitmoji> <Message>
+  <gitmoji> (scope): <Message>
+Rejected subject: $subject"
