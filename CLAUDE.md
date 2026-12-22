@@ -1,39 +1,50 @@
-# cSolaR
+# CLAUDE.md
 
-Setup, hooks, limits and ingest contract: see `README.md`.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Layout
+Setup, hooks, limits and server configuration: see `README.md`.
 
-| Path | Content |
-|---|---|
-| `contract/` | ingest JSON schema and examples; change both together |
-| `web/public/` | document root: pages and API endpoints |
-| `web/src/` | domain, storage, auth; not reachable over HTTP |
-| `collector/`, `tools/` | Python collector and one-time tools |
-| `features/` | Gherkin scenarios |
-| `tests/` | `python/` (pytest, pytest-bdd), `php/Unit`, `php/Db`, `js/*.test.js`, `e2e/steps` |
+## Commands
+
+No build step. Database tests and `pre-push` need `docker compose up -d --wait`
+(`docker compose down` when done; the instance is shared by all worktrees).
+
+| Purpose | All | Single test |
+|---|---|---|
+| Everything, as CI does | `.githooks/pre-push` | |
+| pytest | `uv run pytest` | `uv run pytest tests/python/test_contract.py::test_schema_is_well_formed`, `-k rejected` |
+| PHPUnit unit | `vendor/bin/phpunit` | `vendor/bin/phpunit --filter testReadsAValue` |
+| PHPUnit database | `vendor/bin/phpunit --testsuite db` | add `--filter` |
+| node:test | `node --test "tests/js/**/*.test.js"` | `node --test --test-name-pattern=<name> <file>` |
+| Playwright | `npx bddgen && npx playwright test` | `npx playwright test -g "<scenario>"` after `npx bddgen` |
+
+Lint: `uv run ruff check .`, `uv run ruff format --check .`, `vendor/bin/phpstan analyse`,
+`npx eslint .`, `ccsh gate` (size, complexity, cycles).
+
+## Architecture
+
+The portal is not built yet; this is the frame new code fits into.
+
+- A Python collector at home reads Home Assistant (inverter) and evcc (car) and pushes to the
+  website, which cannot reach the home network. It buffers while offline.
+- One write path: collector, CSV history import and gap fill all POST to `api/ingest.php` with
+  `X-Api-Token`. `contract/ingest.schema.json` defines the body; change schema and
+  `contract/examples/` together.
+- Upserts are idempotent: the same key overwrites only the fields present. Senders calculate the
+  5-minute averages; the server only stores.
+- Web: `web/public/` is the document root (pages, one PHP file per API endpoint). Domain, storage
+  and auth live in `web/src/`, not reachable over HTTP. Hexagonal core, typed errors.
+- Production has no Composer: `web/` is uploaded as is. Classes under `CSolar\` load through
+  `web/src/bootstrap.php`; no runtime PHP dependencies. Target PHP 8.3 and MariaDB 10.11.
+- Watts, kWh and UTC in storage; Europe/Berlin and German on screen; `days` are local dates.
+  Grid negative = feed-in, battery negative = charging.
 
 ## Rules
 
-- Production has no Composer or build step: `web/` is uploaded as is. Classes under `CSolar\` load
-  through `web/src/bootstrap.php`; runtime PHP dependencies are not available.
-- Server code targets PHP 8.3 and MariaDB 10.11.
-- The settings file is `web/src/config.php` (read through `CSolar\Settings`). Do not add a
-  `Config.php` next to it: macOS ignores case.
-- Storage is watts and UTC; screen is Europe/Berlin and German.
+- The settings file is `web/src/config.php` (read through `CSolar\Settings`). No `Config.php` next
+  to it: macOS ignores case.
 - Site-specific facts live in `local/` (git-ignored). Never commit them, secrets or household data.
-- Hexagonal core, typed errors, timeouts on anything that can hang.
-
-## Process
-
-- Per slice: Gherkin scenarios approved by the user before code, then test first.
-- Browser scenarios are tagged `@web` (playwright-bdd, steps in `tests/e2e/steps`). Untagged
-  feature files run with pytest-bdd from `tests/python`.
-- No test retries. Lowest pyramid layer, one test per failure mode.
+- Per slice: Gherkin scenarios approved by the user before code, then test first. No test retries.
+- Browser scenarios are tagged `@web` (steps in `tests/e2e/steps`). Untagged feature files run
+  with pytest-bdd from `tests/python`.
 - Gitmoji commit subjects. One commit per slice including docs.
-
-## Checks
-
-`.githooks/pre-push` runs everything (needs `docker compose up -d --wait`). Single tools:
-`uv run pytest`, `vendor/bin/phpunit`, `vendor/bin/phpstan analyse`, `npx eslint .`,
-`ccsh gate`.
