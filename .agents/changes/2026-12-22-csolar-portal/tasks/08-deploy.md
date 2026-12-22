@@ -25,6 +25,7 @@ Commit subject: `🚀 Publish the website by FTPS`
 * [ ] User steps in the host control panel (see `local/site.md`): Let's Encrypt, PHP 8.3, database; note the shown versions
 * [ ] Upload `web/` with required TLS; keep the server config file untouched; credentials outside git
 * [ ] Redirect to HTTPS and route the site path to `public/`
+* [ ] Check an oversized ingest body on the host; if it replies 200 with a PHP warning, reject large `Content-Length` with a rewrite rule (413) in `web/public/api/.htaccess`; block access to `.user.ini`
 * [ ] Document schema setup and account creation in phpMyAdmin
 
 ## Verification
