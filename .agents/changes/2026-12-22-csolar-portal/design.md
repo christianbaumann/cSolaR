@@ -127,10 +127,13 @@ web/sql/            numbered schema files, applied in phpMyAdmin
 - **Payload:** `live` (latest snapshot), `buckets` (5-min averages), `days` (daily kWh); all optional
 - **Idempotent upsert:** same key overwrites only the fields that are present; sending twice changes nothing
 - **Live data:** house and car values each keep their own timestamp; a source missing from a payload keeps its values and old timestamp, so readers can tell they are stale
+- **Car charge level:** keeps its own timestamp; not sent while unplugged, the portal shows the last plugged-in value with its time; a collector setting switches it off, since not everybody has a source for it (evcc reads it from Tibber here)
+- **Live order:** a snapshot older than the stored one is ignored; one more than 5 minutes in the future rejects the request
+- **Requests:** stored completely or not at all; at most 1 MiB
 - **5-min values:** the sender calculates them; the server only stores
 - **Units:** watts and UTC in storage, Europe/Berlin on screen; `days` are local dates
 - **Signs:** grid negative = feed-in, battery negative = charging
-- **Daily kWh:** stored value, else calculated from 5-min values
+- **Daily kWh:** stored value, else calculated from 5-min values of the Berlin day, negative values counting as zero (grid: feed-in and draw separately); a day calculated from only part of its intervals is marked incomplete; no data means unknown
 - **Self-consumption** = (PV - feed-in) / PV; **autarky** = (consumption - grid draw) / consumption
 - **CO2:** 344 g per kWh, named constant (from [another replacement portal](https://github.com/stamboly/free-power-portal-for-rct), not from RCT)
 - **Test tools:** Python: Ruff, pytest, pytest-bdd; PHP: PHPStan, PHPUnit; web: ESLint, `node --test`, Playwright with playwright-bdd; local server: `php -S` and MariaDB 10.11 in Docker

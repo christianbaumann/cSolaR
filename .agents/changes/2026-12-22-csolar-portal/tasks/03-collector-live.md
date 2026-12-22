@@ -28,6 +28,8 @@ Commit subject: `✨ (collector): Send current solar and car values every 30 s`
 * [ ] Hold the three amigos session, write the Gherkin scenarios, get approval before code
 * [ ] Store anonymised HA and evcc responses as test fixtures
 * [ ] Map both to the `live` payload behind ports; HA, evcc and HTTP adapters with timeouts
+* [ ] Unplugged car: send `charging` false and the measured power, no `soc`; a setting switches `soc` off entirely
+* [ ] An unavailable source sends none of its fields; send `live` in its own request and never replay it; the Pi clock must be NTP-synced
 
 ## Verification
 
