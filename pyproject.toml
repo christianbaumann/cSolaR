@@ -2,7 +2,7 @@
 name = "csolar"
 version = "0.1.0"
 description = "Collector and tools of the cSolaR portal"
-license = "GPL-3.0-only"
+license = "GPL-3.0-or-later"
 requires-python = ">=3.11"
 dependencies = []
 

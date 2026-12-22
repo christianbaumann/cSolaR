@@ -48,4 +48,4 @@ Copy `web/src/config.example.php` to `web/src/config.php` on the server and fill
 
 ## License
 
-[GPL-3.0](LICENSE). The gitmoji list in `third_party/gitmoji/` is MIT licensed.
+[GPL-3.0-or-later](LICENSE). The gitmoji list in `third_party/gitmoji/` is MIT licensed.

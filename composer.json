@@ -2,7 +2,7 @@
     "name": "csolar/portal",
     "description": "Self-hosted portal for a home solar system",
     "type": "project",
-    "license": "GPL-3.0-only",
+    "license": "GPL-3.0-or-later",
     "require": {
         "php": ">=8.3",
         "ext-json": "*",
