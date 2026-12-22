@@ -13,7 +13,7 @@ defined by [`contract/ingest.schema.json`](contract/ingest.schema.json), with ex
 it rejects.
 
 ```sh
-curl -H "X-Api-Token: $TOKEN" --data @contract/examples/buckets.json https://<host>/api/ingest.php
+curl -H "X-Api-Token: $TOKEN" -H "Content-Type: application/json" --data @contract/examples/buckets.json https://<host>/api/ingest.php
 ```
 
 A payload is stored completely or not at all. Sending it again changes nothing, and an absent field
@@ -29,9 +29,11 @@ and car.
 | 413 | body over 1 MiB |
 | 500 | server or configuration problem; the reason's type is in the PHP error log |
 
+A sender counts a delivery as stored only if the body is `{"status":"ok"}`.
+
 ## Development setup
 
-Needs PHP 8.3+ with `pdo_mysql`, Composer, Node 22.19+, Java, [uv](https://docs.astral.sh/uv/) and
+Needs PHP 8.3+ with `pdo_mysql` and `php-cgi`, Composer, Node 22.19+, Java, [uv](https://docs.astral.sh/uv/) and
 Docker.
 
 ```sh
@@ -66,6 +68,15 @@ complexity 10, 4 parameters, no dependency cycles.
 2. Apply the files in `web/sql/` to the database, for example in phpMyAdmin.
 3. Copy `web/src/config.example.php` to `web/src/config.php` and fill it in. Without an
    `api_token` every request is refused.
+4. Upload the dot files in `web/public/api/`. They keep PHP's own warnings out of replies.
+5. Send a body larger than the host's `post_max_size` and expect status 413 with
+   `{"error":"payload too large"}` only. With PHP as CGI or FPM these files act too late for this
+   case: if a warning appears, set `display_startup_errors` off in the host's PHP settings.
+
+```sh
+head -c 9000000 /dev/zero | curl -i -H "X-Api-Token: $TOKEN" -H "Content-Type: application/json" \
+  --data-binary @- https://<host>/api/ingest.php
+```
 
 ## License
 
