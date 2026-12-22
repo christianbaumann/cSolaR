@@ -69,6 +69,27 @@ final class CredentialsTest extends TestCase
         self::assertSame($expected, password_get_info(Password::UNKNOWN_HASH));
     }
 
+    /** Or the time of a refusal would tell which accounts exist. */
+    public function testAnUnknownUserIsCheckedAsSlowlyAsAKnownOne(): void
+    {
+        $known = $this->secondsToRefuse(Password::hash('sonnenblume-2026'));
+
+        self::assertGreaterThan($known / 2, $this->secondsToRefuse(null));
+    }
+
+    /** The fastest of three, which a busy machine disturbs least. */
+    private function secondsToRefuse(?string $hash): float
+    {
+        $times = [];
+        for ($i = 0; $i < 3; $i++) {
+            $start = hrtime(true);
+            self::assertFalse(Password::matches('x', $hash));
+            $times[] = (hrtime(true) - $start) / 1e9;
+        }
+
+        return min($times);
+    }
+
     /** @return iterable<array{string, string}> */
     public static function addresses(): iterable
     {

@@ -7,9 +7,14 @@ namespace cSolaR\Storage;
 use cSolaR\Auth\Attempts;
 use DateTimeImmutable;
 use PDO;
+use PDOException;
 
 final readonly class SqlAttempts implements Attempts
 {
+    private const int TRIES = 3;
+
+    private const string DEADLOCK = '40001';
+
     public function __construct(private PDO $pdo)
     {
     }
@@ -46,9 +51,25 @@ final readonly class SqlAttempts implements Attempts
         return (int) $statement->fetchColumn();
     }
 
-    /** @param list<mixed> $values */
-    private function run(string $sql, array $values): void
+    /**
+     * Each statement is a transaction of its own, so one the database broke off runs again.
+     *
+     * @param list<mixed> $values
+     */
+    private function run(string $sql, array $values, int $tries = self::TRIES): void
     {
-        $this->pdo->prepare($sql)->execute($values);
+        try {
+            $this->pdo->prepare($sql)->execute($values);
+        } catch (PDOException $error) {
+            $this->rethrowUnlessRetryable($error, $tries);
+            $this->run($sql, $values, $tries - 1);
+        }
+    }
+
+    private function rethrowUnlessRetryable(PDOException $error, int $tries): void
+    {
+        if ($tries <= 1 || ($error->errorInfo[0] ?? null) !== self::DEADLOCK) {
+            throw $error;
+        }
     }
 }
