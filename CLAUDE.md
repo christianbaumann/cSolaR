@@ -16,7 +16,7 @@ No build step. Database tests and `pre-push` need `docker compose up -d --wait`
 | PHPUnit unit | `vendor/bin/phpunit` | `vendor/bin/phpunit --filter testReadsAValue` |
 | PHPUnit database | `vendor/bin/phpunit --testsuite db` | add `--filter` |
 | node:test | `node --test "tests/js/**/*.test.js"` | `node --test --test-name-pattern=<name> <file>` |
-| Playwright | `npx bddgen && npx playwright test` | `npx playwright test -g "<scenario>"` after `npx bddgen` |
+| Playwright | `npx bddgen && npx playwright test --pass-with-no-tests` | `npx playwright test -g "<scenario>"` after `npx bddgen` |
 
 Lint: `uv run ruff check .`, `uv run ruff format --check .`, `vendor/bin/phpstan analyse`,
 `npx eslint .`, `ccsh gate` (size, complexity, cycles).
