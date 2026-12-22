@@ -27,6 +27,7 @@ Commit subject: `🚀 Publish the website by FTPS`
 * [ ] Redirect to HTTPS and route the site path to `public/`
 * [ ] Check an oversized ingest body on the host; if it replies 200 with a PHP warning, reject large `Content-Length` with a rewrite rule (413) in `web/public/api/.htaccess`; block access to `.user.ini`
 * [ ] Document schema setup and account creation in phpMyAdmin
+* [ ] Set the portal's base path on the server; check that the client address seen by PHP is the real one, else one visitor's failed logins block everyone
 
 ## Verification
 

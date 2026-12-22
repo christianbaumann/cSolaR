@@ -26,6 +26,7 @@ Commit subject: `✨ (ui): Add responsive German app shell, installable on phone
 * [ ] Hold the three amigos session, write the Gherkin scenarios, get approval before code
 * [ ] Build layout, navigation, colour and type tokens, one slot per widget, vendored ECharts
 * [ ] Add PWA manifest and a service worker without data cache
+* [ ] Every new page requires login; keep logout as a button; manifest and icons load without login; style the login page
 
 ## Verification
 

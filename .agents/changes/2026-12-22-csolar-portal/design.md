@@ -65,6 +65,9 @@ Reference for behaviour: [portal end user manual](https://www.rct-power.com/en/p
 - **Decision:** Several household accounts, created by script; all see the same data; admin resets passwords.
 - **Reason:** Small closed user group.
 - **Trade-offs:** No registration, password mail, or roles.
+- **Login:** lasts 90 days, renewed on use; sessions live in the database, not in files below the existing website's document root; a newly set password ends that user's logins
+- **Failed logins:** after 10 from one connection within 15 minutes, further tries are refused (no delay, parallel guessing would get around it); this also blocks household members at home who are not logged in
+- **Passwords:** at least 12 characters, no composition rules
 
 ### First release
 
