@@ -104,7 +104,7 @@ Reference for behaviour: [portal end user manual](https://www.rct-power.com/en/p
 
 ### License
 
-- **Decision:** Open source under GPL-3.0.
+- **Decision:** Open source under GPL-3.0-or-later.
 - **Reason:** Changes to distributed copies must stay open.
 - **Trade-offs:** MIT and Apache-2.0 rejected (allow closed derivatives).
 
@@ -126,6 +126,7 @@ web/sql/            numbered schema files, applied in phpMyAdmin
 - **One write path:** collector, CSV import and gap fill send to `api/ingest.php`, token in header `X-Api-Token`
 - **Payload:** `live` (latest snapshot), `buckets` (5-min averages), `days` (daily kWh); all optional
 - **Idempotent upsert:** same key overwrites only the fields that are present; sending twice changes nothing
+- **Live data:** house and car values each keep their own timestamp; a source missing from a payload keeps its values and old timestamp, so readers can tell they are stale
 - **5-min values:** the sender calculates them; the server only stores
 - **Units:** watts and UTC in storage, Europe/Berlin on screen; `days` are local dates
 - **Signs:** grid negative = feed-in, battery negative = charging

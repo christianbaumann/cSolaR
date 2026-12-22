@@ -1,5 +1,6 @@
 ---
 id: 01
+status: done
 dependencies: []
 ---
 
