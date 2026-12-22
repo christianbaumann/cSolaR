@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cSolaR data source options</title>
+<style>body{font-family:system-ui,sans-serif;max-width:1150px;margin:2rem auto;padding:0 1rem}img{max-width:100%;height:auto}</style></head>
+<body><h1>Question 1: Where does the collector get its data?</h1>
+<p>Dashed arrow with "?": not known if evcc reads the inverter.</p>
+<section><h2>A) Collector reads HA API and evcc API (recommended)</h2><img src="option-a.drawio.png" alt="A) Collector reads HA API and evcc API (recommended)"><ul><li>No new connection to the inverter</li><li>Con: stops if HA stops; only values that the HA integration exposes</li></ul></section>
+<section><h2>B) Collector reads inverter directly and evcc API</h2><img src="option-b.drawio.png" alt="B) Collector reads inverter directly and evcc API"><ul><li>Independent of HA, all inverter values</li><li>Con: one more client on the inverter; safety not documented</li></ul></section>
+<section><h2>C) Home Assistant pushes by itself</h2><img src="option-c.drawio.png" alt="C) Home Assistant pushes by itself"><ul><li>No separate program</li><li>Con: weak retry and buffering; not the program that you asked for</li></ul></section>
+</body></html>
