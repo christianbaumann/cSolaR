@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace CSolar\Tests\Unit;
+namespace cSolaR\Tests\Unit;
 
-use CSolar\Settings;
-use CSolar\SettingsError;
+use cSolaR\Settings;
+use cSolaR\SettingsError;
 use PHPUnit\Framework\TestCase;
 
 final class SettingsTest extends TestCase

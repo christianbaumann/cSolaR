@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace CSolar\Tests\Db;
+namespace cSolaR\Tests\Db;
 
-use CSolar\Settings;
-use CSolar\Storage\Database;
+use cSolaR\Settings;
+use cSolaR\Storage\Database;
 use PHPUnit\Framework\TestCase;
 
 final class DatabaseTest extends TestCase

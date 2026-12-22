@@ -14,7 +14,7 @@
         "phpunit/phpunit": "^12.5"
     },
     "autoload": {
-        "psr-4": { "CSolar\\": "web/src/" }
+        "psr-4": { "cSolaR\\": "web/src/" }
     },
     "config": {
         "platform": { "php": "8.3.0" },

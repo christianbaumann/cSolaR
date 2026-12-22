@@ -34,14 +34,14 @@ The portal is not built yet; this is the frame new code fits into.
   5-minute averages; the server only stores.
 - Web: `web/public/` is the document root (pages, one PHP file per API endpoint). Domain, storage
   and auth live in `web/src/`, not reachable over HTTP. Hexagonal core, typed errors.
-- Production has no Composer: `web/` is uploaded as is. Classes under `CSolar\` load through
+- Production has no Composer: `web/` is uploaded as is. Classes under `cSolaR\` load through
   `web/src/bootstrap.php`; no runtime PHP dependencies. Target PHP 8.3 and MariaDB 10.11.
 - Watts, kWh and UTC in storage; Europe/Berlin and German on screen; `days` are local dates.
   Grid negative = feed-in, battery negative = charging.
 
 ## Rules
 
-- The settings file is `web/src/config.php` (read through `CSolar\Settings`). No `Config.php` next
+- The settings file is `web/src/config.php` (read through `cSolaR\Settings`). No `Config.php` next
   to it: macOS ignores case.
 - Site-specific facts live in `local/` (git-ignored). Never commit them, secrets or household data.
 - Per slice: Gherkin scenarios approved by the user before code, then test first. No test retries.

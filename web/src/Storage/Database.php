@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace CSolar\Storage;
+namespace cSolaR\Storage;
 
-use CSolar\Settings;
+use cSolaR\Settings;
 use PDO;
 use PDOException;
 

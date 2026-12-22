@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace CSolar;
+namespace cSolaR;
 
 final readonly class Settings
 {
