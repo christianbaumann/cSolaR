@@ -29,6 +29,6 @@ $staged
 EOF_STAGED
 
 if [ "$limits" = 1 ]; then check_limits || exit 1; fi
-if [ "$python" = 1 ]; then check_python || exit 1; fi
+if [ "$python" = 1 ]; then check_python -m "not db" || exit 1; fi
 if [ "$php" = 1 ]; then check_php || exit 1; fi
 if [ "$js" = 1 ]; then check_js || exit 1; fi

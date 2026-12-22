@@ -23,13 +23,14 @@ Lint: `uv run ruff check .`, `uv run ruff format --check .`, `vendor/bin/phpstan
 
 ## Architecture
 
-The portal is not built yet; this is the frame new code fits into.
+Only ingest and storage are built; the rest of this is the frame new code fits into.
 
 - A Python collector at home reads Home Assistant (inverter) and evcc (car) and pushes to the
   website, which cannot reach the home network. It buffers while offline.
 - One write path: collector, CSV history import and gap fill all POST to `api/ingest.php` with
   `X-Api-Token`. `contract/ingest.schema.json` defines the body; change schema and
-  `contract/examples/` together.
+  `contract/examples/` together. Production validates in PHP (`web/src/Domain/Contract/`), not from
+  the schema: change both, with one file in `contract/invalid/` per constraint.
 - Upserts are idempotent: the same key overwrites only the fields present. Senders calculate the
   5-minute averages; the server only stores.
 - Web: `web/public/` is the document root (pages, one PHP file per API endpoint). Domain, storage
@@ -47,4 +48,6 @@ The portal is not built yet; this is the frame new code fits into.
 - Per slice: Gherkin scenarios approved by the user before code, then test first. No test retries.
 - Browser scenarios are tagged `@web` (steps in `tests/e2e/steps`). Untagged feature files run
   with pytest-bdd from `tests/python`.
+- Tests that need the database: `@db` on the feature (pytest), `tests/php/Db` (PHPUnit). `pre-commit`
+  skips them. They recreate the tables in the shared `csolar_test`, so do not run two at once.
 - Gitmoji commit subjects. One commit per slice including docs.

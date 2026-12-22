@@ -3,13 +3,31 @@
 Self-hosted portal for a home solar system with battery and car, replacing the discontinued RCT
 Power Portal. Plain PHP and MariaDB on shared webspace; a Python collector at home sends the data.
 
-Status: quality gates and the ingest contract exist; the portal itself is not built yet.
+Status: the website stores what senders deliver; pages and senders are not built yet.
 
 ## Ingest contract
 
 Every sender posts JSON to `api/ingest.php` with its token in the `X-Api-Token` header. The body is
 defined by [`contract/ingest.schema.json`](contract/ingest.schema.json), with examples in
-[`contract/examples/`](contract/examples/).
+[`contract/examples/`](contract/examples/); [`contract/invalid/`](contract/invalid/) holds bodies
+it rejects.
+
+```sh
+curl -H "X-Api-Token: $TOKEN" --data @contract/examples/buckets.json https://<host>/api/ingest.php
+```
+
+A payload is stored completely or not at all. Sending it again changes nothing, and an absent field
+keeps its stored value. A live snapshot older than the stored one is ignored, separately for house
+and car.
+
+| Status | Meaning |
+|---|---|
+| 200 | stored |
+| 400 | invalid, including an impossible date or a live time more than 5 minutes ahead |
+| 401 | wrong or missing token |
+| 405 | not a POST |
+| 413 | body over 1 MiB |
+| 500 | server or configuration problem; the reason's type is in the PHP error log |
 
 ## Development setup
 
@@ -42,9 +60,12 @@ The database listens on `127.0.0.1:33060`, the browser tests use port 8765 (`CSO
 Set in [`.codecharta.yml`](.codecharta.yml): 400 lines per file, 10 lines per function,
 complexity 10, 4 parameters, no dependency cycles.
 
-## Server configuration
+## Server setup
 
-Copy `web/src/config.example.php` to `web/src/config.php` on the server and fill it in.
+1. Upload `web/` and point the document root at `web/public`; `web/src` must not be reachable.
+2. Apply the files in `web/sql/` to the database, for example in phpMyAdmin.
+3. Copy `web/src/config.example.php` to `web/src/config.php` and fill it in. Without an
+   `api_token` every request is refused.
 
 ## License
 

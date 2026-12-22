@@ -7,7 +7,14 @@ requires-python = ">=3.11"
 dependencies = []
 
 [dependency-groups]
-dev = ["jsonschema>=4.25", "pytest>=8.4", "pytest-bdd>=8.1", "pytest-timeout>=2.4", "ruff>=0.15"]
+dev = [
+    "jsonschema>=4.25",
+    "pymysql>=1.1",
+    "pytest>=8.4",
+    "pytest-bdd>=8.1",
+    "pytest-timeout>=2.4",
+    "ruff>=0.15",
+]
 
 [tool.uv]
 package = false
@@ -17,6 +24,7 @@ testpaths = ["tests/python"]
 pythonpath = ["."]
 timeout = 30
 addopts = "--strict-markers"
+markers = ["db: needs the test database"]
 
 [tool.ruff]
 line-length = 100

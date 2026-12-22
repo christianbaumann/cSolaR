@@ -15,7 +15,7 @@ limited() {
 check_python() {
   limited 120 uv run --locked ruff check . &&
     limited 120 uv run --locked ruff format --check . &&
-    limited 300 uv run --locked pytest
+    limited 300 uv run --locked pytest "$@"
 }
 
 check_php() {
