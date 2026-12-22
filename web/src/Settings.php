@@ -24,6 +24,11 @@ final readonly class Settings
         return new self($values);
     }
 
+    public function stringOr(string $key, string $default): string
+    {
+        return isset($this->values[$key]) ? $this->string($key) : $default;
+    }
+
     public function string(string $key): string
     {
         $value = $this->values[$key] ?? null;

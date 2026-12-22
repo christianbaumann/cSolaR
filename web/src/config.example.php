@@ -7,4 +7,6 @@ return [
     'db_password' => '',
     // Senders pass this in the X-Api-Token header. Use a long random value.
     'api_token' => '',
+    // Path the portal is served under, for its login cookie. Default '/'.
+    'base_path' => '/',
 ];

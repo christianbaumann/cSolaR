@@ -4,4 +4,5 @@ parameters:
     paths:
         - web/src
         - web/public
+        - tools
         - tests/php

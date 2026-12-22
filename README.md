@@ -3,7 +3,8 @@
 Self-hosted portal for a home solar system with battery and car, replacing the discontinued RCT
 Power Portal. Plain PHP and MariaDB on shared webspace; a Python collector at home sends the data.
 
-Status: the website stores what senders deliver; pages and senders are not built yet.
+Status: the website stores what senders deliver and restricts its pages to household accounts;
+the dashboard and the senders are not built yet.
 
 ## Ingest contract
 
@@ -30,6 +31,26 @@ and car.
 | 500 | server or configuration problem; the reason's type is in the PHP error log |
 
 A sender counts a delivery as stored only if the body is `{"status":"ok"}`.
+
+## Accounts
+
+Every household member sees the same data. A login lasts 90 days from the last use. After 10 failed
+logins from one connection within 15 minutes, further tries from it are refused, also for other
+household members who are not logged in.
+
+Create an account, or set a new password for one, on your own computer (needs PHP 8.3+):
+
+```sh
+php tools/create_user.php anna
+```
+
+It asks for the password twice (12 characters or more, at most 72 bytes) and prints SQL to run in
+phpMyAdmin. Names are stored lowercase and may hold `a-z`, `0-9`, `.`, `_` and `-`, at most 32.
+A new password ends that user's logins. Remove a user, which also ends them, with:
+
+```sql
+DELETE FROM users WHERE name = 'anna';
+```
 
 ## Development setup
 
@@ -65,10 +86,12 @@ complexity 10, 4 parameters, no dependency cycles.
 ## Server setup
 
 1. Upload `web/` and point the document root at `web/public`; `web/src` must not be reachable.
-2. Apply the files in `web/sql/` to the database, for example in phpMyAdmin.
+2. Apply the files in `web/sql/` in order to the database, for example in phpMyAdmin.
 3. Copy `web/src/config.example.php` to `web/src/config.php` and fill it in. Without an
-   `api_token` every request is refused.
-4. Upload the dot files in `web/public/api/`. They keep PHP's own warnings out of replies.
+   `api_token` every request is refused. If the portal is served under a path such as `/solar/`,
+   set `base_path` to it.
+4. Upload the dot files in `web/public/` and `web/public/api/`. They keep PHP's own warnings out of
+   replies.
 5. Send a body larger than the host's `post_max_size` and expect status 413 with
    `{"error":"payload too large"}` only. With PHP as CGI or FPM these files act too late for this
    case: if a warning appears, set `display_startup_errors` off in the host's PHP settings.
@@ -77,6 +100,9 @@ complexity 10, 4 parameters, no dependency cycles.
 head -c 9000000 /dev/zero | curl -i -H "X-Api-Token: $TOKEN" -H "Content-Type: application/json" \
   --data-binary @- https://<host>/api/ingest.php
 ```
+
+The login cookie is only sent over HTTPS, so serve the portal over HTTPS. Then create the
+[accounts](#accounts).
 
 ## License
 

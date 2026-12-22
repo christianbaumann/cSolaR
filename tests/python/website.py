@@ -17,6 +17,7 @@ ROOT = Path(__file__).parents[2]
 DATABASE = {"host": "127.0.0.1", "port": 33060, "user": "csolar", "password": "csolar-test"}
 NAME = "csolar_test"
 TABLES = ("live_house", "live_car", "buckets", "days")
+ACCOUNT_TABLES = ("users", "sessions", "login_failures")
 TIMEOUT = 10
 
 
@@ -27,11 +28,22 @@ def connect():
 
 
 def reset_tables(connection):
-    schema = (ROOT / "web/sql/01_measurements.sql").read_text()
     with connection.cursor() as cursor:
-        cursor.execute(f"DROP TABLE IF EXISTS {', '.join(TABLES)}")
-        for statement in filter(str.strip, schema.split(";")):
+        cursor.execute(f"DROP TABLE IF EXISTS {', '.join(TABLES + ACCOUNT_TABLES)}")
+    for schema in sorted((ROOT / "web/sql").glob("*.sql")):
+        execute_script(connection, schema.read_text())
+
+
+def execute_script(connection, script):
+    with connection.cursor() as cursor:
+        for statement in filter(str.strip, script.split(";")):
             cursor.execute(statement)
+
+
+def rows(database, sql, *values):
+    with database.cursor() as cursor:
+        cursor.execute(sql, values)
+        return list(cursor.fetchall())
 
 
 def free_port():
@@ -57,16 +69,18 @@ class Website:
         # The developer's config.php stays where it is.
         shutil.copytree(ROOT / "web", self.web, ignore=shutil.ignore_patterns("config.php"))
         port = free_port()
-        self.url = f"http://127.0.0.1:{port}/api/ingest.php"
+        self.base = f"http://127.0.0.1:{port}/"
+        self.url = f"{self.base}api/ingest.php"
+        self.log = directory / "server.log"
         command = ["php", "-S", f"127.0.0.1:{port}", "-t", str(self.web / "public")]
-        with (directory / "server.log").open("w") as log:
+        with self.log.open("w") as log:
             self.server = subprocess.Popen(command, stdout=log, stderr=log)
         wait_for(port, self.server)
 
-    def set_token(self, token):
+    def set_token(self, token, **extra):
         dsn = f"mysql:host={DATABASE['host']};port={DATABASE['port']};dbname={NAME};charset=utf8mb4"
         values = {"db_dsn": dsn, "db_user": DATABASE["user"], "api_token": token}
-        values["db_password"] = DATABASE["password"]
+        values |= {"db_password": DATABASE["password"], **extra}
         entries = "".join(f"'{key}' => '{value}', " for key, value in values.items())
         (self.web / "src/config.php").write_text(f"<?php return [{entries}];\n")
 

@@ -17,6 +17,11 @@ final class SettingsTest extends TestCase
         self::assertSame('csolar', Settings::load(self::EXAMPLE)->string('db_user'));
     }
 
+    public function testAnAbsentOptionalValueHasADefault(): void
+    {
+        self::assertSame('/', Settings::load(__DIR__ . '/unreachable-config.php')->stringOr('base_path', '/'));
+    }
+
     public function testMissingFileIsReported(): void
     {
         $this->expectException(SettingsError::class);

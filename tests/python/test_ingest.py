@@ -3,28 +3,13 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from tests.python.website import TABLES, Website, connect, instant, reset_tables
+from tests.python.website import TABLES, instant, rows
 
 scenarios("../../features/ingest.feature")
 
 TOKEN = "secret-token"
 BUCKET_TIME = "2026-06-01T10:00:00Z"
 VALID_DAY = {"date": "2026-05-31", "pv_kwh": 28.4}
-
-
-@pytest.fixture(scope="module")
-def website(tmp_path_factory):
-    site = Website(tmp_path_factory.mktemp("site"))
-    yield site
-    site.stop()
-
-
-@pytest.fixture
-def database():
-    connection = connect()
-    reset_tables(connection)
-    yield connection
-    connection.close()
 
 
 @pytest.fixture
@@ -51,12 +36,6 @@ def store(deliver, sent):
         assert sent["status"] == 200, sent["body"]
 
     return accepted_delivery
-
-
-def rows(database, sql, *values):
-    with database.cursor() as cursor:
-        cursor.execute(sql, values)
-        return list(cursor.fetchall())
 
 
 @given(parsers.parse('the website was set up with the sender token "{token}"'))

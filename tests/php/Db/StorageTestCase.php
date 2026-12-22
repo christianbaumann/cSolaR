@@ -20,8 +20,15 @@ abstract class StorageTestCase extends TestCase
     protected function setUp(): void
     {
         $this->pdo = Database::connect($this->settings());
-        $this->pdo->exec('DROP TABLE IF EXISTS live_house, live_car, buckets, days');
-        $schema = (string) file_get_contents(__DIR__ . '/../../../web/sql/01_measurements.sql');
+        $this->pdo->exec('DROP TABLE IF EXISTS live_house, live_car, buckets, days, users, sessions, '
+            . 'login_failures');
+        foreach (glob(__DIR__ . '/../../../web/sql/*.sql') ?: [] as $file) {
+            $this->apply((string) file_get_contents($file));
+        }
+    }
+
+    private function apply(string $schema): void
+    {
         foreach (array_filter(array_map(trim(...), explode(';', $schema))) as $statement) {
             $this->pdo->exec($statement);
         }

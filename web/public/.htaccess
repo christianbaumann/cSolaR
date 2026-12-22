@@ -1,0 +1,5 @@
+# PHP as Apache module, which ignores .user.ini.
+<IfModule mod_php.c>
+    php_flag display_errors off
+    php_flag display_startup_errors off
+</IfModule>

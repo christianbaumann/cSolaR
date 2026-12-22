@@ -23,7 +23,7 @@ Lint: `uv run ruff check .`, `uv run ruff format --check .`, `vendor/bin/phpstan
 
 ## Architecture
 
-Only ingest and storage are built; the rest of this is the frame new code fits into.
+Only ingest, storage and login are built; the rest of this is the frame new code fits into.
 
 - A Python collector at home reads Home Assistant (inverter) and evcc (car) and pushes to the
   website, which cannot reach the home network. It buffers while offline.
@@ -31,6 +31,9 @@ Only ingest and storage are built; the rest of this is the frame new code fits i
   `X-Api-Token`. `contract/ingest.schema.json` defines the body; change schema and
   `contract/examples/` together. Production validates in PHP (`web/src/Domain/Contract/`), not from
   the schema: change both, with one file in `contract/invalid/` per constraint.
+- Every page under `web/public/` starts with `Portal::open(...)->requireLogin()`, every read API with
+  `->requireApiLogin()`; `tests/python/test_auth.py` requests each script without a session. Only
+  `login.php`, `logout.php` and `api/ingest.php` are exempt. Accounts: `tools/create_user.php`.
 - Upserts are idempotent: the same key overwrites only the fields present. Senders calculate the
   5-minute averages; the server only stores.
 - Web: `web/public/` is the document root (pages, one PHP file per API endpoint). Domain, storage
