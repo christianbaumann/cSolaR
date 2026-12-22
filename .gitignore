@@ -1,1 +1,17 @@
 local/
+.agents/worktrees/
+
+web/src/config.php
+
+vendor/
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.phpunit.cache/
+.features-gen/
+test-results/
+playwright-report/
+.codecharta-gate-output/
+.DS_Store

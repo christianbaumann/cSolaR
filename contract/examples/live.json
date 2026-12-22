@@ -1,0 +1,23 @@
+{
+  "live": {
+    "time": "2026-06-01T10:00:30Z",
+    "pv_a": 2100,
+    "pv_b": 1900,
+    "pv": 4000,
+    "ac": 3850,
+    "consumption": 650,
+    "grid": -1200,
+    "battery": -600,
+    "battery_soc": 72.5,
+    "external": 0,
+    "car": { "name": "ev", "connected": true, "charging": true, "power": 1400, "soc": 55 },
+    "status": { "inverter": "feed_in", "faults": [] },
+    "totals": {
+      "pv_kwh": 12345.6,
+      "feed_in_kwh": 4567.8,
+      "consumption_kwh": 9876.5,
+      "grid_draw_kwh": 2345.6,
+      "external_kwh": 0
+    }
+  }
+}

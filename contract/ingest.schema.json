@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "cSolaR ingest payload",
+  "description": "Body of POST api/ingest.php. Power in watts, energy in kWh, state of charge in percent, instants in UTC. Grid negative = feed-in, battery negative = charging. An absent field is unknown and leaves a stored value unchanged.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "live": { "$ref": "#/$defs/live" },
+    "buckets": { "type": "array", "items": { "$ref": "#/$defs/bucket" } },
+    "days": { "type": "array", "items": { "$ref": "#/$defs/day" } }
+  },
+  "$defs": {
+    "watts": { "type": "number" },
+    "kwh": { "type": "number", "minimum": 0 },
+    "percent": { "type": "number", "minimum": 0, "maximum": 100 },
+    "live": {
+      "description": "Latest snapshot",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["time"],
+      "properties": {
+        "time": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "pv_a": { "$ref": "#/$defs/watts" },
+        "pv_b": { "$ref": "#/$defs/watts" },
+        "pv": { "$ref": "#/$defs/watts" },
+        "ac": { "$ref": "#/$defs/watts" },
+        "consumption": { "$ref": "#/$defs/watts" },
+        "grid": { "$ref": "#/$defs/watts" },
+        "battery": { "$ref": "#/$defs/watts" },
+        "battery_soc": { "$ref": "#/$defs/percent" },
+        "external": { "$ref": "#/$defs/watts" },
+        "car": { "$ref": "#/$defs/car" },
+        "status": { "$ref": "#/$defs/status" },
+        "totals": { "$ref": "#/$defs/totals" }
+      }
+    },
+    "car": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "maxLength": 64 },
+        "connected": { "type": "boolean" },
+        "charging": { "type": "boolean" },
+        "power": { "$ref": "#/$defs/watts", "minimum": 0 },
+        "soc": { "$ref": "#/$defs/percent" }
+      }
+    },
+    "status": {
+      "description": "Inverter state; an empty fault list means no fault",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inverter": { "type": "string", "maxLength": 64 },
+        "faults": { "type": "array", "items": { "type": "string", "maxLength": 128 } }
+      }
+    },
+    "totals": {
+      "description": "Lifetime counters of the inverter",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pv_kwh": { "$ref": "#/$defs/kwh" },
+        "feed_in_kwh": { "$ref": "#/$defs/kwh" },
+        "consumption_kwh": { "$ref": "#/$defs/kwh" },
+        "grid_draw_kwh": { "$ref": "#/$defs/kwh" },
+        "external_kwh": { "$ref": "#/$defs/kwh" }
+      }
+    },
+    "bucket": {
+      "description": "Averages of one 5-minute interval, keyed by its start",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["time"],
+      "properties": {
+        "time": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:[0-5][05]:00Z$"
+        },
+        "pv_a": { "$ref": "#/$defs/watts" },
+        "pv_b": { "$ref": "#/$defs/watts" },
+        "pv": { "$ref": "#/$defs/watts" },
+        "ac": { "$ref": "#/$defs/watts" },
+        "consumption": { "$ref": "#/$defs/watts" },
+        "grid": { "$ref": "#/$defs/watts" },
+        "battery": { "$ref": "#/$defs/watts" },
+        "battery_soc": { "$ref": "#/$defs/percent" },
+        "external": { "$ref": "#/$defs/watts" }
+      }
+    },
+    "day": {
+      "description": "Energy of one local (Europe/Berlin) date",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date"],
+      "properties": {
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "pv_kwh": { "$ref": "#/$defs/kwh" },
+        "feed_in_kwh": { "$ref": "#/$defs/kwh" },
+        "consumption_kwh": { "$ref": "#/$defs/kwh" },
+        "grid_draw_kwh": { "$ref": "#/$defs/kwh" },
+        "external_kwh": { "$ref": "#/$defs/kwh" }
+      }
+    }
+  }
+}

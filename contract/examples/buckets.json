@@ -1,0 +1,17 @@
+{
+  "buckets": [
+    {
+      "time": "2026-06-01T10:00:00Z",
+      "pv_a": 2095.4,
+      "pv_b": 1887.2,
+      "pv": 3982.6,
+      "ac": 3830.1,
+      "consumption": 640.8,
+      "grid": -2589.3,
+      "battery": -600,
+      "battery_soc": 72.8,
+      "external": 0
+    },
+    { "time": "2026-06-01T10:05:00Z", "pv": 120.5, "consumption": 800, "grid": 250, "battery": 429.5 }
+  ]
+}
