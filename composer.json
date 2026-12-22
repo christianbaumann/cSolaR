@@ -1,0 +1,23 @@
+{
+    "name": "csolar/portal",
+    "description": "Self-hosted portal for a home solar system",
+    "type": "project",
+    "license": "GPL-3.0-only",
+    "require": {
+        "php": ">=8.3",
+        "ext-json": "*",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.4",
+        "phpunit/phpunit": "^12.5"
+    },
+    "autoload": {
+        "psr-4": { "CSolar\\": "web/src/" }
+    },
+    "config": {
+        "platform": { "php": "8.3.0" },
+        "sort-packages": true
+    }
+}

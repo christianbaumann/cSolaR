@@ -1,0 +1,19 @@
+# Local test database only. The credentials match tests/php/Db/config.php.
+name: csolar-test
+services:
+  mariadb:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: csolar_test
+      MARIADB_USER: csolar
+      MARIADB_PASSWORD: csolar-test
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    ports:
+      - "127.0.0.1:33060:3306"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
