@@ -1,0 +1,37 @@
+---
+id: 08
+dependencies:
+- 02
+- 06
+---
+
+# Task 08: Deploy by FTPS
+
+The website runs at the configured host and path.
+
+## Outcome
+
+One command publishes the current website over FTPS; source, config and SQL files cannot be fetched over HTTP.
+
+Commit subject: `🚀 Publish the website by FTPS`
+
+## References
+
+* `design.md#hosting-and-upload`
+* Touches: `tools/deploy.sh`, `web/.htaccess`, `web/src/.htaccess`, `web/sql/.htaccess`, `README.md`
+
+## Work
+
+* [ ] User steps in the host control panel (see `local/site.md`): Let's Encrypt, PHP 8.3, database; note the shown versions
+* [ ] Upload `web/` with required TLS; keep the server config file untouched; credentials outside git
+* [ ] Redirect to HTTPS and route the site path to `public/`
+* [ ] Document schema setup and account creation in phpMyAdmin
+
+## Verification
+
+* [ ] The script fails instead of using plain FTP
+* [ ] Login page loads over HTTPS; HTTP redirects
+* [ ] Requests for `src/`, `sql/` and config return 403 or 404
+* [ ] A real ingest request with the token succeeds
+* [ ] The existing website still works
+* [ ] All hooks and checks pass
