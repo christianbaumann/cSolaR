@@ -306,6 +306,8 @@ nano local/deploy.netrc
 machine ftp.example.org login USER password PASSWORD
 ```
 
+`USER` is the FTP login the host assigns, not necessarily the label you chose for the account.
+
 `DEPLOY_HOST` must be a name in the host's FTP certificate. `DEPLOY_TARGET` is the portal's folder
 as seen by the FTP user; `/` is not accepted.
 

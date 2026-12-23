@@ -86,6 +86,20 @@ upload() {
   ftps --fail-early --ftp-create-dirs --write-out '%{exitcode} %{url}\n' "${uploads[@]}"
 }
 
+# Listing the folder first tells the causes apart before anything is uploaded.
+check_access() {
+  ftps --list-only --output /dev/null "ftp://$host/$target/" && return
+  local status=$? reason
+  case $status in
+    67) reason="$host refused the login: check login and password in local/deploy.netrc" ;;
+    35 | 51 | 58 | 59 | 60 | 64 | 77 | 80 | 83 | 90 | 91)
+      reason="TLS or certificate failure with $host" ;;
+    9) reason="the folder $target is missing on $host, or the login may not open it" ;;
+    *) reason="cannot list $target on $host (curl error $status)" ;;
+  esac
+  die "$reason: nothing uploaded"
+}
+
 report() {
   local code url
   while read -r code url; do
@@ -99,8 +113,7 @@ main() {
   read_settings
   require_clean
   files=$(files_to_upload)
-  ftps --list-only --output /dev/null "ftp://$host/$target/" ||
-    die "no encrypted connection to $host, or the folder $target is missing: nothing uploaded"
+  check_access
   result=$(upload "$files") || status=$?
   report "$result"
   [ "$status" = 0 ] || die "upload failed, run again"

@@ -3,7 +3,7 @@ from urllib.parse import urlsplit
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from tests.python.ftps import Host, certificate
+from tests.python.ftps import PASSWORD, Host, certificate
 from tests.python.hosting import ADDRESS, BUILD_TIMEOUT, EXISTING, Hosting
 from tests.python.publisher import TARGET, Publisher
 from tests.python.website import ROOT, connect, reset_tables
@@ -368,3 +368,47 @@ def test_a_delivery_reaches_the_portal_with_php_as_cgi(cgi_hosting):
     status, _, body = cgi_hosting.request("/cSolaR/api/ingest.php", body="{}")
 
     assert (status, body) == (200, '{"status":"ok"}')
+
+
+def assert_stopped_with(result, host, reason):
+    assert result.returncode == 1
+    assert reason in result.stderr
+    assert PASSWORD not in result.stdout + result.stderr
+    assert host.files() == {}
+
+
+def test_a_refused_login_is_named(publisher, start_host, keys):
+    host = start_host()
+    netrc = publisher.root / "local/deploy.netrc"
+    netrc.write_text(netrc.read_text().replace(PASSWORD, "wrong-password"))
+
+    result = publisher.publish(certificate=keys[0])
+
+    assert_stopped_with(result, host, "refused the login: check login and password")
+    assert "wrong-password" not in result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("encrypted", [True, False])
+def test_a_missing_encryption_or_trust_is_named(publisher, start_host, encrypted):
+    host = start_host(encrypted=encrypted)
+
+    result = publisher.publish()
+
+    assert_stopped_with(result, host, "TLS or certificate failure")
+
+
+def test_a_missing_target_folder_is_named(publisher, start_host, keys):
+    host = start_host(folder=False)
+
+    result = publisher.publish(certificate=keys[0])
+
+    assert_stopped_with(result, host, "the folder cSolaR is missing")
+
+
+def test_another_failure_names_the_curl_error(publisher, start_host, keys):
+    host = start_host()
+    publisher.settings("127.0.0.1:1")
+
+    result = publisher.publish(certificate=keys[0])
+
+    assert_stopped_with(result, host, "curl error 7")
