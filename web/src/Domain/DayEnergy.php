@@ -33,13 +33,26 @@ final class DayEnergy
      */
     public static function of(BerlinDay $day, array $stored, array $buckets, ?int $expected = null): array
     {
-        $expected ??= $day->intervals();
+        return self::ofTotals($stored, self::totals($buckets), $expected ?? $day->intervals());
+    }
+
+    /**
+     * The same from intervals that are added up already.
+     *
+     * @param array<mixed> $stored the day's row
+     * @param array<string, array{int, float}> $totals per field, the known intervals and the sum of
+     *     their watts that count
+     * @param int $expected the intervals a complete calculation has
+     * @return array<string, ?Energy> null means unknown
+     */
+    public static function ofTotals(array $stored, array $totals, int $expected): array
+    {
         $energies = [];
-        foreach (self::SOURCES as $field => [$source, $sign]) {
+        foreach (array_keys(self::SOURCES) as $field) {
             $value = $stored[$field] ?? null;
             $energies[$field] = is_float($value)
                 ? new Energy($value, true)
-                : self::derive(array_column($buckets, $source), $sign, $expected);
+                : self::derive($totals[$field] ?? [0, 0.0], $expected);
         }
 
         return $energies;
@@ -53,17 +66,30 @@ final class DayEnergy
         return array_filter(self::BALANCE, $complete) !== self::BALANCE;
     }
 
-    /** @param array<mixed> $watts */
-    private static function derive(array $watts, int $sign, int $expected): ?Energy
+    /**
+     * @param list<array<mixed>> $buckets
+     * @return array<string, array{int, float}>
+     */
+    private static function totals(array $buckets): array
     {
-        $known = array_filter($watts, is_float(...));
-        if ($known === []) {
+        $totals = [];
+        foreach (self::SOURCES as $field => [$source, $sign]) {
+            $known = array_filter(array_column($buckets, $source), is_float(...));
+            $counted = array_map(static fn (float $value): float => max(0.0, $sign * $value), $known);
+            $totals[$field] = [count($known), (float) array_sum($counted)];
+        }
+
+        return $totals;
+    }
+
+    /** @param array{int, float} $total */
+    private static function derive(array $total, int $expected): ?Energy
+    {
+        [$known, $watts] = $total;
+        if ($known === 0) {
             return null;
         }
-        $counted = array_map(static fn (float $value): float => max(0.0, $sign * $value), $known);
 
-        $complete = count($known) * 100 >= $expected * self::COMPLETE_PERCENT;
-
-        return new Energy(array_sum($counted) / self::WATT_INTERVALS_PER_KWH, $complete);
+        return new Energy($watts / self::WATT_INTERVALS_PER_KWH, $known * 100 >= $expected * self::COMPLETE_PERCENT);
     }
 }

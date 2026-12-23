@@ -1,5 +1,6 @@
 ---
 id: 02
+status: done
 dependencies:
 - 01
 ---
@@ -23,16 +24,16 @@ Commit subject: `✨ (ingest): Store measurements sent to the website`
 
 ## Work
 
-* [ ] Hold the three amigos session, write the Gherkin scenarios, get approval before code
-* [ ] Create tables for live snapshot, 5-min buckets and days
-* [ ] Validate token (constant-time), body size and schema; upsert with prepared statements; log rejected requests
-* [ ] Provide a day-energy reader: stored value, else derived from buckets
+* [x] Hold the three amigos session, write the Gherkin scenarios, get approval before code
+* [x] Create tables for live snapshot, 5-min buckets and days
+* [x] Validate token (constant-time), body size and schema; upsert with prepared statements; log rejected requests
+* [x] Provide a day-energy reader: stored value, else derived from buckets
 
 ## Verification
 
-* [ ] Wrong or missing token gives 401 and stores nothing
-* [ ] A schema violation gives 400 with no internal details
-* [ ] Sending the same payload twice leaves the same rows
-* [ ] A payload without `pv_a` keeps a stored `pv_a`
-* [ ] A day without stored energy returns the sum of its buckets, also on both DST change days
-* [ ] All hooks and checks pass
+* [x] Wrong or missing token gives 401 and stores nothing
+* [x] A schema violation gives 400 with no internal details
+* [x] Sending the same payload twice leaves the same rows
+* [x] A payload without `pv_a` keeps a stored `pv_a`
+* [x] A day without stored energy returns the sum of its buckets, also on both DST change days
+* [x] All hooks and checks pass

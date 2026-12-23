@@ -5,8 +5,8 @@ Power Portal. Plain PHP and MariaDB on shared webspace; a Python collector at ho
 
 Status: the website stores what senders deliver and has its pages (overview and reports) behind
 household accounts, installable on phones. The overview shows the live energy flow and the energy
-statistics, the reports the power chart; the energy report is not built yet. The collector sends the current values, 5-minute averages and daily
-energy. The history of the former portal can be imported from CSV exports.
+statistics, the reports the power and energy charts. The collector sends the current values,
+5-minute averages and daily energy. The history of the former portal can be imported from CSV exports.
 
 ## Overview page
 
@@ -43,6 +43,22 @@ or two (the chosen day and the one before), in German time.
 - CSV: semicolons and decimal commas, raw watts, time with MEZ or MESZ; only stored intervals.
 - PNG: the chart with its legend. "Drucken / PDF": chart, title and date only.
 - Zoom with the slider, a pinch, or Ctrl and the mouse wheel. No automatic reload.
+
+## Energy report
+
+Bars of generation, self-consumption, feed-in, consumption and grid draw in kWh, with their sums,
+for "Heute", "Gestern", "Woche" (Monday to Sunday), "Monat", "Jahr", "Letzte 7 Tage" (including
+today) or "Gesamt".
+
+- One bar per day; per month for "Jahr", per year for "Gesamt" (the sum of the recorded days, not
+  the inverter's lifetime counters). "Woche", "Monat" and "Jahr" browse back to the first record.
+- A finished day counts with its recorded daily values, else with those derived from its
+  intervals; today always with its intervals. The sums add up the shown, rounded values.
+- Self-consumption is generation less feed-in per day, unknown if either is unknown.
+- A shaded slot, with a pale, dashed bar, has missing data as described for the statistics:
+  "Daten lückenhaft", for month and year bars the number of days.
+- The checkboxes choose the series of the chart, the sums and every export. CSV: one row per bar
+  with decimal commas, the last column "Hinweis" naming gaps. PNG and "Drucken / PDF" as for power.
 
 ## Ingest contract
 

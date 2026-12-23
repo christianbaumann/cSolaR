@@ -1,5 +1,6 @@
 ---
 id: 10
+status: done
 dependencies:
 - 02
 - 07
@@ -24,14 +25,18 @@ Commit subject: `✨ (dashboard): Show autarky, self-consumption and CO2 savings
 
 ## Work
 
-* [ ] Hold the three amigos session, write the Gherkin scenarios, get approval before code
-* [ ] Calculate the ratios from daily energy; total from inverter lifetime counters
-* [ ] Widget with period picker (default today) and Today/Total switch
+* [x] Hold the three amigos session, write the Gherkin scenarios, get approval before code
+* [x] Calculate the ratios from daily energy; total from inverter lifetime counters
+* [x] Widget with period picker (default today) and Today/Total switch
 
 ## Verification
 
-* [ ] Known example days give the expected percentages
-* [ ] A period with zero PV or zero consumption shows a dash, no error
-* [ ] Total uses lifetime counters, not only imported days
-* [ ] CO2 equals generated kWh times the constant
-* [ ] All hooks and checks pass
+* [x] Known example days give the expected percentages
+* [x] A period with zero PV or zero consumption shows a dash, no error
+* [x] Total uses lifetime counters, not only imported days
+* [x] CO2 equals generated kWh times the constant
+* [x] All hooks and checks pass
+
+## Notes
+
+- Ratios pair whole days, so a day with a partly missing sensor can give a wrong percentage (marked as gappy). Accepted.

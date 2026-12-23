@@ -1,5 +1,6 @@
 ---
 id: 03
+status: done
 dependencies:
 - 01
 ---
@@ -24,18 +25,23 @@ Commit subject: `✨ (collector): Send current solar and car values every 30 s`
 
 ## Work
 
-* [ ] Needs from the user: HA long-lived token, HA entity list, one evcc `/api/state` sample; keep secrets out of git
-* [ ] Hold the three amigos session, write the Gherkin scenarios, get approval before code
+* [x] Needs from the user: HA long-lived token, HA entity list, one evcc `/api/state` sample; keep secrets out of git
+* [x] Hold the three amigos session, write the Gherkin scenarios, get approval before code
 * [ ] Store anonymised HA and evcc responses as test fixtures
-* [ ] Map both to the `live` payload behind ports; HA, evcc and HTTP adapters with timeouts
-* [ ] Unplugged car: send `charging` false and the measured power, no `soc`; a setting switches `soc` off entirely
-* [ ] An unavailable source sends none of its fields; send `live` in its own request and never replay it; the Pi clock must be NTP-synced
+* [x] Map both to the `live` payload behind ports; HA, evcc and HTTP adapters with timeouts
+* [x] Unplugged car: send `charging` false and the measured power, no `soc`; a setting switches `soc` off entirely
+* [x] An unavailable source sends none of its fields; send `live` in its own request and never replay it; the Pi clock must be NTP-synced
 
 ## Verification
 
-* [ ] Output for the fixtures passes the schema
+* [x] Output for the fixtures passes the schema
 * [ ] Grid feed-in and battery charging come out negative, confirmed against one real reading
-* [ ] With evcc down, house values are still sent and car values are absent
-* [ ] An unreachable source or website does not stop the loop
-* [ ] No token appears in any log
-* [ ] All hooks and checks pass
+* [x] With evcc down, house values are still sent and car values are absent
+* [x] An unreachable source or website does not stop the loop
+* [x] No token appears in any log
+* [x] All hooks and checks pass
+
+## Notes
+
+- Fixtures are synthetic. Signs seen matching evcc on the real system with tiny values; a clear feed-in and charging reading is still to be checked by the user.
+- Total generation and house consumption include the external generator (second inverter on S0).

@@ -1,5 +1,6 @@
 // The ECharts option of the power chart.
 import { timeZone } from '../lib/berlin-time.js';
+import { exportPatch } from '../lib/chart.js';
 import { formatDate, formatNumber, formatTime } from '../lib/format.js';
 import { isolated, series, values } from './power-model.js';
 
@@ -95,21 +96,5 @@ export function option({ slots, buckets, selected }, colors) {
 
 /** Merged into the drawing for a picture or for paper, and taken back afterwards. */
 export function legendPatch(shown, width, selected) {
-  // The legend wraps into several lines on a phone.
-  const room = width < 600 ? 100 : 56;
-
-  return {
-    legend: { show: shown, data: series.map(({ label }) => label).filter((label) => selected[label]) },
-    grid: { bottom: shown ? room : 36 },
-    dataZoom: [{}, { show: !shown }],
-  };
-}
-
-export function showForExport(instance, shown, selected) {
-  if (shown) {
-    // A touch or a resting mouse leaves the cursor line behind.
-    instance.dispatchAction({ type: 'hideTip' });
-    instance.dispatchAction({ type: 'updateAxisPointer', currTrigger: 'leave' });
-  }
-  instance.setOption(legendPatch(shown, instance.getWidth(), selected));
+  return exportPatch(shown, width, series.map(({ label }) => label).filter((label) => selected[label]));
 }

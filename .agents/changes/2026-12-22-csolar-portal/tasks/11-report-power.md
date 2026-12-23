@@ -1,5 +1,6 @@
 ---
 id: 11
+status: done
 dependencies:
 - 02
 - 07
@@ -23,17 +24,21 @@ Commit subject: `✨ (reports): Chart 5-minute power with export`
 
 ## Work
 
-* [ ] Hold the three amigos session, write the Gherkin scenarios, get approval before code
-* [ ] Filling the slot changes the step "two areas will show Folgt in Kürze" in `features/shell.feature`: get approval for the new wording
-* [ ] Pass raw numbers, not formatted strings, to `downloadCsv`
-* [ ] Read API for a range of buckets
-* [ ] Chart with series toggles (PV total, string A, string B, consumption, grid, battery, SoC, external), zoom, tooltip
-* [ ] Export CSV and PNG; PDF through the browser print view
+* [x] Hold the three amigos session, write the Gherkin scenarios, get approval before code
+* [x] Filling the slot changes the step "two areas will show Folgt in Kürze" in `features/shell.feature`: get approval for the new wording
+* [x] Pass raw numbers, not formatted strings, to `downloadCsv`
+* [x] Read API for a range of buckets
+* [x] Chart with series toggles (PV total, string A, string B, consumption, grid, battery, SoC, external), zoom, tooltip
+* [x] Export CSV and PNG; PDF through the browser print view
 
 ## Verification
 
-* [ ] Times show in German local time, also on DST days
-* [ ] A range over two days is refused
-* [ ] Missing data shows as a gap, not zero
-* [ ] The CSV holds the shown series and values
-* [ ] All hooks and checks pass
+* [x] Times show in German local time, also on DST days
+* [x] A range over two days is refused
+* [x] Missing data shows as a gap, not zero
+* [x] The CSV holds the shown series and values
+* [x] All hooks and checks pass
+
+## Notes
+
+- No string A/B or external series (user decision).

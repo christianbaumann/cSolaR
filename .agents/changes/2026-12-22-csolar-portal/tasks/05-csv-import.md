@@ -1,5 +1,6 @@
 ---
 id: 05
+status: done
 dependencies:
 - 01
 ---
@@ -22,15 +23,19 @@ Commit subject: `✨ (import): Load RCT portal history from scraper CSVs`
 
 ## Work
 
-* [ ] Hold the three amigos session, write the Gherkin scenarios, get approval before code
-* [ ] Parse both header types; convert kW to W and Berlin time to UTC; deduplicate by timestamp, prefer a file whose name matches the row date
-* [ ] Upload in limited batches, with a dry run that writes payloads to disk
-* [ ] Use synthetic or anonymised golden files; commit no household CSVs
+* [x] Hold the three amigos session, write the Gherkin scenarios, get approval before code
+* [x] Parse both header types; convert kW to W and Berlin time to UTC; deduplicate by timestamp, prefer a file whose name matches the row date
+* [x] Upload in limited batches, with a dry run that writes payloads to disk
+* [x] Use synthetic or anonymised golden files; commit no household CSVs
 
 ## Verification
 
-* [ ] A mislabelled `Energie` file is imported under the dates of its rows
-* [ ] The repeated hour in autumn yields two distinct UTC values
-* [ ] A dry run over the real CSVs reports the day counts listed in `local/site.md`
-* [ ] All payloads pass the schema
-* [ ] All hooks and checks pass
+* [x] A mislabelled `Energie` file is imported under the dates of its rows
+* [x] The repeated hour in autumn yields two distinct UTC values
+* [x] A dry run over the real CSVs reports the day counts listed in `local/site.md`
+* [x] All payloads pass the schema
+* [x] All hooks and checks pass
+
+## Notes
+
+- Real upload happens at go-live.

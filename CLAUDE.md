@@ -25,7 +25,7 @@ Lint: `uv run ruff check .`, `uv run ruff format --check .`, `vendor/bin/phpstan
 ## Architecture
 
 Built: ingest, storage, login, the page shell, the live energy flow, the energy statistics, the power
-report, the collector and the CSV history import (`tools/csv_import/`); the rest of this is the frame
+and energy reports, the collector and the CSV history import (`tools/csv_import/`); the rest of this is the frame
 new code fits into.
 
 - A Python collector at home reads Home Assistant (inverter) and evcc (car) and pushes to the
@@ -54,8 +54,8 @@ new code fits into.
   (inside `<section id="widget-<name>">`), `web/public/assets/widgets/<name>.{js,css}` and its read
   API; leave layout and `app.{js,css}` alone. `#header-status` is free for a widget to fill.
 - Shared JS in `web/public/assets/lib/`: `api.js`, `format.js`, `chart.js`, `download.js`,
-  `berlin-time.js`, `latest.js` (drops late answers), `print.js` (prints one widget; its print rules
-  are in `widgets/power.css`).
+  `berlin-time.js`, `latest.js` (drops late answers), `print.js` (prints one widget). Report widgets
+  share `report.{js,css}` (`.report` card, series checkboxes, load states, print rules).
   Colour tokens and `.card` are in `app.css`; icons via `cSolaR\View\Icon`.
 - Watts, kWh and UTC in storage; Europe/Berlin and German on screen; `days` are local dates.
   Grid negative = feed-in, battery negative = charging.

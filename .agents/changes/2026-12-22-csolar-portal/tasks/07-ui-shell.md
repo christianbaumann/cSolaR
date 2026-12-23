@@ -1,5 +1,6 @@
 ---
 id: 07
+status: done
 dependencies:
 - 06
 ---
@@ -23,16 +24,16 @@ Commit subject: `✨ (ui): Add responsive German app shell, installable on phone
 
 ## Work
 
-* [ ] Brainstorm the design with the user (mockups); record the result in this change folder before coding
-* [ ] Hold the three amigos session, write the Gherkin scenarios, get approval before code
-* [ ] Build layout, navigation, colour and type tokens, one slot per widget, vendored ECharts
-* [ ] Add PWA manifest and a service worker without data cache
-* [ ] Every new page requires login; keep logout as a button; manifest and icons load without login; style the login page
+* [x] Brainstorm the design with the user (mockups); record the result in this change folder before coding
+* [x] Hold the three amigos session, write the Gherkin scenarios, get approval before code
+* [x] Build layout, navigation, colour and type tokens, one slot per widget, vendored ECharts
+* [x] Add PWA manifest and a service worker without data cache
+* [x] Every new page requires login; keep logout as a button; manifest and icons load without login; style the login page
 
 ## Verification
 
-* [ ] The user approved the design
-* [ ] No horizontal scroll at 360 px; usable at desktop width
-* [ ] The manifest passes an automated installability check, if stable; the check on real phones happens at deployment
-* [ ] Both pages require login
-* [ ] All hooks and checks pass
+* [x] The user approved the design
+* [x] No horizontal scroll at 360 px; usable at desktop width
+* [x] The manifest passes an automated installability check, if stable; the check on real phones happens at deployment
+* [x] Both pages require login
+* [x] All hooks and checks pass

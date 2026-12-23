@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { legendPatch, option, showForExport } from '../../web/public/assets/widgets/power-chart.js';
+import { showForExport } from '../../web/public/assets/lib/chart.js';
+import { legendPatch, option } from '../../web/public/assets/widgets/power-chart.js';
 import { series } from '../../web/public/assets/widgets/power-model.js';
 
 test('the legend of a picture names the shown series only', () => {
@@ -43,8 +44,8 @@ test('a picture or paper shows the legend and no cursor', () => {
     setOption: (patch) => done.push(patch.legend.show),
   };
 
-  showForExport(instance, true, {});
-  showForExport(instance, false, {});
+  showForExport(instance, legendPatch(true, 1000, {}));
+  showForExport(instance, legendPatch(false, 1000, {}));
 
   assert.deepEqual(done, ['hideTip', 'updateAxisPointer', true, false]);
 });

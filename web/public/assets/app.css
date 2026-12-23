@@ -158,14 +158,6 @@ main {
   padding-bottom: calc(var(--target) + 3 * var(--gap) + env(safe-area-inset-bottom));
 }
 
-.soon {
-  display: grid;
-  place-items: center;
-  min-height: 14rem;
-  margin: 0;
-  color: var(--muted);
-}
-
 @media (min-width: 45rem) {
   nav {
     position: static;

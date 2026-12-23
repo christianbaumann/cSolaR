@@ -26,8 +26,8 @@ Then('the navigation will be at the {word} of the screen', async ({ page }, posi
   expect(middle > page.viewportSize().height / 2 ? 'bottom' : 'top').toBe(position);
 });
 
-Then('the energy area will show {string}', async ({ page }, text) => {
-  await expect(page.locator('#widget-energy')).toHaveText(text);
+Then('the reports {string} and {string} will be shown', async ({ page }, first, second) => {
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([first, second]);
 });
 
 Then('the portal will be shown dark', async ({ page }) => {

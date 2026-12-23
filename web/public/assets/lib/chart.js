@@ -43,3 +43,24 @@ export function createChart(element, build, echarts = vendored) {
 
   return { ...handle(element, instance), update };
 }
+
+/** A patch that shows the legend for a picture or paper, and takes it back afterwards. */
+export function exportPatch(shown, width, names) {
+  // The legend wraps into several lines on a phone.
+  const room = width < 600 ? 100 : 56;
+
+  return {
+    legend: { show: shown, data: names },
+    grid: { bottom: shown ? room : 36 },
+    dataZoom: [{}, { show: !shown }],
+  };
+}
+
+export function showForExport(instance, patch) {
+  if (patch.legend.show) {
+    // A touch or a resting mouse leaves the cursor line behind.
+    instance.dispatchAction({ type: 'hideTip' });
+    instance.dispatchAction({ type: 'updateAxisPointer', currTrigger: 'leave' });
+  }
+  instance.setOption(patch);
+}

@@ -1,5 +1,6 @@
 ---
 id: 09
+status: done
 dependencies:
 - 02
 - 07
@@ -23,14 +24,18 @@ Commit subject: `✨ (dashboard): Show live energy flow including the car`
 
 ## Work
 
-* [ ] Hold the three amigos session, write the Gherkin scenarios, get approval before code
-* [ ] Read API for the live snapshot
-* [ ] Flow graphic with status lines (production, consumption, grid, battery, car) and Online/Offline/Error
+* [x] Hold the three amigos session, write the Gherkin scenarios, get approval before code
+* [x] Read API for the live snapshot
+* [x] Flow graphic with status lines (production, consumption, grid, battery, car) and Online/Offline/Error
 
 ## Verification
 
-* [ ] Feed-in and import, charging and discharging show opposite directions
-* [ ] Data older than the offline threshold shows Offline
-* [ ] Without car data the car shows as unknown, the rest works
-* [ ] A new snapshot appears within 30 s
-* [ ] All hooks and checks pass
+* [x] Feed-in and import, charging and discharging show opposite directions
+* [x] Data older than the offline threshold shows Offline
+* [x] Without car data the car shows as unknown, the rest works
+* [x] A new snapshot appears within 30 s
+* [x] All hooks and checks pass
+
+## Notes
+
+- Real phone check open.

@@ -1,5 +1,6 @@
 ---
 id: 12
+status: done
 dependencies:
 - 02
 - 07
@@ -23,16 +24,21 @@ Commit subject: `✨ (reports): Chart energy per period with export`
 
 ## Work
 
-* [ ] Hold the three amigos session, write the Gherkin scenarios, get approval before code
-* [ ] Filling the slot changes the step "two areas will show Folgt in Kürze" in `features/shell.feature`: get approval for the new wording
-* [ ] Pass raw numbers, not formatted strings, to `downloadCsv`
-* [ ] Read API that sums daily energy per period, using the day reader from task 02
-* [ ] Bar chart with toggles (generation, self-consumption, feed-in, consumption, external, grid draw); export CSV and PNG; PDF through print
+* [x] Hold the three amigos session, write the Gherkin scenarios, get approval before code
+* [x] Filling the slot changes the step "two areas will show Folgt in Kürze" in `features/shell.feature`: get approval for the new wording
+* [x] Pass raw numbers, not formatted strings, to `downloadCsv`
+* [x] Read API that sums daily energy per period, using the day reader from task 02
+* [x] Bar chart with toggles (generation, self-consumption, feed-in, consumption, external, grid draw); export CSV and PNG; PDF through print
 
 ## Verification
 
-* [ ] Week, month and year boundaries are right
-* [ ] An empty period shows an empty state
-* [ ] Sums match the daily values
-* [ ] The CSV holds the shown values
-* [ ] All hooks and checks pass
+* [x] Week, month and year boundaries are right
+* [x] An empty period shows an empty state
+* [x] Sums match the daily values
+* [x] The CSV holds the shown values
+* [x] All hooks and checks pass
+
+## Notes
+
+- No external series (user decision).
+- Open user decision: period sums add rounded bars, the overview adds raw values; they can differ by under 1 kWh.

@@ -1,1 +1,74 @@
 /* The energy widget: styles below #widget-energy. */
+@import url('../lib/report.css');
+
+#widget-energy .energy-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  margin: var(--gap) 0 0;
+  text-align: center;
+}
+
+#widget-energy .energy-step .report-date {
+  flex: 1;
+  margin: 0;
+}
+
+#widget-energy .energy-step button {
+  min-width: var(--target);
+}
+
+#widget-energy .energy-step button[aria-disabled='true'] {
+  color: var(--muted);
+  cursor: default;
+}
+
+/* Keeps the date in the middle for periods without arrows. */
+#widget-energy .energy-step button[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+#widget-energy .energy-sums {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+  max-width: 20rem;
+  margin: 0 0 var(--gap);
+}
+
+#widget-energy .energy-sums dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+#widget-energy .report-note {
+  margin: 0 0 var(--gap);
+  color: var(--muted);
+}
+
+/* The shading of a gap in the chart, as its key. */
+#widget-energy .report-note:not(:empty)::before {
+  content: '';
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-right: 0.4rem;
+  border: 1px solid var(--muted);
+  background: color-mix(in srgb, var(--muted) 25%, transparent);
+  vertical-align: -0.1rem;
+  print-color-adjust: exact;
+}
+
+@media print {
+  #widget-energy .energy-step button,
+  #widget-energy .energy-sums {
+    display: none;
+  }
+
+  #widget-energy .energy-step {
+    text-align: left;
+  }
+}

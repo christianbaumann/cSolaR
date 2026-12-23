@@ -7,7 +7,6 @@ namespace cSolaR\Storage;
 use cSolaR\Domain\BerlinDay;
 use cSolaR\Domain\Energy;
 use cSolaR\Domain\EnergyStats;
-use cSolaR\Domain\EnergyStatsToday;
 use DateTimeImmutable;
 use PDO;
 
@@ -20,11 +19,11 @@ final readonly class EnergyStatsReader
     /** @return array<string, array<string, mixed>> per period */
     public function read(DateTimeImmutable $now): array
     {
-        $day = BerlinDay::at($now);
-        $first = $this->firstRecord();
-        $today = EnergyStatsToday::of($now, $this->buckets($day), $first !== null);
+        $reader = new DayEnergyReader($this->pdo);
+        $first = $reader->firstRecord();
+        $today = $reader->today($now, $first !== null);
 
-        return EnergyStats::of($today, $this->finishedDays($day, $first), $this->totals($now));
+        return EnergyStats::of($today, $this->finishedDays(BerlinDay::at($now), $first), $this->totals($now));
     }
 
     /**
@@ -34,49 +33,10 @@ final readonly class EnergyStatsReader
      */
     private function finishedDays(BerlinDay $today, ?string $first): array
     {
-        $reader = new DayEnergyReader($this->pdo);
-        $date = max(substr($today->date, 0, 8) . '01', $first ?? $today->date);
-        $days = [];
-        while ($date < $today->date) {
-            $days[] = $reader->read(new BerlinDay($date));
-            $date = (new DateTimeImmutable($date))->modify('+1 day')->format('Y-m-d');
-        }
+        $from = max(substr($today->date, 0, 8) . '01', $first ?? $today->date);
+        $yesterday = (new DateTimeImmutable($today->date))->modify('-1 day')->format('Y-m-d');
 
-        return $days;
-    }
-
-    /** The earliest date anything is stored for. */
-    private function firstRecord(): ?string
-    {
-        [$day, $time] = $this->row('SELECT (SELECT MIN(date) FROM days), (SELECT MIN(time) FROM buckets)');
-        $dates = array_filter([
-            is_string($day) ? $day : null,
-            is_string($time) ? BerlinDay::at(new DateTimeImmutable("$time UTC"))->date : null,
-        ]);
-
-        return $dates === [] ? null : min($dates);
-    }
-
-    /** @return array{mixed, mixed} */
-    private function row(string $sql): array
-    {
-        $statement = $this->pdo->prepare($sql);
-        $statement->execute();
-        /** @var array{mixed, mixed} $row */
-        $row = $statement->fetch(PDO::FETCH_NUM);
-
-        return $row;
-    }
-
-    /** @return list<array<mixed>> */
-    private function buckets(BerlinDay $day): array
-    {
-        $statement = $this->pdo->prepare(
-            'SELECT time, pv, grid, consumption FROM buckets WHERE time >= ? AND time < ? ORDER BY time',
-        );
-        $statement->execute([UtcTime::format($day->start), UtcTime::format($day->end)]);
-
-        return array_values(array_filter($statement->fetchAll(), is_array(...)));
+        return array_values((new DayEnergyReader($this->pdo))->range($from, $yesterday));
     }
 
     /** @return array<string, ?float> the inverter's lifetime counters */

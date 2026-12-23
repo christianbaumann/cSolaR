@@ -104,7 +104,7 @@ Then('the CSV export will have no values for {word} {word}', async ({ page }, da
 });
 
 Then('the chart will show {word}', async ({ page }, date) => {
-  await expect(widget(page).locator('.power-date')).toHaveText(date);
+  await expect(widget(page).locator('.report-date')).toHaveText(date);
   await expect(widget(page).getByRole('img', { name: `Leistung ${date}` }).locator('canvas')).toBeVisible();
 });
 
