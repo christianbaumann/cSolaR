@@ -40,10 +40,8 @@ or two (the chosen day and the one before), in German time.
 
 - Grid: positive is draw, negative feed-in. Battery: positive is discharging, negative charging.
 - A missing interval is a gap, not zero.
-- The checkboxes choose the series of the chart and of every export.
-- CSV: semicolons and decimal commas, raw watts, time with MEZ or MESZ; only stored intervals.
-- PNG: the chart with its legend. "Drucken / PDF": chart, title and date only.
-- Zoom with the slider, a pinch, or Ctrl and the mouse wheel. No automatic reload.
+- The checkboxes choose the series of the chart.
+- Zoom with a pinch, or Ctrl and the mouse wheel. No automatic reload.
 
 ## Energy report
 
@@ -60,8 +58,7 @@ today) or "Gesamt".
 - Self-consumption is generation less feed-in per day, unknown if either is unknown.
 - A shaded slot, with a pale, dashed bar, has missing data as described for the statistics:
   "Daten lückenhaft", for month and year bars the number of days.
-- The checkboxes choose the series of the chart, the sums and every export. CSV: one row per bar
-  with decimal commas, the last column "Hinweis" naming gaps. PNG and "Drucken / PDF" as for power.
+- The checkboxes choose the series of the chart and the sums.
 
 ## Ingest contract
 

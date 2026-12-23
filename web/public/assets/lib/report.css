@@ -1,4 +1,4 @@
-/* What the report widgets share: a .report card and its printing. */
+/* What the report widgets share: a .report card. */
 .report {
   padding: 1rem;
 }
@@ -13,8 +13,7 @@
   color: var(--muted);
 }
 
-.report .report-controls,
-.report .report-export {
+.report .report-controls {
   display: flex;
   flex-wrap: wrap;
   gap: var(--gap);
@@ -36,11 +35,6 @@
   border-color: var(--text);
   background: var(--text);
   color: var(--card);
-}
-
-.report button:disabled {
-  color: var(--muted);
-  cursor: default;
 }
 
 .report .report-series {
@@ -84,35 +78,4 @@
 .report .report-chart {
   height: 22rem;
   margin-bottom: var(--gap);
-}
-
-/* printOnly of lib/print.js: chart, title and date of one widget. */
-@media print {
-  .print-one header,
-  .print-one main > section:not(.printed) {
-    display: none;
-  }
-
-  .report .report-controls,
-  .report .report-series,
-  .report .report-export {
-    display: none;
-  }
-
-  /* The canvas is as wide as the screen; paper is not. */
-  .report .report-chart,
-  .report .report-chart > div:first-child {
-    width: 100% !important;
-    height: auto !important;
-  }
-
-  .report .report-chart canvas {
-    position: static !important;
-    width: 100% !important;
-    height: auto !important;
-  }
-
-  .report .report-chart > div:not(:first-child) {
-    display: none !important;
-  }
 }

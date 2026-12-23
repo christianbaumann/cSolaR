@@ -54,7 +54,6 @@ function axes(report, colors) {
 // The wheel alone keeps scrolling the page; a pinch or Ctrl and the wheel zoom.
 const ZOOM = [
   { type: 'inside', zoomOnMouseWheel: 'ctrl', preventDefaultMouseMove: false, xAxisIndex: [0, 1] },
-  { type: 'slider', bottom: 4, height: 24, xAxisIndex: [0, 1] },
 ];
 
 const kwh = (value) => `${formatNumber(value, 1)} kWh`;
@@ -66,22 +65,15 @@ function frame(colors, selected) {
   return {
     animation: false,
     textStyle: { color: colors.text },
-    grid: { top: 32, right: 4, bottom: 36, left: 4, containLabel: true },
-    // Shown only in pictures and on paper; on screen the checkboxes are the legend.
-    legend: { show: false, bottom: 0, selected, textStyle: { color: colors.text } },
+    grid: { top: 32, right: 4, bottom: 4, left: 4, containLabel: true },
+    // Never drawn, the checkboxes are the legend; it holds what they hide.
+    legend: { show: false, selected },
     ...{ tooltip, dataZoom: ZOOM },
   };
 }
 
 function hasGaps({ bars }) {
   return bars.some(({ gaps }) => gaps);
-}
-
-/** What the legend of a picture or of paper names. */
-export function legendNames(report, selected) {
-  const names = series.map(({ label }) => label).filter((label) => selected[label]);
-
-  return hasGaps(report) ? [...names, GAPS] : names;
 }
 
 /** `selected` maps a series label to whether it is shown. */

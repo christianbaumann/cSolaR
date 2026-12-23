@@ -1,4 +1,4 @@
-// What the energy widget shows and exports, without the page.
+// What the energy widget shows, without the page.
 import { germanDate } from '../lib/berlin-time.js';
 import { formatNumber } from '../lib/format.js';
 
@@ -60,19 +60,4 @@ export function sumText(value) {
 
 export function isEmpty({ sums }) {
   return series.every(({ key }) => sums[key] === null);
-}
-
-export function table({ unit, bars }, shown) {
-  const header = ['Zeitraum', ...shown.map(({ label }) => `${label} (kWh)`), 'Hinweis'];
-  const rows = bars.map(({ key, values, gaps }) => [
-    barName(key),
-    ...shown.map((one) => values[one.key]),
-    gapText(unit, gaps),
-  ]);
-
-  return { header, rows };
-}
-
-export function fileName({ from, to }, extension) {
-  return `energie-${from === to ? to : `${from}_${to}`}.${extension}`;
 }

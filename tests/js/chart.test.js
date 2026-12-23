@@ -70,14 +70,6 @@ test('a chart follows the size of its element', () => {
   assert.equal(instance.resized, 1);
 });
 
-test('the picture of a chart has the card colour behind it', () => {
-  const { element, echarts, tokens } = setUp();
-  const init = () => ({ ...echarts.init(), getDataURL: (options) => options.backgroundColor });
-  tokens['--card'] = '#fff';
-
-  assert.equal(createChart(element, () => ({}), { init }).toPng(), '#fff');
-});
-
 test('the wheel alone is kept from the chart, so the page scrolls', () => {
   const { element, echarts } = setUp();
   const stopped = [];

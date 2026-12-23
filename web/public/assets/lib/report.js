@@ -19,5 +19,4 @@ export function showState(widget, state) {
   widget.querySelector('[data-state]').dataset.state = state;
   widget.querySelector('.report-message').textContent = MESSAGES[state];
   widget.querySelector('.report-chart').hidden = state !== 'ready';
-  for (const button of widget.querySelectorAll('[data-export]')) button.disabled = state !== 'ready';
 }

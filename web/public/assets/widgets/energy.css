@@ -59,16 +59,4 @@
   border: 1px solid var(--muted);
   background: color-mix(in srgb, var(--muted) 25%, transparent);
   vertical-align: -0.1rem;
-  print-color-adjust: exact;
-}
-
-@media print {
-  #widget-energy .energy-step button,
-  #widget-energy .energy-sums {
-    display: none;
-  }
-
-  #widget-energy .energy-step {
-    text-align: left;
-  }
 }

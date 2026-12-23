@@ -1,6 +1,5 @@
 // The ECharts option of the power chart.
 import { timeZone } from '../lib/berlin-time.js';
-import { exportPatch } from '../lib/chart.js';
 import { formatDate, formatNumber, formatTime } from '../lib/format.js';
 import { isolated, series, values } from './power-model.js';
 
@@ -71,7 +70,6 @@ function axes(slots, colors) {
 // The wheel alone keeps scrolling the page; a pinch or Ctrl and the wheel zoom.
 const ZOOM = [
   { type: 'inside', zoomOnMouseWheel: 'ctrl', preventDefaultMouseMove: false },
-  { type: 'slider', bottom: 4, height: 24 },
 ];
 
 function frame(colors, selected) {
@@ -80,9 +78,9 @@ function frame(colors, selected) {
   return {
     animation: false,
     textStyle: { color: colors.text },
-    grid: { top: 32, right: 4, bottom: 36, left: 4, containLabel: true },
-    // Shown only in pictures and on paper; on screen the checkboxes are the legend.
-    legend: { show: false, bottom: 0, selected, textStyle: { color: colors.text } },
+    grid: { top: 32, right: 4, bottom: 4, left: 4, containLabel: true },
+    // Never drawn, the checkboxes are the legend; it holds what they hide.
+    legend: { show: false, selected },
     ...{ tooltip, dataZoom: ZOOM },
   };
 }
@@ -92,9 +90,4 @@ export function option({ slots, buckets, selected }, colors) {
   const lines = series.map((one) => line(one, values(slots, buckets, one), colors));
 
   return { ...frame(colors, selected), ...axes(slots, colors), series: lines };
-}
-
-/** Merged into the drawing for a picture or for paper, and taken back afterwards. */
-export function legendPatch(shown, width, selected) {
-  return exportPatch(shown, width, series.map(({ label }) => label).filter((label) => selected[label]));
 }

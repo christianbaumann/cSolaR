@@ -1,13 +1,11 @@
 // The power widget: fills #widget-power.
 import { getJson } from '../lib/api.js';
 import { addDays, slots, today } from '../lib/berlin-time.js';
-import { createChart, showForExport } from '../lib/chart.js';
-import { downloadCsv, downloadPng } from '../lib/download.js';
+import { createChart } from '../lib/chart.js';
 import { latestOnly } from '../lib/latest.js';
-import { printOnly } from '../lib/print.js';
 import { seriesToggle, showState } from '../lib/report.js';
-import { legendPatch, option } from './power-chart.js';
-import { fileName, range, rangeText, series, table } from './power-model.js';
+import { option } from './power-chart.js';
+import { range, rangeText, series } from './power-model.js';
 
 const widget = document.getElementById('widget-power');
 const find = (selector) => widget.querySelector(selector);
@@ -67,24 +65,6 @@ function load() {
   fetchAndShow(shown);
 }
 
-// Nothing to do before the first chart.
-function showLegend(visible) {
-  if (chart) showForExport(chart.instance, legendPatch(visible, chart.instance.getWidth(), selected));
-}
-
-function savePng() {
-  showLegend(true);
-  downloadPng(fileName(shown, 'png'), chart);
-  showLegend(false);
-}
-
-function saveCsv() {
-  const { header, rows } = table(buckets, series.filter((one) => selected[one.label]));
-  downloadCsv(fileName(shown, 'csv'), header, rows);
-}
-
-const EXPORTS = { csv: saveCsv, png: savePng, print: () => printOnly(widget) };
-
 function choose(next) {
   day = next.day ?? day;
   days = next.days ?? days;
@@ -98,7 +78,6 @@ function listen() {
   for (const button of all('[data-days]')) {
     button.addEventListener('click', () => choose({ days: Number(button.dataset.days) }));
   }
-  for (const button of all('[data-export]')) button.addEventListener('click', EXPORTS[button.dataset.export]);
   // A cleared or half typed field has no value.
   picker.addEventListener('change', () => picker.value && choose({ day: picker.value }));
 }
@@ -110,8 +89,5 @@ function toggle({ target }) {
 
 find('.report-series').append(...series.map(seriesToggle));
 find('.report-series').addEventListener('change', toggle);
-// Registered after app.js, so the light redraw for paper has already happened.
-addEventListener('beforeprint', () => showLegend(true));
-addEventListener('afterprint', () => showLegend(false));
 listen();
 load();

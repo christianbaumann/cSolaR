@@ -19,9 +19,4 @@
 <p class="report-message" role="status"></p>
 <div class="report-chart" role="img"></div>
 <p class="report-note"></p>
-<div class="report-export">
-<button type="button" data-export="csv" disabled>CSV</button>
-<button type="button" data-export="png" disabled>PNG</button>
-<button type="button" data-export="print" disabled>Drucken / PDF</button>
-</div>
 </div>

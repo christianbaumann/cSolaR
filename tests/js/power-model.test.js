@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { isolated, range, rangeText, fileName, series, table, values } from '../../web/public/assets/widgets/power-model.js';
+import { isolated, range, rangeText, series, values } from '../../web/public/assets/widgets/power-model.js';
 
 const SLOTS = [0, 1, 2].map((slot) => Date.parse('2026-06-21T10:00:00Z') + slot * 300_000);
 const BUCKETS = [
@@ -17,11 +17,9 @@ test('two days are the chosen one and the day before', () => {
   assert.deepEqual(range('2026-06-19', 2), { from: '2026-06-18', to: '2026-06-19' });
 });
 
-test('the date and the file name name the shown days', () => {
+test('the date names the shown days', () => {
   assert.equal(rangeText(range('2026-06-19', 1)), '19.06.2026');
   assert.equal(rangeText(range('2026-06-19', 2)), '18.06.2026 – 19.06.2026');
-  assert.equal(fileName(range('2026-06-19', 1), 'png'), 'leistung-2026-06-19.png');
-  assert.equal(fileName(range('2026-06-19', 2), 'csv'), 'leistung-2026-06-18_2026-06-19.csv');
 });
 
 test('a missing interval or value is a gap, a measured zero is not', () => {
@@ -33,14 +31,4 @@ test('a missing interval or value is a gap, a measured zero is not', () => {
 test('a value between gaps is isolated', () => {
   assert.deepEqual([0, 1, 2].map((index) => isolated([1, null, 2], index)), [true, false, true]);
   assert.deepEqual([0, 1].map((index) => isolated([1, 2], index)), [false, false]);
-});
-
-test('the export holds the shown series of the stored intervals in watts and German time', () => {
-  const { header, rows } = table(BUCKETS, [...only('pv'), ...only('grid'), ...only('battery_soc')]);
-
-  assert.deepEqual(header, ['Zeit', 'Zeitzone', 'Erzeugung (W)', 'Netz (+ Bezug / − Einspeisung) (W)', 'Ladestand (%)']);
-  assert.deepEqual(rows, [
-    ['21.06.2026 12:00', 'MESZ', 3512, -1500, 55],
-    ['21.06.2026 12:10', 'MESZ', 0, null, null],
-  ]);
 });

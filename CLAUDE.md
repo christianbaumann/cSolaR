@@ -53,9 +53,9 @@ Assistant statistics (`tools/gapfill/`, reuses both); the rest of this is the fr
 - Widget slots (`cSolaR\View\Page`): a widget `<name>` owns `web/src/View/widgets/<name>.php`
   (inside `<section id="widget-<name>">`), `web/public/assets/widgets/<name>.{js,css}` and its read
   API; leave layout and `app.{js,css}` alone. `#header-status` is free for a widget to fill.
-- Shared JS in `web/public/assets/lib/`: `api.js`, `format.js`, `chart.js`, `download.js`,
-  `berlin-time.js`, `latest.js` (drops late answers), `print.js` (prints one widget). Report widgets
-  share `report.{js,css}` (`.report` card, series checkboxes, load states, print rules).
+- Shared JS in `web/public/assets/lib/`: `api.js`, `format.js`, `chart.js`, `berlin-time.js`,
+  `latest.js` (drops late answers). Report widgets share `report.{js,css}` (`.report` card, series
+  checkboxes, load states).
   Colour tokens and `.card` are in `app.css`; icons via `cSolaR\View\Icon`.
 - Watts, kWh and UTC in storage; Europe/Berlin and German on screen; `days` are local dates.
   Grid negative = feed-in, battery negative = charging.

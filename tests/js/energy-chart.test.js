@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { legendNames, option } from '../../web/public/assets/widgets/energy-chart.js';
+import { option } from '../../web/public/assets/widgets/energy-chart.js';
 
 const VALUES = { generated: 2, self_consumed: 1, fed_in: 1, consumption: null, grid_draw: null };
 const REPORT = {
@@ -35,14 +35,12 @@ test('every gap slot is shaded, even without values or a label', () => {
   assert.deepEqual([shade.xAxisIndex, shade.yAxisIndex, shade.barWidth], [1, 1, '100%']);
   assert.deepEqual(xAxis[1].data, xAxis[0].data);
   assert.equal(yAxis[1].max, 1);
-  assert.deepEqual(dataZoom.map((zoom) => zoom.xAxisIndex), [[0, 1], [0, 1]]);
+  assert.deepEqual(dataZoom.map((zoom) => zoom.xAxisIndex), [[0, 1]]);
   assert.deepEqual(xAxis[0].data.map(xAxis[0].axisLabel.formatter), ['21.12.', '22.12.']);
 });
 
-test('the legend of a picture explains the shading only where there is some', () => {
+test('the shading is drawn only where there are gaps', () => {
   const complete = { ...REPORT, bars: [REPORT.bars[0]] };
 
-  assert.deepEqual(legendNames(REPORT, SELECTED), ['Erzeugung', 'Daten lückenhaft']);
-  assert.deepEqual(legendNames(complete, SELECTED), ['Erzeugung']);
   assert.equal(option({ report: complete, selected: SELECTED }, {}).series.length, 5);
 });

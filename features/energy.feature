@@ -48,7 +48,6 @@ Feature: Energy report
   Scenario: A period without data says so
     When Anna opens the reports
     Then the energy report will say "Keine Daten für diesen Zeitraum"
-    And the energy export will not be available
 
   Scenario: A hidden value leaves the sums
     Given these kWh had been recorded for yesterday
@@ -59,16 +58,9 @@ Feature: Energy report
     When she unticks the energy value "Verbrauch"
     Then the energy sums will not list "Verbrauch"
 
-  Scenario: The CSV holds the shown values
+  Scenario: A hidden value leaves the chart
     Given 20,5 kWh had been generated yesterday
     And Anna had opened the reports
     And she had chosen the energy period "Gestern"
     When she shows only the energy value "Erzeugung"
-    Then the energy CSV will list 20,5 generated for yesterday and no other energy
-
-  Scenario: The chart can be saved as a picture
-    Given 20,5 kWh had been generated yesterday
-    And Anna had opened the reports
-    And she had chosen the energy period "Gestern"
-    When she saves the energy chart as a picture
-    Then a PNG picture of yesterday's energy will be downloaded
+    Then the energy chart will show 20,5 kWh of "Erzeugung" and nothing else

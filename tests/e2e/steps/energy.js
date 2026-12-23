@@ -1,8 +1,7 @@
-import { readFile } from 'node:fs/promises';
-
 import { expect } from '@playwright/test';
 
-import { addDays, germanDate } from '../../../web/public/assets/lib/berlin-time.js';
+import { addDays } from '../../../web/public/assets/lib/berlin-time.js';
+import { drawn } from './chart.js';
 import { INTERVAL, ingest, iso, startOf, todayDate, WATT_INTERVALS_PER_KWH } from './data.js';
 import { Given, Then, When } from './fixtures.js';
 
@@ -28,20 +27,6 @@ function sum(page, name) {
 
 const yesterday = async () => addDays(await todayDate(), -1);
 const number = (text) => Number(text.replace(',', '.'));
-
-async function download(page, name) {
-  const started = page.waitForEvent('download');
-  await button(page, name).click();
-  const file = await started;
-
-  return { name: file.suggestedFilename(), content: await readFile(await file.path()) };
-}
-
-async function csv(page) {
-  const { content } = await download(page, 'CSV');
-
-  return content.toString('utf8').replace('\uFEFF', '').trimEnd().split('\r\n').map((line) => line.split(';'));
-}
 
 Given('these kWh had been recorded for yesterday', async ({ request }, table) => {
   const [kwh] = table.hashes();
@@ -98,10 +83,6 @@ When('she shows only the energy value {string}', async ({ page }, shown) => {
   await checkbox(page, shown).check();
 });
 
-When('she saves the energy chart as a picture', async ({ page, account }) => {
-  account.picture = await download(page, 'PNG');
-});
-
 Then('the energy sum {string} will be {string}', async ({ page }, name, text) => {
   await expect(sum(page, name).locator('xpath=following-sibling::dd[1]')).toHaveText(text);
 });
@@ -118,9 +99,7 @@ Then('the energy sums will not list {string}', async ({ page }, name) => {
 });
 
 Then('the energy chart will have {int} bars', async ({ page }, count) => {
-  await expect(widget(page).getByRole('img').locator('canvas')).toBeVisible();
-
-  expect(await csv(page)).toHaveLength(count + 1);
+  expect((await drawn(widget(page))).series[0].data).toHaveLength(count);
 });
 
 Then('the previous month will be shown', async ({ page }) => {
@@ -133,26 +112,16 @@ Then('the previous month will be shown', async ({ page }) => {
 
 Then('the energy report will note {string}', async ({ page }, text) => {
   await expect(widget(page).locator('.report-note')).toHaveText(text);
-  // Paper tells it too.
-  await page.emulateMedia({ media: 'print' });
-  await expect(widget(page).locator('.report-note')).toBeVisible();
 });
 
 Then('the energy report will say {string}', async ({ page }, text) => {
   await expect(widget(page).getByRole('status')).toHaveText(text);
 });
 
-Then('the energy export will not be available', async ({ page }) => {
-  for (const name of ['CSV', 'PNG', 'Drucken / PDF']) await expect(button(page, name)).toBeDisabled();
-});
+Then('the energy chart will show {word} kWh of {string} and nothing else', async ({ page }, kwh, name) => {
+  const { series, selected } = await drawn(widget(page));
+  // The shading of gaps lies on a second axis and is not a value.
+  const shown = series.filter((one) => !one.xAxisIndex && selected[one.name] !== false);
 
-Then('the energy CSV will list {word} generated for yesterday and no other energy', async ({ page }, kwh) => {
-  const date = germanDate(await yesterday());
-
-  expect(await csv(page)).toEqual([['Zeitraum', 'Erzeugung (kWh)', 'Hinweis'], [date, kwh, expect.any(String)]]);
-});
-
-Then("a PNG picture of yesterday's energy will be downloaded", async ({ account }) => {
-  expect(account.picture.name).toBe(`energie-${await yesterday()}.png`);
-  expect(account.picture.content.subarray(1, 4).toString()).toBe('PNG');
+  expect(shown.map((one) => [one.name, one.data.map((bar) => bar.value)])).toEqual([[name, [number(kwh)]]]);
 });

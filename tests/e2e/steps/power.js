@@ -1,7 +1,6 @@
-import { readFile } from 'node:fs/promises';
-
 import { expect } from '@playwright/test';
 
+import { drawn } from './chart.js';
 import { Given, Then, When } from './fixtures.js';
 
 // The token tests/e2e/serve.py configures.
@@ -34,19 +33,13 @@ async function choose(page, german) {
   await expect(field).toHaveValue(iso(german));
 }
 
-async function download(page, name) {
-  const started = page.waitForEvent('download');
-  await button(page, name).click();
-  const file = await started;
+// What the chart holds at the interval; its category names the day only if it spans several.
+async function held(page, date, time) {
+  const { labels, series } = await drawn(widget(page));
+  const inDays = `${date.slice(0, 6)} ${time}`;
+  const index = labels.findIndex((label) => label.startsWith(inDays) || label.startsWith(time));
 
-  return { name: file.suggestedFilename(), content: await readFile(await file.path()) };
-}
-
-async function csv(page) {
-  const { content } = await download(page, 'CSV');
-  const [header, ...rows] = content.toString('utf8').replace('\uFEFF', '').trimEnd().split('\r\n');
-
-  return { header: header.split(';'), rows: rows.map((row) => row.split(';')) };
+  return series.find((one) => one.name === 'Erzeugung').data[index];
 }
 
 Given('it had been {word} {word}', async ({ page }, date, time) => {
@@ -78,29 +71,19 @@ When('she hides {string}', async ({ page }, series) => {
   await widget(page).getByRole('checkbox', { name: series }).uncheck();
 });
 
-When('she saves the chart as a picture', async ({ page, account }) => {
-  account.picture = await download(page, 'PNG');
+Then('the chart will hold {int} W of generation for {word} {word}', async ({ page }, watts, date, time) => {
+  await expect.poll(() => held(page, date, time)).toBe(watts / 1000);
 });
 
-Then('the CSV export will hold {int} W of generation for {word} {word}', async ({ page }, watts, date, time) => {
-  const { header, rows } = await csv(page);
-  const row = rows.find(([when]) => when === `${date} ${time}`);
+Then('the chart will not show {string}', async ({ page }, series) => {
+  const { selected } = await drawn(widget(page));
+  const hidden = Object.keys(selected).filter((name) => !selected[name]);
 
-  expect(row?.[header.indexOf('Erzeugung (W)')]).toBe(String(watts));
+  expect(hidden).toEqual([expect.stringContaining(series)]);
 });
 
-Then('the CSV export will have no column for {string}', async ({ page }, series) => {
-  const { header } = await csv(page);
-
-  expect(header).toContain('Erzeugung (W)');
-  expect(header.filter((name) => name.startsWith(series))).toEqual([]);
-});
-
-Then('the CSV export will have no values for {word} {word}', async ({ page }, date, time) => {
-  const { rows } = await csv(page);
-
-  expect(rows.map(([when]) => when)).toHaveLength(2);
-  expect(rows.map(([when]) => when)).not.toContain(`${date} ${time}`);
+Then('the chart will have a gap at {word} {word}', async ({ page }, date, time) => {
+  expect(await held(page, date, time)).toBeNull();
 });
 
 Then('the chart will show {word}', async ({ page }, date) => {
@@ -116,11 +99,7 @@ Then('the reports will not say {string}', async ({ page }, text) => {
   await expect(widget(page).getByText(text)).toHaveCount(0);
 });
 
-Then('the export will not be available', async ({ page }) => {
-  for (const name of ['CSV', 'PNG', 'Drucken / PDF']) await expect(button(page, name)).toBeDisabled();
-});
-
-Then('a PNG picture for {word} will be downloaded', async ({ account }, date) => {
-  expect(account.picture.name).toBe(`leistung-${iso(date)}.png`);
-  expect(account.picture.content.subarray(1, 4).toString()).toBe('PNG');
+Then('the reports will offer no export', async ({ page }) => {
+  await expect(widget(page).locator('canvas').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /CSV|PNG|PDF/ })).toHaveCount(0);
 });

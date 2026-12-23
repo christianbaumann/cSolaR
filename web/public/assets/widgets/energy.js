@@ -1,12 +1,10 @@
 // The energy widget: fills #widget-energy.
 import { getJson } from '../lib/api.js';
-import { createChart, exportPatch, showForExport } from '../lib/chart.js';
-import { downloadCsv, downloadPng } from '../lib/download.js';
+import { createChart } from '../lib/chart.js';
 import { latestOnly } from '../lib/latest.js';
-import { printOnly } from '../lib/print.js';
 import { seriesToggle, showState } from '../lib/report.js';
-import { legendNames, option } from './energy-chart.js';
-import { fileName, isEmpty, noteText, periodText, series, sumText, table } from './energy-model.js';
+import { option } from './energy-chart.js';
+import { isEmpty, noteText, periodText, series, sumText } from './energy-model.js';
 
 const widget = document.getElementById('widget-energy');
 const find = (selector) => widget.querySelector(selector);
@@ -97,26 +95,6 @@ function load() {
   fetchAndShow(new URLSearchParams({ period, back }));
 }
 
-// Nothing to do before the first chart.
-function showLegend(visible) {
-  if (!chart || !report) return;
-  const names = legendNames(report, selected);
-  showForExport(chart.instance, exportPatch(visible, chart.instance.getWidth(), names));
-}
-
-function savePng() {
-  showLegend(true);
-  downloadPng(fileName(report, 'png'), chart);
-  showLegend(false);
-}
-
-function saveCsv() {
-  const { header, rows } = table(report, shownSeries());
-  downloadCsv(fileName(report, 'csv'), header, rows);
-}
-
-const EXPORTS = { csv: saveCsv, png: savePng, print: () => printOnly(widget) };
-
 function choose(name, stepsBack = 0) {
   period = name;
   back = stepsBack;
@@ -130,7 +108,6 @@ function listen() {
       if (button.ariaDisabled !== 'true') choose(period, back + Number(button.dataset.step));
     });
   }
-  for (const button of all('[data-export]')) button.addEventListener('click', EXPORTS[button.dataset.export]);
 }
 
 function toggle({ target }) {
@@ -141,8 +118,5 @@ function toggle({ target }) {
 
 find('.report-series').append(...series.map(seriesToggle));
 find('.report-series').addEventListener('change', toggle);
-// Registered after app.js, so the light redraw for paper has already happened.
-addEventListener('beforeprint', () => showLegend(true));
-addEventListener('afterprint', () => showLegend(false));
 listen();
 load();
