@@ -1,5 +1,5 @@
 """The inverter's values. Only the total generation is sent, strings and external generator
-added up, never the single sources."""
+added up, never the single sources. The external generator is added to the consumption too."""
 
 import re
 
@@ -11,7 +11,7 @@ from collector.domain.values import ENERGY, PERCENT, POWER, total
 MEASURED = {
     "pv": (("all_generators_power", "external_generator_s0_power"), POWER),
     "ac": (("inverter_ac_power",), POWER),
-    "consumption": (("consumer_power",), POWER),
+    "consumption": (("consumer_power", "external_generator_s0_power"), POWER),
     "grid": (("grid_power",), POWER),
     "battery": (("battery_power",), POWER),
     "battery_soc": (("battery_state_of_charge",), PERCENT),
@@ -22,7 +22,10 @@ TOTALS = {
         ENERGY,
     ),
     "feed_in_kwh": (("grid_energy_production_absolute_total",), ENERGY),
-    "consumption_kwh": (("consumer_energy_consumption_total",), ENERGY),
+    "consumption_kwh": (
+        ("consumer_energy_consumption_total", "external_energy_production_total"),
+        ENERGY,
+    ),
     "grid_draw_kwh": (("grid_energy_consumption_total",), ENERGY),
 }
 FAULTS = "faults"

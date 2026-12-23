@@ -11,6 +11,11 @@ Feature: Send the current values of house and car to the website
     When the collector takes a reading
     Then the website will receive 4500 W solar
 
+  Scenario: House consumption includes the external generator
+    Given the inverter had reported 300 W consumption and 200 W from the external generator
+    When the collector takes a reading
+    Then the website will receive 500 W consumption
+
   Scenario Outline: The sign tells the direction of power
     Given the house had been <situation>
     When the collector takes a reading

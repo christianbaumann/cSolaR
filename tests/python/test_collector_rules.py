@@ -116,6 +116,39 @@ def test_no_partial_solar_total_is_sent(home, read, sensor):
     assert "pv_kwh" not in read()["totals"]
 
 
+@pytest.mark.parametrize(("consumer", "raw"), [("650", "-1500"), ("-800", "1500")])
+def test_consumption_adds_the_external_generators_magnitude(home, read, consumer, raw):
+    """The inverter's own figure turns negative while the external generator feeds in."""
+    home.report("consumer_power", consumer)
+    home.report("external_generator_s0_power", raw)
+
+    assert read()["consumption"] == float(consumer) + 1500
+
+
+@pytest.mark.parametrize("raw", ["2500000", "-2500000"])
+def test_lifetime_consumption_includes_the_external_generator(home, read, raw):
+    home.report("external_energy_production_total", raw)
+
+    assert read()["totals"]["consumption_kwh"] == 12376.5
+
+
+@pytest.mark.parametrize("sensor", ["consumer_power", "external_generator_s0_power"])
+def test_no_partial_consumption_power_is_sent(home, read, sensor):
+    home.report(sensor, "unavailable")
+
+    assert "consumption" not in read()
+
+
+@pytest.mark.parametrize(
+    "sensor",
+    ["consumer_energy_consumption_total", "external_energy_production_total"],
+)
+def test_no_partial_consumption_total_is_sent(home, read, sensor):
+    home.report(sensor, "unavailable")
+
+    assert "consumption_kwh" not in read()["totals"]
+
+
 @pytest.mark.parametrize("unit", ["VA", None])
 def test_unknown_unit_is_omitted(home, read, unit):
     home.ha.body[0]["attributes"] = {"unit_of_measurement": unit}

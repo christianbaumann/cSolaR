@@ -104,9 +104,11 @@ ahead and ignores older snapshots.
   read from 23:50 on, Home Assistant's history is used too. It keeps about 10 days; older
   days, and days it recorded nothing for, are derived from the intervals by the website.
 - Solar is the total of strings A and B and the external generator (S0 meter), for current values,
-  intervals, days and the lifetime total. The single sources are not sent. If one of them cannot be
-  read, that solar value is left out, so all external generator sensors must exist in Home
-  Assistant.
+  intervals, days and the lifetime total. The single sources are not sent.
+- Consumption is the inverter's consumption plus the external generator, for the same values: the
+  inverter counts only its own output and the grid, not what the S0 meter feeds into the house.
+- If a part of solar or consumption cannot be read, that value is left out, so all external
+  generator sensors must exist in Home Assistant.
 - A value that cannot be read is left out, never sent as 0. An unreachable source sends nothing of
   its own.
 - The car's charge level is sent while it is plugged in; `charge_level = false` switches it off.

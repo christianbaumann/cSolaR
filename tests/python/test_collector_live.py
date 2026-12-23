@@ -76,6 +76,22 @@ def solar_received(home, solar):
     assert live(home)["pv"] == solar
 
 
+@given(
+    parsers.parse(
+        "the inverter had reported {used:d} W consumption"
+        " and {external:d} W from the external generator"
+    )
+)
+def reported_consumption(home, used, external):
+    home.report("consumer_power", str(used))
+    home.report("external_generator_s0_power", str(external))
+
+
+@then(parsers.parse("the website will receive {used:d} W consumption"))
+def consumption_received(home, used):
+    assert live(home)["consumption"] == used
+
+
 @given(parsers.parse("the car had been charging with {power:d} W at {soc:d} %"))
 def car_charging(home, power, soc):
     home.loadpoint(connected=True, charging=True, chargePower=power, vehicleSoc=soc)

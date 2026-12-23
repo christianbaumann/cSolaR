@@ -10,12 +10,13 @@ COUNTERS = {
         "external_energy_production_day",
     ),
     "feed_in_kwh": ("grid_energy_production_day",),
-    "consumption_kwh": ("consumer_energy_consumption_day",),
+    # The inverter's own consumption leaves out what the external generator feeds the house.
+    "consumption_kwh": ("consumer_energy_consumption_day", "external_energy_production_day"),
     "grid_draw_kwh": ("grid_energy_consumption_day",),
 }
 # The inverter counts feed-in downwards.
 NEGATIVE = "feed_in_kwh"
-DAY_SENSORS = [sensor for sensors in COUNTERS.values() for sensor in sensors]
+DAY_SENSORS = list(dict.fromkeys(sensor for sensors in COUNTERS.values() for sensor in sensors))
 
 
 def day_values(readings):
