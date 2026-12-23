@@ -24,18 +24,16 @@ final class DayEnergyTest extends TestCase
         self::assertSame($intervals, $day->intervals());
     }
 
-    #[TestWith(['2026-06-01', 288])]
-    #[TestWith(['2026-03-29', 276])]
-    #[TestWith(['2026-10-25', 300])]
-    public function testAllIntervalsOfADayAreComplete(string $date, int $intervals): void
+    #[TestWith(['2026-06-01', 288, 274])]
+    #[TestWith(['2026-03-29', 276, 263])]
+    #[TestWith(['2026-10-25', 300, 285])]
+    public function testADayIsCompleteFrom95PercentOfItsIntervals(string $date, int $intervals, int $needed): void
     {
         $buckets = array_fill(0, $intervals, ['pv' => 1200.0]);
+        $of = static fn (int $count): ?Energy => DayEnergy::of(new BerlinDay($date), [], array_slice($buckets, 0, $count))['pv_kwh'];
 
-        $energy = DayEnergy::of(new BerlinDay($date), [], $buckets)['pv_kwh'];
-
-        self::assertEquals(new Energy($intervals / 10, true), $energy);
-        $short = DayEnergy::of(new BerlinDay($date), [], array_slice($buckets, 1))['pv_kwh'];
-        self::assertFalse($short?->complete);
+        self::assertEquals(new Energy($needed / 10, true), $of($needed));
+        self::assertFalse($of($needed - 1)?->complete);
     }
 
     public function testGridCountsFeedInAndDrawSeparately(): void

@@ -25,6 +25,12 @@ final readonly class BerlinDay
         $this->end = $midnight->modify('+1 day')->setTimezone($utc);
     }
 
+    /** The local date an instant falls on. */
+    public static function at(DateTimeImmutable $instant): self
+    {
+        return new self($instant->setTimezone(new DateTimeZone('Europe/Berlin'))->format('Y-m-d'));
+    }
+
     public function intervals(): int
     {
         return intdiv($this->end->getTimestamp() - $this->start->getTimestamp(), self::INTERVAL_SECONDS);

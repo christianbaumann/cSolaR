@@ -1,1 +1,101 @@
-/* The stats widget: styles below #widget-stats. */
+/* The stats widget: a period switch, two ratio bars and four figures. */
+#widget-stats {
+  display: grid;
+  gap: var(--gap);
+}
+
+.stats-periods {
+  display: flex;
+  padding: 0 var(--gap);
+}
+
+.stats-periods button {
+  flex: 1;
+  min-height: var(--target);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.stats-periods button[aria-pressed='true'] {
+  font-weight: 700;
+}
+
+.stats-ratios,
+.stats-amounts,
+.stats-note,
+#widget-stats dd {
+  margin: 0;
+}
+
+.stats-ratios {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.25rem 0.75rem;
+  padding: 0.75rem var(--gap);
+  font-size: 0.875rem;
+}
+
+.stats-ratios div {
+  display: contents;
+}
+
+.stats-ratios .stats-track {
+  align-self: center;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--track);
+}
+
+.stats-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+}
+
+[data-bar='autarky'] {
+  background: var(--battery);
+}
+
+[data-bar='self_consumption'] {
+  background: var(--pv);
+}
+
+.stats-ratios dd[data-text] {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.stats-amounts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.stats-amounts div {
+  padding: 0.6rem var(--gap);
+}
+
+.stats-amounts dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.stats-amounts dd {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.stats-note {
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.stats-note:empty {
+  display: none;
+}

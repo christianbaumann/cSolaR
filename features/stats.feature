@@ -1,0 +1,56 @@
+@web @db @stats
+Feature: Energy statistics on the overview
+
+  Background:
+    Given Anna had logged in
+
+  Scenario: Today's figures are shown first
+    Given these kWh had been measured today
+      | generation | feed-in | consumption | grid draw |
+      | 21,4       | 7,7     | 16,7        | 3,0       |
+    When Anna opens the overview
+    Then the period "Heute" will be selected
+    And the statistics "Autarkie" will be "82 %"
+    And the statistics "Eigenverbrauch" will be "64 %"
+    And the statistics "Erzeugt" will be "21,4 kWh"
+    And the statistics "Eingespeist" will be "7,7 kWh"
+    And the statistics "Selbst verbraucht" will be "13,7 kWh"
+    And the statistics "CO₂ gespart" will be "7,4 kg"
+
+  Scenario: The month covers today
+    Given these kWh had been measured today
+      | generation | feed-in | consumption | grid draw |
+      | 21,4       | 7,7     | 16,7        | 3,0       |
+    And Anna had opened the overview
+    When she selects the period "Monat"
+    Then the statistics "Erzeugt" will be "21,4 kWh"
+    And the statistics "Eingespeist" will be "7,7 kWh"
+    And the statistics "Selbst verbraucht" will be "13,7 kWh"
+
+  Scenario: The total comes from the inverter's lifetime counters
+    Given the inverter's lifetime counters in kWh had shown
+      | generation | feed-in | consumption | grid draw |
+      | 12000      | 4000    | 10000       | 2000      |
+    And Anna had opened the overview
+    When she selects the period "Gesamt"
+    Then the statistics "Erzeugt" will be "12.000 kWh"
+    And the statistics "Autarkie" will be "80 %"
+    And the statistics "Eigenverbrauch" will be "67 %"
+    And the statistics "CO₂ gespart" will be "4.128 kg"
+
+  Scenario: A day without generation shows no self-consumption ratio
+    Given these kWh had been measured today
+      | generation | feed-in | consumption | grid draw |
+      | 0,0        | 0,0     | 5,0         | 5,0       |
+    When Anna opens the overview
+    Then the statistics "Eigenverbrauch" will be "–"
+    And the statistics "Autarkie" will be "0 %"
+
+  Scenario: Nothing measured yet shows dashes
+    When Anna opens the overview
+    Then the statistics "Autarkie" will be "–"
+    And the statistics "Eigenverbrauch" will be "–"
+    And the statistics "Erzeugt" will be "–"
+    And the statistics "Eingespeist" will be "–"
+    And the statistics "Selbst verbraucht" will be "–"
+    And the statistics "CO₂ gespart" will be "–"

@@ -4,8 +4,8 @@ Self-hosted portal for a home solar system with battery and car, replacing the d
 Power Portal. Plain PHP and MariaDB on shared webspace; a Python collector at home sends the data.
 
 Status: the website stores what senders deliver and has its pages (overview and reports) behind
-household accounts, installable on phones. The overview shows the live energy flow; its figures and
-the reports are not built yet. The collector sends the current values, 5-minute averages and daily
+household accounts, installable on phones. The overview shows the live energy flow and the energy
+statistics; the reports are not built yet. The collector sends the current values, 5-minute averages and daily
 energy. The history of the former portal can be imported from CSV exports.
 
 ## Overview page
@@ -18,6 +18,19 @@ levels, read anew every 15 s.
 - Old values turn grey. Dots move only while "Online" and from 50 W on.
 - "Haus" is the consumption without the car, which is charged through it.
 - An unplugged car keeps its last charge level, shown with the time it was read.
+
+Autarky, self-consumption, generated, fed-in and self-consumed energy and the CO2 saved, read anew
+every 5 min, for one of:
+
+- "Heute": from today's 5-minute averages, dated by the newest one ("Stand").
+- "Monat": the calendar month including today. A finished day counts with its recorded daily
+  values, else with those derived from its intervals.
+- "Gesamt": the inverter's lifetime counters.
+
+Autarky is the part of the consumption not drawn from the grid, self-consumption the part of the
+generation not fed in; a ratio counts only days that know both values. CO2 is 344 g per generated
+kWh. "–" means unknown. "Daten lückenhaft" (today and month) means that a day since the first
+record has no data or less than 95 % of its intervals; today, the last 10 minutes do not count.
 
 ## Ingest contract
 

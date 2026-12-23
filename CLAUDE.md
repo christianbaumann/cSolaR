@@ -24,8 +24,9 @@ Lint: `uv run ruff check .`, `uv run ruff format --check .`, `vendor/bin/phpstan
 
 ## Architecture
 
-Built: ingest, storage, login, the page shell, the live energy flow, the collector and the CSV
-history import (`tools/csv_import/`); the rest of this is the frame new code fits into.
+Built: ingest, storage, login, the page shell, the live energy flow, the energy statistics, the
+collector and the CSV history import (`tools/csv_import/`); the rest of this is the frame new code
+fits into.
 
 - A Python collector at home reads Home Assistant (inverter) and evcc (car) and pushes to the
   website, which cannot reach the home network. It buffers 5-minute averages and days (SQLite)
@@ -56,6 +57,7 @@ history import (`tools/csv_import/`); the rest of this is the frame new code fit
   tokens and `.card` are in `app.css`; icons via `cSolaR\View\Icon`.
 - Watts, kWh and UTC in storage; Europe/Berlin and German on screen; `days` are local dates.
   Grid negative = feed-in, battery negative = charging.
+- Daily kWh come from `Domain/DayEnergy`, which also decides when a derived day is complete.
 
 ## Rules
 
