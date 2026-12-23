@@ -45,6 +45,18 @@ Feature: Live energy flow on the overview
       | -600  | battery | Batterie | 0,60 kW | Laden       | the house   | the battery |
       | 500   | battery | Batterie | 0,50 kW | Entladen    | the battery | the house   |
 
+  Scenario: The dots run up to the numbers
+    Given the car had just been charging with 1400 W at 55 %
+    And the house had just sent 500 W of battery power
+    When Anna opens the overview
+    Then the dots of "Auto" will run without a gap from the number at "Auto" to the icon at "Haus"
+    And the dots of "Batterie" will run without a gap from the number at "Haus" to the icon at "Batterie"
+
+  Scenario: The picture scrolls beneath the navigation
+    Given the house had just sent 900 W of solar power
+    When Anna opens the overview
+    Then the navigation will stay above "Batterie" scrolled beneath it
+
   Scenario: A negligible flow does not move
     Given the house had just sent 12 W of battery power
     When Anna opens the overview

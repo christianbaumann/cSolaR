@@ -163,6 +163,32 @@ Then('the unit at {string} will stand on the line of the number, to its right', 
   expect(unit.y + unit.height).toBeGreaterThan(value.y);
 });
 
+Then('the dots of {string} will run without a gap from the number at {string} to the icon at {string}', async ({ page }, of, name, end) => {
+  const link = page.locator(`#widget-flow .flow-link[data-of="${of}"]`);
+  await expect(link).toBeVisible();
+  const text = node(page, name).locator('.flow-power');
+  const [dotted, number] = [await link.boundingBox(), await text.boundingBox()];
+  expect(dotted.y).toBeLessThanOrEqual(number.y + number.height);
+  const icon = await node(page, end).locator('.flow-circle').boundingBox();
+  expect(dotted.y + dotted.height).toBeGreaterThanOrEqual(icon.y);
+  // The number stays on top of the dots behind it.
+  const behind = { x: middle(dotted), y: number.y + number.height / 2 };
+  expect(await text.evaluate((element, { x, y }) => element.contains(element.ownerDocument.elementFromPoint(x, y)), behind)).toBe(true);
+});
+
+Then('the navigation will stay above {string} scrolled beneath it', async ({ page }, name) => {
+  // A phone held sideways: low enough to scroll every node to the bottom edge.
+  await page.setViewportSize({ width: 360, height: 360 });
+  const bar = await page.getByRole('navigation').boundingBox();
+  const circle = node(page, name).locator('.flow-circle');
+  const { y, height } = await circle.boundingBox();
+  await page.evaluate(`window.scrollBy(0, ${y + height / 2 - (bar.y + bar.height / 2)})`);
+  await expect.poll(async () => Math.abs((await circle.boundingBox()).y + height / 2 - (bar.y + bar.height / 2))).toBeLessThan(2);
+  const box = await circle.boundingBox();
+  const point = { x: middle(box), y: box.y + height / 2 };
+  expect(await page.getByRole('navigation').evaluate((element, { x, y }) => element.contains(element.ownerDocument.elementFromPoint(x, y)), point)).toBe(true);
+});
+
 // Runs in the browser: what reaches past a side of the screen.
 const outside = (elements) =>
   elements

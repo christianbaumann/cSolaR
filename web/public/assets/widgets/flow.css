@@ -39,6 +39,8 @@
 
 .flow-picture {
   position: relative;
+  /* The nodes are raised above the links, not above the page's navigation. */
+  isolation: isolate;
   width: 320px;
   height: 380px;
   margin: 0 auto;
@@ -75,6 +77,7 @@
 
 .flow-node {
   position: absolute;
+  z-index: 1;
   display: flex;
   width: 64px;
   flex-direction: column;
@@ -207,7 +210,7 @@
 .flow-link[data-node='battery'] {
   left: 156px;
   width: 8px;
-  height: 24px;
+  height: 64px;
   background: radial-gradient(circle, var(--dot) 3.5px, transparent 4px) 0 0 / 8px var(--pitch-down) repeat-y;
 }
 
@@ -221,13 +224,14 @@
   --dot: var(--grid);
 }
 
+/* From circle to circle: the number in between lies on top and hides only what it covers. */
 .flow-link[data-node='car'] {
-  top: 105px;
+  top: 66px;
   --dot: var(--car);
 }
 
 .flow-link[data-node='battery'] {
-  top: 233px;
+  top: 194px;
   --dot: var(--battery);
 }
 
