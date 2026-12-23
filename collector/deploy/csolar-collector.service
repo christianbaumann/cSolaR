@@ -1,0 +1,21 @@
+[Unit]
+Description=cSolaR collector
+Wants=network-online.target time-sync.target
+# The website rejects times that run ahead, so the clock has to be set first.
+After=network-online.target time-sync.target
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/bin/python3 -m collector.main ${CREDENTIALS_DIRECTORY}/config.toml
+WorkingDirectory=/opt/csolar
+# The settings stay readable for root only.
+LoadCredential=config.toml:/etc/csolar/config.toml
+DynamicUser=yes
+# Holds the buffer: /var/lib/csolar
+StateDirectory=csolar
+StateDirectoryMode=0700
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

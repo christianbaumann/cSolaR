@@ -1,5 +1,6 @@
 import pytest
 
+from tests.python.history_home import History
 from tests.python.website import Website, connect, reset_tables
 
 
@@ -16,3 +17,10 @@ def database():
     reset_tables(connection)
     yield connection
     connection.close()
+
+
+@pytest.fixture
+def history(tmp_path):
+    history = History(tmp_path)
+    yield history
+    history.stop()

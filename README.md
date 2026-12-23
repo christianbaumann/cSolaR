@@ -5,7 +5,7 @@ Power Portal. Plain PHP and MariaDB on shared webspace; a Python collector at ho
 
 Status: the website stores what senders deliver and has its pages (overview and reports) behind
 household accounts, installable on phones; their content is not built yet. The collector sends the
-current values; 5-minute history is not built yet.
+current values, 5-minute averages and daily energy.
 
 ## Ingest contract
 
@@ -35,10 +35,28 @@ A sender counts a delivery as stored only if the body is `{"status":"ok"}`.
 
 ## Collector
 
-Runs at home and sends the current values of house and car every 30 s. It needs Python 3.11+, no
-packages, and network access to Home Assistant (with the
+Runs at home. Every 30 s it sends the current values of house and car, and it keeps the history
+until the website has stored it. It needs Python 3.11+, no packages, and network access to Home
+Assistant (with the
 [RCT Power integration](https://github.com/weltenwort/home-assistant-rct-power-integration)),
 evcc and the website.
+
+### Install as a service
+
+On a Raspberry Pi or another Linux with systemd (247 or newer), from a copy of this repository:
+
+```sh
+sudo collector/deploy/install.sh
+sudo nano /etc/csolar/config.toml   # fill it in, first install only
+sudo systemctl restart csolar-collector
+journalctl -u csolar-collector -f
+```
+
+The script copies the collector to `/opt/csolar` and can be run again after a new version; it never
+overwrites the settings. The service starts at boot once the clock is synchronised, restarts after
+a failure and keeps its buffer in `/var/lib/csolar/`.
+
+### Run by hand
 
 ```sh
 cp collector/config.example.toml collector/config.toml
@@ -46,16 +64,37 @@ chmod 600 collector/config.toml   # then fill it in
 python3 -m collector.main         # from the repository root; Ctrl+C stops it
 ```
 
-Another settings file can be given as the only argument. The host's clock must be NTP-synced
-(`timedatectl` shows it): the website rejects times more than 5 minutes ahead and ignores older
-snapshots.
+Another settings file can be given as the only argument; the buffer is kept next to it. The host's
+clock must be NTP-synced (`timedatectl` shows it): the website rejects times more than 5 minutes
+ahead and ignores older snapshots.
 
+### What is sent
+
+- Current values every 30 s. A snapshot that does not reach the website is not sent again.
+- For each 5-minute interval (UTC) the average of its readings: solar, AC, consumption, grid,
+  battery and its charge level. An interval without readings is not sent.
+- For each finished day (Europe/Berlin) the inverter's daily solar, feed-in, consumption and grid
+  draw, after 00:10: the largest counter read from 21:00 on. Unless every counter was also
+  read from 23:50 on, Home Assistant's history is used too. It keeps about 10 days; older
+  days, and days it recorded nothing for, are derived from the intervals by the website.
 - Only the total solar generation is sent, not the single strings and no external generator.
 - A value that cannot be read is left out, never sent as 0. An unreachable source sends nothing of
-  its own. A snapshot that does not reach the website is not sent again.
+  its own.
 - The car's charge level is sent while it is plugged in; `charge_level = false` switches it off.
 - A failing source or delivery is logged once, again if the reason changes, and when it works
   again.
+
+Intervals and days wait in `buffer.sqlite3` while the website does not answer with
+`{"status":"ok"}`, and are sent oldest first, at most one day of intervals per 30 s.
+
+### Refused rows
+
+An interval or day the website answers with 400 or 413 is logged, kept in the buffer and not sent
+again. After the cause is fixed, queue all of them again:
+
+```sh
+sudo python3 -c 'import sqlite3; db = sqlite3.connect("/var/lib/csolar/buffer.sqlite3"); db.execute("UPDATE outbox SET refused = 0"); db.commit()'
+```
 
 ## Accounts
 

@@ -17,6 +17,6 @@ class Website:
         try:
             reply = fetch_json(self._url, self._headers, json.dumps(payload).encode())
         except HttpFailed as error:
-            raise DeliveryFailed(str(error)) from None
+            raise DeliveryFailed(str(error), error.status, error.unreachable) from None
         if reply != STORED:
             raise DeliveryFailed("unexpected reply")

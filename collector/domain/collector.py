@@ -1,11 +1,14 @@
-"""One reading: ask both sources and send what they answered, once."""
+"""One reading: ask both sources, send what they answered, then keep and send the history."""
 
 from dataclasses import dataclass, field
+from functools import partial
 from typing import Protocol
 
+from collector.domain.buckets import TIME_FORMAT
 from collector.domain.car import CarSettings, car_values
-from collector.domain.errors import DeliveryFailed, Unavailable
+from collector.domain.errors import BufferFailed, DeliveryFailed, Unavailable
 from collector.domain.health import Health
+from collector.domain.history import History
 from collector.domain.house import house_values
 
 
@@ -27,21 +30,34 @@ class Collector:
     car: Source
     website: Website
     now: object
+    history: History
     car_settings: CarSettings = CarSettings()
     health: Health = field(default_factory=Health)
 
     def take_reading(self):
-        time = self.now().strftime("%Y-%m-%dT%H:%M:%SZ")
-        values = self._house_values()
-        car = self._car_values()
-        if car:
-            values["car"] = car
-        if values:
-            self._deliver({"live": {"time": time, **values}})
+        now = self.now()
+        readings = self._ask(self.house) or {}
+        house = house_values(readings, self.health) if readings else {}
+        online = self._send_live(now, house)
+        self._keep(partial(self.history.record, now, house, readings), online)
 
-    def _house_values(self):
-        readings = self._ask(self.house)
-        return {} if readings is None else house_values(readings, self.health)
+    def _send_live(self, now, house):
+        car = self._car_values()
+        values = {**house, "car": car} if car else house
+        if not values:
+            return True
+        return self._deliver({"live": {"time": now.strftime(TIME_FORMAT), **values}})
+
+    def _keep(self, record, online):
+        try:
+            record()
+            # Without the website the backlog would only cost another time limit.
+            if online:
+                self.history.send()
+        except BufferFailed as error:
+            self.health.failed("buffer", error)
+            return
+        self.health.ok("buffer")
 
     def _car_values(self):
         loadpoint = self._ask(self.car)
@@ -57,10 +73,12 @@ class Collector:
         return answer
 
     def _deliver(self, payload):
+        """False if the website cannot be reached."""
         # A live snapshot that does not arrive is dropped: the next one replaces it.
         try:
             self.website.deliver(payload)
         except DeliveryFailed as error:
             self.health.failed("website", error)
-            return
+            return not error.unreachable
         self.health.ok("website")
+        return True

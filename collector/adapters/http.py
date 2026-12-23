@@ -12,6 +12,10 @@ MAX_REPLY_BYTES = 20_000_000
 class HttpFailed(Exception):
     """The message never holds a header, a body or a URL."""
 
+    def __init__(self, reason, status=None, unreachable=False):
+        super().__init__(reason)
+        self.status, self.unreachable = status, unreachable
+
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args):
@@ -27,13 +31,13 @@ def fetch_json(url, headers=None, data=None):
         with _OPENER.open(request, timeout=TIMEOUT_SECONDS) as response:
             return json.loads(response.read(MAX_REPLY_BYTES))
     except (OSError, HTTPException, ValueError) as error:
-        raise HttpFailed(_reason(error)) from None
+        raise _failure(error) from None
 
 
-def _reason(error):
+def _failure(error):
     if isinstance(error, urllib.error.HTTPError):
-        return f"refused with HTTP {error.code}"
+        return HttpFailed(f"refused with HTTP {error.code}", status=error.code)
     if isinstance(error, ValueError):
-        return "unexpected reply"
+        return HttpFailed("unexpected reply")
     cause = getattr(error, "reason", type(error).__name__)
-    return f"unreachable ({cause})"
+    return HttpFailed(f"unreachable ({cause})", unreachable=True)

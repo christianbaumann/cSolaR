@@ -18,6 +18,7 @@ class Quantity:
 
 POWER = Quantity({"W": 1, "kW": 1000}, -MAX_WATTS, MAX_WATTS)
 ENERGY = Quantity({"Wh": 0.001, "kWh": 1, "MWh": 1000}, 0, MAX_KWH)
+SIGNED_ENERGY = Quantity(ENERGY.factors, -MAX_KWH, MAX_KWH)
 PERCENT = Quantity({"%": 1}, 0, MAX_PERCENT)
 
 
@@ -25,6 +26,8 @@ PERCENT = Quantity({"%": 1}, 0, MAX_PERCENT)
 class Reading:
     state: object
     unit: object = None
+    # When it was recorded; only readings from Home Assistant's history have it.
+    at: object = None
 
 
 def within(value, minimum, maximum):

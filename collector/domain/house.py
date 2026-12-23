@@ -2,6 +2,7 @@
 
 import re
 
+from collector.domain.counters import DAY_SENSORS
 from collector.domain.values import ENERGY, PERCENT, POWER, convert
 
 # Payload field: (sensor, quantity). Signs are passed on: grid negative = feed-in,
@@ -21,7 +22,8 @@ TOTALS = {
     "grid_draw_kwh": ("grid_energy_consumption_total", ENERGY),
 }
 FAULTS = "faults"
-SENSORS = [sensor for sensor, _ in (*MEASURED.values(), *TOTALS.values())] + [FAULTS]
+SENSORS = [sensor for sensor, _ in (*MEASURED.values(), *TOTALS.values())]
+SENSORS += [*DAY_SENSORS, FAULTS]
 
 # The integration joins four bit fields without padding, so no fault reads "0000".
 FAULT_BITS = re.compile("[01]{4,128}")

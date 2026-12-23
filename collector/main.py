@@ -1,23 +1,35 @@
-"""Sends the current values of house and car to the website every 30 seconds.
+"""Sends the values of house and car to the website every 30 seconds.
 
 python3 -m collector.main [settings file]
 """
 
 import logging
+import os
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+from collector.adapters.buffer import SqliteBuffer
 from collector.adapters.config import ConfigError, load
 from collector.adapters.evcc import Evcc
 from collector.adapters.home_assistant import HomeAssistant
 from collector.adapters.website import Website
+from collector.domain.backlog import Backlog
 from collector.domain.collector import Collector
+from collector.domain.days import DayBook
 from collector.domain.health import LOG, Health
+from collector.domain.history import History
 from collector.domain.schedule import run_every
 
 INTERVAL_SECONDS = 30
 DEFAULT_SETTINGS = Path(__file__).with_name("config.toml")
+BUFFER_NAME = "buffer.sqlite3"
+
+
+def buffer_path(settings_path):
+    """In the service's state directory, else next to the settings file."""
+    directory = os.environ.get("STATE_DIRECTORY") or Path(settings_path).parent
+    return Path(directory) / BUFFER_NAME
 
 
 def build(path, now):
@@ -26,7 +38,9 @@ def build(path, now):
     house = HomeAssistant(settings, health)
     car = Evcc(settings.evcc_url, settings.loadpoint)
     website = Website(settings.website_url, settings.website_token)
-    return Collector(house, car, website, now, settings.car, health)
+    buffer = SqliteBuffer(buffer_path(path))
+    history = History(buffer, DayBook(buffer, house, health), Backlog(buffer, website, health))
+    return Collector(house, car, website, now, history, settings.car, health)
 
 
 def guarded(job):

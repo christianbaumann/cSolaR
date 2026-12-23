@@ -23,12 +23,13 @@ Lint: `uv run ruff check .`, `uv run ruff format --check .`, `vendor/bin/phpstan
 
 ## Architecture
 
-Built: ingest, storage, login, the empty page shell and the collector's live values; the rest of this is
+Built: ingest, storage, login, the empty page shell and the collector; the rest of this is
 the frame new code fits into.
 
 - A Python collector at home reads Home Assistant (inverter) and evcc (car) and pushes to the
-  website, which cannot reach the home network. It buffers while offline.
-  `collector/`: rules in `domain/`, I/O in `adapters/`, stdlib only; live values are never replayed.
+  website, which cannot reach the home network. It buffers 5-minute averages and days (SQLite)
+  while offline; live values are never replayed. `collector/`: rules in `domain/`, I/O in
+  `adapters/`, stdlib only; `deploy/` installs the systemd service.
 - One write path: collector, CSV history import and gap fill all POST to `api/ingest.php` with
   `X-Api-Token`. `contract/ingest.schema.json` defines the body; change schema and
   `contract/examples/` together. Production validates in PHP (`web/src/Domain/Contract/`), not from

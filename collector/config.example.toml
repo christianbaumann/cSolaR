@@ -14,7 +14,9 @@ token = "paste-the-home-assistant-token"
 # all_generators_power, inverter_ac_power, consumer_power, grid_power, battery_power,
 # battery_state_of_charge, faults, all_generators_energy_production_total,
 # grid_energy_production_absolute_total, consumer_energy_consumption_total,
-# grid_energy_consumption_total
+# grid_energy_consumption_total, generator_a_energy_production_day,
+# generator_b_energy_production_day, grid_energy_production_day,
+# consumer_energy_consumption_day, grid_energy_consumption_day
 [home_assistant.entities]
 # grid_power = "sensor.my_grid_power"
 

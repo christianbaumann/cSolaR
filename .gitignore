@@ -16,3 +16,4 @@ playwright-report/
 .codecharta-gate-output/
 .DS_Store
 collector/config.toml
+collector/buffer.sqlite3

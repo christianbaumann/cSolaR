@@ -20,5 +20,10 @@
    "state": "9.8765", "attributes": {"unit_of_measurement": "MWh"}},
   {"entity_id": "sensor.rct_power_storage_grid_energy_consumption_total",
    "state": "2345600", "attributes": {"unit_of_measurement": "Wh"}},
-  {"entity_id": "sensor.something_else", "state": "on", "attributes": {}}
+  {"entity_id": "sensor.something_else", "state": "on", "attributes": {}},
+  {"entity_id": "sensor.rct_power_storage_generator_a_energy_production_day", "state": "8.5", "attributes": {"unit_of_measurement": "kWh"}},
+  {"entity_id": "sensor.rct_power_storage_generator_b_energy_production_day", "state": "6.0", "attributes": {"unit_of_measurement": "kWh"}},
+  {"entity_id": "sensor.rct_power_storage_grid_energy_production_day", "state": "-5.5", "attributes": {"unit_of_measurement": "kWh"}},
+  {"entity_id": "sensor.rct_power_storage_consumer_energy_consumption_day", "state": "7.25", "attributes": {"unit_of_measurement": "kWh"}},
+  {"entity_id": "sensor.rct_power_storage_grid_energy_consumption_day", "state": "1.5", "attributes": {"unit_of_measurement": "kWh"}}
 ]
