@@ -1,5 +1,6 @@
 ---
 id: 03
+status: done
 dependencies:
 - 02
 ---
@@ -28,7 +29,7 @@ Commit subject, e.g. `💫 (flow): Animate the battery icon while charging`
 
 ## Work
 
-* [ ] Add the approved scenarios to `features/battery.feature` and see the moving case fail
+* [x] Add the approved scenarios to `features/battery.feature` and see the moving case fail
 
 ```gherkin
 Scenario Outline: The icon moves only while the battery charges
@@ -51,15 +52,17 @@ Scenario: Reduced motion stops the icon
   Then the battery icon will stand still
 ```
 
-* [ ] Animate `.flow-ghost` in `flow.css` only, 1.6s, selected by
+* [x] Animate `.flow-ghost` in `flow.css` only, 1.6s, selected by
   `.flow-link[data-node='battery'][data-flow='out'] + .flow-node`
-* [ ] No animation when the icon is `.stale` (power can be fresh while the level is old)
-* [ ] Respect `prefers-reduced-motion`
+* [x] No animation when the icon is `.stale` (power can be fresh while the level is old)
+* [x] Respect `prefers-reduced-motion`
 
 ## Verification
 
-* [ ] The layer grows from the level to full only while "Laden" is shown
-* [ ] Still while discharging, below 50 W, offline, fault, old level and reduced motion
-* [ ] The real level stays readable during the animation
-* [ ] Checked in Safari
-* [ ] `.githooks/pre-push` passes
+* [x] The layer grows from the level to full only while "Laden" is shown
+* [x] Still while discharging, below 50 W, offline, fault, old level and reduced motion
+* [x] The real level stays readable during the animation
+* [ ] Checked in Safari (manual testing required)
+* [x] `.githooks/pre-push` passes
+
+**Note:** Verified via `features/battery.feature`, `.githooks/pre-push` and a WebKit/Chromium probe with mocked live values (old, unknown, offline, fault, below 50 W).

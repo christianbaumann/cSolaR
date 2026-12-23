@@ -19,3 +19,22 @@ Feature: The battery icon shows its charge
     Given the battery had been at 40 % 3 minutes ago
     When Anna opens the overview
     Then the battery icon will be grey
+
+  Scenario Outline: The icon moves only while the battery charges
+    Given the battery had just been at 40 %
+    And the house had just sent <power> W of battery power
+    When Anna opens the overview
+    Then the battery icon <movement>
+
+    Examples:
+      | power | movement         |
+      | -600  | will be moving   |
+      | 500   | will stand still |
+      | 12    | will stand still |
+
+  Scenario: Reduced motion stops the icon
+    Given Anna had asked her device for reduced motion
+    And the battery had just been at 40 %
+    And the house had just sent -600 W of battery power
+    When Anna opens the overview
+    Then the battery icon will stand still

@@ -141,6 +141,26 @@
   opacity: 0.75;
 }
 
+/* While charging, a layer grows from the level to full; not for an old or unknown level. */
+@media (prefers-reduced-motion: no-preference) {
+  .flow-link[data-node='battery'][data-flow='out'] + .flow-node:has(.flow-level:not(:empty)) .icon:not(.stale) .flow-ghost {
+    animation: flow-charge 1.6s ease-out infinite;
+  }
+}
+
+/* Ends at the width of a full battery in the icon's viewBox. */
+@keyframes flow-charge {
+  from {
+    width: var(--charge-width);
+    opacity: 0.35;
+  }
+
+  to {
+    width: 168px;
+    opacity: 0;
+  }
+}
+
 .flow-level {
   position: absolute;
   top: 6px;

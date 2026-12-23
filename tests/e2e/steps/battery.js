@@ -8,6 +8,26 @@ const FULL_WIDTH = 168;
 const MINUTE = 60_000;
 
 const fill = (page) => page.locator('#widget-flow .icon-battery .flow-fill');
+const ghost = (page) => page.locator('#widget-flow .icon-battery .flow-ghost');
+
+// Runs in the browser: the widths of the moving layer at the start and near the end of one round.
+function ghostWidths(element) {
+  const [animation] = element.getAnimations();
+  if (!animation) return [];
+  animation.pause();
+  const at = (share) => {
+    animation.currentTime = share * animation.effect.getTiming().duration;
+
+    return parseFloat(element.ownerDocument.defaultView.getComputedStyle(element).width);
+  };
+
+  return [at(0), at(0.99)];
+}
+
+// Runs in the browser.
+function animationCount(element) {
+  return element.getAnimations().length;
+}
 
 // Runs in the browser.
 const colour = (element) => element.ownerDocument.defaultView.getComputedStyle(element).color;
@@ -50,4 +70,19 @@ Then('the battery icon will be empty', async ({ page }) => {
 Then('the battery icon will be grey', async ({ page }) => {
   const level = page.getByRole('group', { name: 'Batterie', exact: true }).locator('.flow-level');
   await expect(fill(page)).toHaveCSS('fill', await level.evaluate(colour));
+});
+
+Given('Anna had asked her device for reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+});
+
+Then('the battery icon will be moving', async ({ page }) => {
+  const [from, to] = await ghost(page).evaluate(ghostWidths);
+  await expect(fill(page)).toHaveCSS('width', `${from}px`);
+  expect(to).toBeGreaterThan(0.95 * FULL_WIDTH);
+});
+
+Then('the battery icon will stand still', async ({ page }) => {
+  expect(await ghost(page).evaluate(animationCount)).toBe(0);
+  await expect(ghost(page)).toHaveCSS('opacity', '0');
 });

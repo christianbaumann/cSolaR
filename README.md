@@ -19,6 +19,8 @@ levels, read anew every 15 s.
 - Old values turn grey. Dots move only while "Online" and from 50 W on.
 - "Haus" is the consumption without the car, which is charged through it.
 - The battery icon is filled to its charge level: grey if that is old, an empty outline if unknown.
+- While the battery charges, a pale layer on the icon grows from that level to full. It stands
+  still if the level is old or unknown, or if the device asks for reduced motion.
 - An unplugged car keeps its last charge level, shown with the time it was read.
 
 Autarky, self-consumption, generated and self-consumed energy, grid draw and feed-in, read anew
