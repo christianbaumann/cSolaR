@@ -5,7 +5,8 @@ Power Portal. Plain PHP and MariaDB on shared webspace; a Python collector at ho
 
 Status: the website stores what senders deliver and has its pages (overview and reports) behind
 household accounts, installable on phones; their content is not built yet. The collector sends the
-current values, 5-minute averages and daily energy.
+current values, 5-minute averages and daily energy. The history of the former portal can be
+imported from CSV exports.
 
 ## Ingest contract
 
@@ -95,6 +96,30 @@ again. After the cause is fixed, queue all of them again:
 ```sh
 sudo python3 -c 'import sqlite3; db = sqlite3.connect("/var/lib/csolar/buffer.sqlite3"); db.execute("UPDATE outbox SET refused = 0"); db.commit()'
 ```
+
+## History import
+
+Loads the CSV exports of the former portal into the website, once, from your own computer. It needs
+Python 3.11+ and no packages. Run it from the repository root on the folder holding the files:
+
+```sh
+python3 -m tools.csv_import.main path/to/csv --dry-run local/dry-run   # writes the payloads only
+python3 -m tools.csv_import.main path/to/csv                           # sends them
+```
+
+Sending reads `url` and `token` of `[website]` from `collector/config.toml`, or from the file given
+with `--config`; nothing else of it is needed. The dry run needs no settings, and its folder must be
+outside the repository or under `local/`, since the payloads hold household data.
+
+Both runs report the days covered and missing, and how many rows share their time.
+
+- What a file holds is decided by its header, and dates come from its rows, never from its name.
+- Power is converted from kW to W, Berlin time to UTC. An empty cell stays unknown.
+- External power is stored as such; the solar total of the export already includes it.
+- Of several rows for one time, the power export (`Leistung-*`) wins, then a file named after the
+  row's date, then the last file name; within a file the last row.
+- An unknown header or an unreadable row stops the import before anything is sent.
+- A refused or unconfirmed request stops it and names the dates. Running it again is safe.
 
 ## Accounts
 
