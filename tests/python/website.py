@@ -16,7 +16,7 @@ ROOT = Path(__file__).parents[2]
 # Matches docker-compose.yml.
 DATABASE = {"host": "127.0.0.1", "port": 33060, "user": "csolar", "password": "csolar-test"}
 NAME = "csolar_test"
-TABLES = ("live_house", "live_car", "buckets", "days")
+TABLES = ("live", "buckets", "days")
 ACCOUNT_TABLES = ("users", "sessions", "login_failures")
 TIMEOUT = 10
 

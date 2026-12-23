@@ -52,10 +52,37 @@ Feature: Store measurements sent to the website
     When a sender delivers only house pv 3500 at "2026-06-01T10:05:00Z"
     Then the house will show pv 3500 as of "2026-06-01T10:05:00Z"
     And the car will show soc 55 as of "2026-06-01T10:00:30Z"
-    And the car charge level will date from "2026-06-01T10:00:30Z"
 
   Scenario: A late live snapshot is ignored
     Given house pv 4000 had been stored at "2026-06-01T10:00:30Z"
     When a sender delivers house pv 100 at "2026-06-01T10:00:00Z"
     Then the request will be accepted
     And the house will show pv 4000 as of "2026-06-01T10:00:30Z"
+
+  Scenario: A value missing from a later snapshot keeps its own time
+    Given house pv 4000 and grid -1200 had been stored at "2026-06-01T10:00:30Z"
+    When a sender delivers only house pv 3500 at "2026-06-01T10:05:00Z"
+    Then the house will show pv 3500 as of "2026-06-01T10:05:00Z"
+    And the house will show grid -1200 as of "2026-06-01T10:00:30Z"
+
+  Scenario: A late snapshot fills a missing value but overwrites nothing newer
+    Given house pv 4000 had been stored at "2026-06-01T10:00:30Z"
+    When a sender delivers house pv 100 and consumption 600 at "2026-06-01T10:00:00Z"
+    Then the house will show pv 4000 as of "2026-06-01T10:00:30Z"
+    And the house will show consumption 600 as of "2026-06-01T10:00:00Z"
+
+  Scenario: The car charge level keeps its time while the car is unplugged
+    Given car soc 55 had been stored at "2026-06-01T10:00:30Z"
+    When a sender delivers that the car is unplugged at "2026-06-01T10:05:00Z"
+    Then the car will show unplugged as of "2026-06-01T10:05:00Z"
+    And the car will show soc 55 as of "2026-06-01T10:00:30Z"
+
+  Scenario: An empty fault list clears a fault
+    Given the fault "battery fault" had been stored at "2026-06-01T10:00:00Z"
+    When a sender delivers an empty fault list at "2026-06-01T10:00:30Z"
+    Then the house will show no fault as of "2026-06-01T10:00:30Z"
+
+  Scenario: A snapshot without a fault list keeps the fault and its time
+    Given the fault "battery fault" had been stored at "2026-06-01T10:00:00Z"
+    When a sender delivers only house pv 3500 at "2026-06-01T10:05:00Z"
+    Then the house will show the fault "battery fault" as of "2026-06-01T10:00:00Z"

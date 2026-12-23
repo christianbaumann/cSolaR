@@ -19,8 +19,8 @@ curl -H "X-Api-Token: $TOKEN" -H "Content-Type: application/json" --data @contra
 ```
 
 A payload is stored completely or not at all. Sending it again changes nothing, and an absent field
-keeps its stored value. A live snapshot older than the stored one is ignored, separately for house
-and car.
+keeps its stored value. Every live value has its own time, that of the latest snapshot holding it;
+an older snapshot only fills values that are not newer.
 
 | Status | Meaning |
 |---|---|

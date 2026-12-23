@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace cSolaR\Domain;
 
-/** Field names of contract/ingest.schema.json; the database columns carry the same names. */
+/** Field names of contract/ingest.schema.json, used as column names and as live keys (car.<name>). */
 final class Fields
 {
     public const array POWER = [

@@ -4,28 +4,30 @@ declare(strict_types=1);
 
 namespace cSolaR\Storage;
 
-use cSolaR\Domain\Fields;
 use cSolaR\Domain\LiveSnapshot;
 use PDO;
 
-/** House and car each keep the time of their latest values. */
+/** Each live value keeps the time of the latest snapshot that held it. */
 final class LiveWriter
 {
-    private const int ROW = 1;
-
-    private const array HOUSE = ['id', 'time', ...Fields::MEASURED, ...Fields::STATUS, ...Fields::ENERGY];
-
-    private const array CAR = ['id', 'time', ...Fields::CAR, 'soc_time'];
+    private const int JSON = JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR;
 
     public static function write(PDO $pdo, LiveSnapshot $live): void
     {
-        $key = ['id' => self::ROW, 'time' => $live->time];
-        if ($live->house !== []) {
-            Upsert::newerOnly($pdo, 'live_house', self::HOUSE)->write($key + $live->house);
+        $upsert = Upsert::newerOnly($pdo, 'live', ['field', 'time', 'value']);
+        foreach (self::values($live) as $field => $value) {
+            $upsert->write(['field' => $field, 'time' => $live->time, 'value' => json_encode($value, self::JSON)]);
         }
-        if ($live->car !== []) {
-            $socTime = isset($live->car['soc']) ? $live->time : null;
-            Upsert::newerOnly($pdo, 'live_car', self::CAR)->write($key + $live->car + ['soc_time' => $socTime]);
+    }
+
+    /** @return iterable<string, mixed> */
+    private static function values(LiveSnapshot $live): iterable
+    {
+        foreach ($live->house as $name => $value) {
+            yield (string) $name => $value;
+        }
+        foreach ($live->car as $name => $value) {
+            yield "car.$name" => $value;
         }
     }
 }

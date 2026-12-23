@@ -30,7 +30,7 @@ final readonly class Upsert
     /**
      * Like byKey, but a row older than the stored one changes nothing.
      *
-     * @param list<string> $columns id and time first
+     * @param list<string> $columns the key and time first
      */
     public static function newerOnly(PDO $pdo, string $table, array $columns): self
     {
@@ -73,11 +73,6 @@ final readonly class Upsert
 
     private function value(mixed $value): mixed
     {
-        return match (true) {
-            is_bool($value) => (int) $value,
-            is_array($value) => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
-            $value instanceof DateTimeImmutable => $value->format('Y-m-d H:i:s'),
-            default => $value,
-        };
+        return $value instanceof DateTimeImmutable ? $value->format('Y-m-d H:i:s') : $value;
     }
 }

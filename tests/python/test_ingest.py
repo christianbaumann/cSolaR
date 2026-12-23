@@ -1,3 +1,4 @@
+import json
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -80,6 +81,36 @@ def deliver_table(deliver, token, datatable, sent):
     deliver(payload, token)
 
 
+@given(parsers.parse('house pv {pv:d} and grid {grid:d} had been stored at "{at}"'))
+def stored_pv_and_grid(store, pv, grid, at):
+    store({"live": {"time": at, "pv": pv, "grid": grid}})
+
+
+@given(parsers.parse('car soc {soc:d} had been stored at "{at}"'))
+def stored_car(store, soc, at):
+    store({"live": {"time": at, "car": {"soc": soc}}})
+
+
+@given(parsers.parse('the fault "{fault}" had been stored at "{at}"'))
+def stored_fault(store, fault, at):
+    store({"live": {"time": at, "status": {"faults": [fault]}}})
+
+
+@when(parsers.parse('a sender delivers house pv {pv:d} and consumption {consumption:d} at "{at}"'))
+def deliver_pv_and_consumption(deliver, pv, consumption, at):
+    deliver({"live": {"time": at, "pv": pv, "consumption": consumption}})
+
+
+@when(parsers.parse('a sender delivers that the car is unplugged at "{at}"'))
+def deliver_unplugged(deliver, at):
+    deliver({"live": {"time": at, "car": {"connected": False}}})
+
+
+@when(parsers.parse('a sender delivers an empty fault list at "{at}"'))
+def deliver_no_fault(deliver, at):
+    deliver({"live": {"time": at, "status": {"faults": []}}})
+
+
 @when("the sender delivers the same payload again")
 def deliver_again(deliver, sent):
     deliver(sent["payload"])
@@ -140,13 +171,24 @@ def generic_reply(sent):
     assert sent["body"] == {"error": "invalid payload"}
 
 
+def stored_live(database, field):
+    found = rows(database, "SELECT value, time FROM live WHERE field = %s", field)
+    return [(json.loads(value), time) for value, time in found]
+
+
+def stored_column(database, part, at, field):
+    if part == "live":
+        return [value for value, time in stored_live(database, field) if time == instant(at)]
+    table, key = ("days", "date") if part == "day" else ("buckets", "time")
+    value = date.fromisoformat(at) if part == "day" else instant(at)
+    found = rows(database, f"SELECT {field} FROM {table} WHERE {key} = %s", value)
+    return [column for (column,) in found]
+
+
 @then("the website will hold these values")
 def holds_values(database, sent):
-    sources = {"live": "live_house WHERE time", "bucket": "buckets WHERE time"}
     for part, at, field, value in sent["table"]:
-        key = date.fromisoformat(at) if part == "day" else instant(at)
-        source = sources.get(part, "days WHERE date")
-        assert rows(database, f"SELECT {field} FROM {source} = %s", key) == [(float(value),)]
+        assert stored_column(database, part, at, field) == [float(value)]
 
 
 @then(parsers.parse('the website will hold one bucket "{at}" with pv {pv:d}'))
@@ -159,16 +201,32 @@ def bucket_holds(database, pv_a, pv):
     assert rows(database, "SELECT pv_a, pv FROM buckets") == [(pv_a, pv)]
 
 
-@then(parsers.parse('the house will show pv {pv:d} as of "{at}"'))
-def house_shows(database, pv, at):
-    assert rows(database, "SELECT pv, time FROM live_house") == [(pv, instant(at))]
+def shows(database, field, value, at):
+    """Compares the stored JSON text, so that 0, false and [] keep their types."""
+    found = rows(database, "SELECT value, time FROM live WHERE field = %s", field)
+    assert found == [(json.dumps(value), instant(at))]
+
+
+@then(parsers.parse('the house will show {field:w} {value:d} as of "{at}"'))
+def house_shows(database, field, value, at):
+    shows(database, field, value, at)
+
+
+@then(parsers.parse('the house will show the fault "{fault}" as of "{at}"'))
+def house_shows_fault(database, fault, at):
+    shows(database, "faults", [fault], at)
+
+
+@then(parsers.parse('the house will show no fault as of "{at}"'))
+def house_shows_no_fault(database, at):
+    shows(database, "faults", [], at)
 
 
 @then(parsers.parse('the car will show soc {soc:d} as of "{at}"'))
 def car_shows(database, soc, at):
-    assert rows(database, "SELECT soc, time FROM live_car") == [(soc, instant(at))]
+    shows(database, "car.soc", soc, at)
 
 
-@then(parsers.parse('the car charge level will date from "{at}"'))
-def charge_level_time(database, at):
-    assert rows(database, "SELECT soc_time FROM live_car") == [(instant(at),)]
+@then(parsers.parse('the car will show unplugged as of "{at}"'))
+def car_shows_unplugged(database, at):
+    shows(database, "car.connected", False, at)

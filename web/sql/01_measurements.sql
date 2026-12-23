@@ -1,27 +1,10 @@
--- Watts, kWh and UTC. NULL means unknown. Apply once, for example in phpMyAdmin.
+-- Watts, kWh and UTC. NULL or a missing live row means unknown. Apply once, for example in phpMyAdmin.
 
--- Latest inverter values, one row.
-CREATE TABLE live_house (
-    id TINYINT NOT NULL PRIMARY KEY,
-    time DATETIME NOT NULL,
-    pv_a DOUBLE, pv_b DOUBLE, pv DOUBLE, ac DOUBLE, consumption DOUBLE,
-    grid DOUBLE, battery DOUBLE, external DOUBLE, battery_soc DOUBLE,
-    inverter VARCHAR(64),
-    faults TEXT,
-    pv_kwh DOUBLE, feed_in_kwh DOUBLE, consumption_kwh DOUBLE,
-    grid_draw_kwh DOUBLE, external_kwh DOUBLE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Latest car values, one row. The charge level has a time of its own.
-CREATE TABLE live_car (
-    id TINYINT NOT NULL PRIMARY KEY,
-    time DATETIME NOT NULL,
-    name VARCHAR(64),
-    connected BOOLEAN,
-    charging BOOLEAN,
-    power DOUBLE,
-    soc DOUBLE,
-    soc_time DATETIME
+-- Latest live values, one row per field, such as pv, faults or car.soc. The value is JSON.
+CREATE TABLE live (
+    field VARCHAR(32) CHARACTER SET ascii NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL,
+    time DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 5-minute averages, keyed by the interval's start.

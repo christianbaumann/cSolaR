@@ -38,6 +38,8 @@ the frame new code fits into.
   `login.php`, `logout.php` and `api/ingest.php` are exempt. Accounts: `tools/create_user.php`.
 - Upserts are idempotent: the same key overwrites only the fields present. Senders calculate the
   5-minute averages; the server only stores.
+- Live values are one row per field in table `live` (car fields as `car.<name>`), value as JSON with
+  its own time. No row means unknown; `0`, `false` and `[]` are values.
 - Web: `web/public/` is the document root (pages, one PHP file per API endpoint). Domain, storage
   and auth live in `web/src/`, not reachable over HTTP. Hexagonal core, typed errors.
 - Production has no Composer: `web/` is uploaded as is. Classes under `cSolaR\` load through
