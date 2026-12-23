@@ -1,1 +1,123 @@
 /* The power widget: styles below #widget-power. */
+#widget-power .power {
+  padding: 1rem;
+}
+
+#widget-power h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+#widget-power .power-date {
+  margin: 0 0 var(--gap);
+  color: var(--muted);
+}
+
+#widget-power .power-controls,
+#widget-power .power-export {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
+
+#widget-power [role='group'] {
+  display: flex;
+  gap: var(--gap);
+}
+
+#widget-power button,
+#widget-power input[type='date'] {
+  min-height: var(--target);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 0.75rem;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+#widget-power button[aria-pressed='true'] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--card);
+}
+
+#widget-power button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+#widget-power .power-series {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+  margin: var(--gap) 0;
+  border: 0;
+  padding: 0;
+}
+
+#widget-power .power-series label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: var(--target);
+  border-bottom: 3px solid transparent;
+}
+
+#widget-power .power-series input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--series);
+}
+
+/* The line under a shown series has its colour in the chart. */
+#widget-power .power-series label:has(:checked) {
+  border-bottom-color: var(--series);
+}
+
+#widget-power .power-message {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+#widget-power .power-message:not(:empty) {
+  padding: 3rem 0;
+}
+
+#widget-power .power-chart {
+  height: 22rem;
+  margin-bottom: var(--gap);
+}
+
+/* printOnly of lib/print.js, for every widget of the page. */
+@media print {
+  .print-one header,
+  .print-one main > section:not(.printed) {
+    display: none;
+  }
+
+  #widget-power .power-controls,
+  #widget-power .power-series,
+  #widget-power .power-export {
+    display: none;
+  }
+
+  /* The canvas is as wide as the screen; paper is not. */
+  #widget-power .power-chart,
+  #widget-power .power-chart > div:first-child {
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  #widget-power .power-chart canvas {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  #widget-power .power-chart > div:not(:first-child) {
+    display: none !important;
+  }
+}

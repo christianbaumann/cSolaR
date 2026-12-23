@@ -5,7 +5,7 @@ Power Portal. Plain PHP and MariaDB on shared webspace; a Python collector at ho
 
 Status: the website stores what senders deliver and has its pages (overview and reports) behind
 household accounts, installable on phones. The overview shows the live energy flow and the energy
-statistics; the reports are not built yet. The collector sends the current values, 5-minute averages and daily
+statistics, the reports the power chart; the energy report is not built yet. The collector sends the current values, 5-minute averages and daily
 energy. The history of the former portal can be imported from CSV exports.
 
 ## Overview page
@@ -31,6 +31,18 @@ Autarky is the part of the consumption not drawn from the grid, self-consumption
 generation not fed in; a ratio counts only days that know both values. CO2 is 344 g per generated
 kWh. "–" means unknown. "Daten lückenhaft" (today and month) means that a day since the first
 record has no data or less than 95 % of its intervals; today, the last 10 minutes do not count.
+
+## Power report
+
+5-minute averages of generation, house consumption, grid, battery and its charge level, for one day
+or two (the chosen day and the one before), in German time.
+
+- Grid: positive is draw, negative feed-in. Battery: positive is discharging, negative charging.
+- A missing interval is a gap, not zero.
+- The checkboxes choose the series of the chart and of every export.
+- CSV: semicolons and decimal commas, raw watts, time with MEZ or MESZ; only stored intervals.
+- PNG: the chart with its legend. "Drucken / PDF": chart, title and date only.
+- Zoom with the slider, a pinch, or Ctrl and the mouse wheel. No automatic reload.
 
 ## Ingest contract
 

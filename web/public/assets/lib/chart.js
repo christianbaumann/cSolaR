@@ -15,6 +15,11 @@ function follow(element, instance, draw) {
   new element.ownerDocument.defaultView.ResizeObserver(() => instance.resize()).observe(element);
 }
 
+// ECharts swallows every wheel turn over a zoomable chart; only Ctrl (and a pinch) is meant for it.
+function keepWheelForPage(element) {
+  element.addEventListener('wheel', (event) => event.ctrlKey || event.stopPropagation(), { capture: true });
+}
+
 function handle(element, instance) {
   const toPng = () => instance.getDataURL({ pixelRatio: 2, backgroundColor: themeColors(element).card });
 
@@ -33,6 +38,7 @@ export function createChart(element, build, echarts = vendored) {
     draw(true);
   }
   follow(element, instance, draw);
+  keepWheelForPage(element);
   draw(true);
 
   return { ...handle(element, instance), update };

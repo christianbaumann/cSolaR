@@ -10,7 +10,7 @@ Feature: Portal shell on phone and computer
     When she selects "Berichte"
     Then "Berichte" will be marked as the current page
     And the navigation will be at the <position> of the screen
-    And two areas will show "Folgt in Kürze"
+    And the energy area will show "Folgt in Kürze"
 
     Examples:
       | device   | position |

@@ -28,7 +28,9 @@ function setUp() {
   instance.resize = () => (instance.resized += 1);
   const page = fakePage(tokens);
 
-  return { element: { ownerDocument: page }, echarts: { init: () => instance }, page, tokens, drawn, replaced, instance };
+  const element = Object.assign(new EventTarget(), { ownerDocument: page });
+
+  return { element, echarts: { init: () => instance }, page, tokens, drawn, replaced, instance };
 }
 
 test('a chart is drawn with the theme colours and again after a theme change', () => {
@@ -74,4 +76,17 @@ test('the picture of a chart has the card colour behind it', () => {
   tokens['--card'] = '#fff';
 
   assert.equal(createChart(element, () => ({}), { init }).toPng(), '#fff');
+});
+
+test('the wheel alone is kept from the chart, so the page scrolls', () => {
+  const { element, echarts } = setUp();
+  const stopped = [];
+  createChart(element, () => ({}), echarts);
+
+  for (const ctrlKey of [false, true]) {
+    const wheel = Object.assign(new Event('wheel'), { ctrlKey, stopPropagation: () => stopped.push(ctrlKey) });
+    element.dispatchEvent(wheel);
+  }
+
+  assert.deepEqual(stopped, [false]);
 });
