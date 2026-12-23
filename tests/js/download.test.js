@@ -12,3 +12,9 @@ test('CSV opens in a German spreadsheet', () => {
 test('text with a separator, quote or line break is quoted', () => {
   assert.equal(toCsv(['a;b', 'say "x"'], [['1\n2', -3]]), '﻿"a;b";"say ""x"""\r\n"1\n2";-3\r\n');
 });
+
+test('text that a spreadsheet would run as a formula stays text', () => {
+  const row = ['=1+1', '+49', '-x', '@cmd', '\tx', '\rx', -3];
+
+  assert.equal(toCsv([], [row]), '\uFEFF\r\n\'=1+1;\'+49;\'-x;\'@cmd;\'\tx;"\'\rx";-3\r\n');
+});

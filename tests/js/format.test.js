@@ -8,6 +8,11 @@ test('numbers are German with fixed decimals', () => {
   assert.equal(formatNumber(7.45), '7');
 });
 
+test('a value that rounds to nothing has no minus sign', () => {
+  assert.deepEqual([formatNumber(-0.4), formatNumber(-0), formatNumber(-0.04, 1)], ['0', '0', '0,0']);
+  assert.equal(formatNumber(-0.6), '-1');
+});
+
 test('an unknown number is a dash', () => {
   for (const unknown of [null, undefined, Number.NaN, Infinity]) {
     assert.equal(formatNumber(unknown, 1), '–');

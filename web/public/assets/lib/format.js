@@ -16,7 +16,9 @@ function formatInstant(format, instant) {
 export function formatNumber(value, decimals = 0) {
   if (!Number.isFinite(value)) return UNKNOWN;
 
-  return value.toLocaleString(LOCALE, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const digits = { minimumFractionDigits: decimals, maximumFractionDigits: decimals };
+
+  return value.toLocaleString(LOCALE, { ...digits, signDisplay: 'negative' });
 }
 
 export function formatTime(instant) {

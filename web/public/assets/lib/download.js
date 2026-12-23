@@ -1,7 +1,8 @@
 // Semicolons, decimal commas and a byte order mark, as a German spreadsheet expects.
 function cell(value) {
   if (typeof value === 'number') return String(value).replace('.', ',');
-  const text = String(value ?? '');
+  // A leading quote keeps a spreadsheet from running the text as a formula.
+  const text = String(value ?? '').replace(/^[=+\-@\t\r]/, "'$&");
 
   return /[;"\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }

@@ -15,6 +15,6 @@
     "playwright-bdd": "^10.0.0"
   },
   "scripts": {
-    "vendor:echarts": "cp node_modules/echarts/dist/echarts.esm.min.js node_modules/echarts/LICENSE node_modules/echarts/NOTICE web/public/assets/vendor/echarts/"
+    "vendor:echarts": "cp node_modules/echarts/dist/echarts.esm.min.js node_modules/echarts/LICENSE node_modules/echarts/NOTICE web/public/assets/vendor/echarts/ && cp node_modules/echarts/licenses/LICENSE-d3 web/public/assets/vendor/echarts/licenses/ && cp node_modules/zrender/LICENSE web/public/assets/vendor/echarts/LICENSE-zrender"
   }
 }

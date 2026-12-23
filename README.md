@@ -90,7 +90,8 @@ The database listens on `127.0.0.1:33060`, the browser tests use port 8765 (`CSO
 
 The site is uploaded without a build step, so copies are committed:
 
-- ECharts (Apache-2.0) in `web/public/assets/vendor/echarts/`. After a version bump in
+- ECharts (Apache-2.0, with zrender and parts of d3, both BSD-3) and their licences in
+  `web/public/assets/vendor/echarts/`. After a version bump in
   `package.json`, run `npm ci && npm run vendor:echarts`; a test fails until the copy matches.
 - [Phosphor](https://phosphoricons.com) icons (MIT) in `web/public/assets/icons/`, only the used
   ones; `pylon.svg` is our own.
