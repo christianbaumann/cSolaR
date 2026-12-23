@@ -12,13 +12,17 @@ Feature: The battery icon shows its charge
 
   Scenario: An unknown charge leaves the icon empty
     Given the house had just sent 900 W of solar power
+    And the house had just sent -600 W of battery power
     When Anna opens the overview
     Then the battery icon will be empty
+    And the battery icon will stand still
 
   Scenario: An old charge level is grey
     Given the battery had been at 40 % 3 minutes ago
+    And the house had just sent -600 W of battery power
     When Anna opens the overview
     Then the battery icon will be grey
+    And the battery icon will stand still
 
   Scenario Outline: The icon moves only while the battery charges
     Given the battery had just been at 40 %
