@@ -136,6 +136,10 @@ class Home:
     def loadpoint(self, **values):
         self.evcc.body["loadpoints"][0].update(values)
 
+    def leave_out(self, *keys):
+        for key in keys:
+            del self.evcc.body["loadpoints"][0][key]
+
     def received(self):
         """The bodies of the deliveries the website got and answered."""
         return [json.loads(request[3]) for request in self.website.requests]

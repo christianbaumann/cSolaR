@@ -207,6 +207,25 @@ def test_unplugged_car_keeps_measured_power_and_has_no_name(home, read):
     assert read()["car"] == {"connected": False, "charging": False, "power": 3}
 
 
+def test_absent_evcc_flags_mean_not_connected(home, read):
+    home.leave_out("connected", "charging")
+
+    assert read()["car"] == {"connected": False, "charging": False, "power": 1400}
+
+
+def test_absent_charging_flag_means_not_charging(home, read):
+    home.leave_out("charging")
+
+    assert read()["car"]["charging"] is False
+
+
+@pytest.mark.parametrize("flag", [None, 0, "false"])
+def test_unreadable_evcc_flags_stay_unknown(home, read, flag):
+    home.loadpoint(connected=flag, charging=flag)
+
+    assert read()["car"] == {"power": 1400}
+
+
 def test_configured_vehicle_name_wins(read):
     assert read(evcc='vehicle_name = "Family car"')["car"]["name"] == "Family car"
 

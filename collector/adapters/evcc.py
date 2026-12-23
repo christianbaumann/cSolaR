@@ -11,6 +11,8 @@ KEYS = {
     "soc": "vehicleSoc",
     "title": "vehicleTitle",
 }
+# Missing while evcc has not read them from the charger; evcc then shows no car.
+WHEN_MISSING = {"connected": False, "charging": False}
 
 
 class Evcc:
@@ -24,7 +26,8 @@ class Evcc:
         found = self._matching(self._loadpoints())
         if len(found) != 1:
             raise Unavailable("no matching loadpoint")
-        return Loadpoint(**{field: found[0].get(key) for field, key in KEYS.items()})
+        state = WHEN_MISSING | found[0]
+        return Loadpoint(**{field: state.get(key) for field, key in KEYS.items()})
 
     def _matching(self, loadpoints):
         if self._title is None:

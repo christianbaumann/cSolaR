@@ -34,6 +34,12 @@ Feature: Send the current values of house and car to the website
     Then the website will receive the car as not connected and not charging
     And the website will receive no charge level
 
+  Scenario: A car evcc no longer flags as connected is reported as unplugged
+    Given evcc had left the connected and charging flags of the unplugged car out of its reply
+    When the collector takes a reading
+    Then the website will receive the car as not connected and not charging
+    And the website will receive no charge level
+
   Scenario: The charge level can be switched off
     Given the charge level had been switched off in the settings
     And the car had been plugged in at 55 %

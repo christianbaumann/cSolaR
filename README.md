@@ -142,6 +142,8 @@ ahead and ignores older snapshots.
   generator sensors must exist in Home Assistant.
 - A value that cannot be read is left out, never sent as 0. An unreachable source sends nothing of
   its own.
+- A car for which evcc's reply has no `connected` or `charging` is sent as not connected or not
+  charging. If that persists with a car plugged in, look for charger errors in evcc's log.
 - The car's charge level is sent while it is plugged in; `charge_level = false` switches it off.
 - A failing source or delivery is logged once, again if the reason changes, and when it works
   again.

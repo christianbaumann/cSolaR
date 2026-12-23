@@ -122,6 +122,12 @@ def unplugged(home):
     home.loadpoint(connected=False, charging=False, chargePower=0, vehicleSoc=55)
 
 
+@given("evcc had left the connected and charging flags of the unplugged car out of its reply")
+def flags_left_out(home):
+    home.loadpoint(chargePower=0)
+    home.leave_out("connected", "charging")
+
+
 @given("the charge level had been switched off in the settings")
 def charge_level_off(settings):
     settings["evcc"] = "charge_level = false"
