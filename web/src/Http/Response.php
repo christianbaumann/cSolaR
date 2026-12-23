@@ -6,7 +6,7 @@ namespace cSolaR\Http;
 
 final readonly class Response
 {
-    /** @param array<string, string> $body */
+    /** @param array<string, mixed> $body */
     private function __construct(public int $status, public array $body)
     {
     }
@@ -14,6 +14,12 @@ final readonly class Response
     public static function ok(): self
     {
         return new self(200, ['status' => 'ok']);
+    }
+
+    /** @param array<string, mixed> $body */
+    public static function data(array $body): self
+    {
+        return new self(200, $body);
     }
 
     public static function error(int $status, string $message): self

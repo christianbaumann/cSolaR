@@ -1,0 +1,168 @@
+import { execFileSync } from 'node:child_process';
+
+import { expect } from '@playwright/test';
+
+import { Given, Then, When } from './fixtures.js';
+
+// The token tests/e2e/serve.py configures.
+const TOKEN = 'unused';
+const MINUTE = 60_000;
+const POLL_MS = 15_000;
+const FIELDS = { solar: 'pv', grid: 'grid', battery: 'battery' };
+const NODES = { 'the grid': 'Netz', 'the battery': 'Batterie' };
+
+const berlin = (parts) => new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', ...parts });
+const TIME = berlin({ hour: '2-digit', minute: '2-digit' });
+const DATE = berlin({ day: '2-digit', month: '2-digit', year: 'numeric' });
+
+function shownTime(date) {
+  const day = DATE.format(date);
+
+  return day === DATE.format(new Date()) ? TIME.format(date) : `${day} ${TIME.format(date)}`;
+}
+
+// Where a dot goes on the screen: x grows to the right, y downwards.
+const HEADINGS = {
+  'the house>the grid': [1, 0],
+  'the grid>the house': [-1, 0],
+  'the house>the battery': [0, 1],
+  'the battery>the house': [0, -1],
+};
+
+// Runs in the browser: how far the dots get in the first quarter of their animation.
+const heading = (element) => {
+  const [animation] = element.getAnimations();
+  animation.pause();
+  const at = (share) => {
+    animation.currentTime = share * animation.effect.getTiming().duration;
+
+    return ['X', 'Y'].map((axis) => parseFloat(element.ownerDocument.defaultView.getComputedStyle(element)[`backgroundPosition${axis}`]));
+  };
+  const [from, to] = [at(0), at(0.25)];
+
+  return to.map((position, axis) => Math.sign(position - from[axis]));
+};
+
+const node = (page, name) => page.getByRole('group', { name, exact: true });
+const status = (page) => page.locator('#header-status');
+const dots = (page) => page.locator('#widget-flow [data-flow]');
+
+const change = (...args) =>
+  execFileSync('uv', ['run', '--locked', 'python', '-m', 'tests.e2e.change', ...args], { timeout: 20_000 });
+
+// Remembers when the house and the car were last sent, for the expected times.
+async function send(request, account, values, ago = 0) {
+  const time = new Date(Date.now() - ago).toISOString().replace(/\.\d+/, '');
+  const data = { live: { time, ...values } };
+  const response = await request.post('api/ingest.php', { headers: { 'X-Api-Token': TOKEN }, data });
+  expect(response.status()).toBe(200);
+  account[values.car ? 'carTime' : 'houseTime'] = new Date(time);
+}
+
+async function open(page) {
+  // The fake clock lets the scenarios pass minutes without waiting for them.
+  await page.clock.install({ time: new Date() });
+  await page.goto('./');
+  await expect(status(page)).toHaveText(/line|Störung/);
+}
+
+Given('the house had just sent {int} W of solar power and {int} W of consumption',
+  async ({ request, account }, pv, consumption) => send(request, account, { pv, consumption }));
+
+Given('the house had just sent {int} W of {word} power', async ({ request, account }, watts, source) =>
+  send(request, account, { [FIELDS[source]]: watts }));
+
+Given('the house had sent {int} W of solar power {int} seconds ago', async ({ request, account }, pv, seconds) =>
+  send(request, account, { pv }, seconds * 1000));
+
+Given('the house had sent {int} W of solar power {int} minutes ago', async ({ request, account }, pv, minutes) =>
+  send(request, account, { pv }, minutes * MINUTE));
+
+Given('the car had just been charging with {int} W at {int} %', async ({ request, account }, power, soc) =>
+  send(request, account, { car: { connected: true, charging: true, power, soc } }));
+
+Given('the car had shown {int} % an hour ago', async ({ request, account }, soc) => {
+  await send(request, account, { car: { connected: true, charging: false, power: 0, soc } }, 60 * MINUTE);
+  account.socTime = account.carTime;
+});
+
+Given('the car had just been unplugged', async ({ request, account }) =>
+  send(request, account, { car: { connected: false, charging: false, power: 0 } }));
+
+Given('the inverter had just reported {string}', async ({ request, account }, fault) =>
+  send(request, account, { status: { faults: [fault] } }));
+
+Given('Anna had opened the overview', async ({ page }) => open(page));
+
+When('Anna opens the overview', async ({ page }) => open(page));
+
+When('the house sends {int} W of solar power', async ({ page, request, account }, pv) => {
+  await page.evaluate('window.notReloaded = true');
+  await send(request, account, { pv });
+});
+
+When('{int} minutes pass without new values', async ({ page }, minutes) => {
+  // The website measures the age with its own clock, so the stored values move into the past.
+  change('age', String(minutes * 60));
+  await page.clock.runFor(POLL_MS);
+});
+
+When('the website stops answering for {int} minutes', async ({ page }, minutes) => {
+  await page.route('**/api/live.php', (route) => route.abort());
+  await page.clock.runFor(minutes * MINUTE);
+});
+
+When('her password is changed', async () => change('password', 'anna', 'mondblume-2026!'));
+
+When('the overview reads the values again', async ({ page }) => page.clock.runFor(POLL_MS));
+
+Then('{string} will show {string}', async ({ page }, name, text) => {
+  await expect(node(page, name)).toContainText(text);
+});
+
+Then('{string} will show {string} within {int} seconds, without a reload', async ({ page }, name, text, seconds) => {
+  await page.clock.runFor(seconds * 1000);
+  await expect(node(page, name)).toContainText(text);
+  expect(await page.evaluate('window.notReloaded')).toBe(true);
+});
+
+Then('{string} will show {int} % with the time it was read', async ({ page, account }, name, soc) => {
+  await expect(node(page, name)).toContainText(`${soc} % · ${shownTime(account.socTime)}`);
+});
+
+Then('the status will be {string}', async ({ page }, text) => {
+  await expect(status(page)).toContainText(text);
+});
+
+Then('the status will be {string} with the time of the values', async ({ page, account }, text) => {
+  const separator = text.includes('·') ? ' ' : ' · ';
+  await expect(status(page)).toHaveText(`${text}${separator}${shownTime(account.houseTime)}`);
+});
+
+Then('the dots will move from {} to {}', async ({ page }, from, to) => {
+  const name = NODES[from] ?? NODES[to];
+  const link = page.locator(`#widget-flow .flow-link[data-of="${name}"]`);
+  await expect(link).toHaveAttribute('data-flow', from === 'the house' ? 'out' : 'in');
+  await expect(link).toBeVisible();
+  expect(await link.evaluate(heading)).toEqual(HEADINGS[`${from}>${to}`]);
+});
+
+Then('there will be no dots at {string}', async ({ page }, name) => {
+  await expect(page.locator(`#widget-flow .flow-link[data-of="${name}"]`)).toBeHidden();
+});
+
+Then('there will be no dots', async ({ page }) => {
+  await expect(dots(page)).toHaveCount(0);
+});
+
+Then('{string} will be grey', async ({ page }, name) => {
+  await expect(node(page, name).locator('.flow-power')).toHaveClass(/\bstale\b/);
+});
+
+Then('{string} will not be grey', async ({ page }, name) => {
+  await expect(node(page, name).locator('.flow-power')).not.toHaveClass(/\bstale\b/);
+});
+
+Then('the overview will show {string}', async ({ page }, text) => {
+  await expect(page.locator('#widget-flow').getByText(text)).toBeVisible();
+});

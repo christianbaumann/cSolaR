@@ -1,0 +1,98 @@
+@web @db
+Feature: Live energy flow on the overview
+
+  Background:
+    Given the account "anna" had been created with password "sonnenblume-2026"
+    And Anna had logged in
+
+  Scenario: Current values are shown
+    Given the house had just sent 900 W of solar power and 2100 W of consumption
+    And the car had just been charging with 1400 W at 55 %
+    When Anna opens the overview
+    Then "Solar" will show "0,90 kW"
+    And "Haus" will show "0,70 kW"
+    And "Auto" will show "1,40 kW"
+    And "Auto" will show "55 %"
+    And the status will be "Online" with the time of the values
+
+  Scenario Outline: The dots move with the energy
+    Given the house had just sent <power> W of <source> power
+    When Anna opens the overview
+    Then "<node>" will show "<value>"
+    And "<node>" will show "<direction>"
+    And the dots will move from <from> to <to>
+
+    Examples:
+      | power | source  | node     | value   | direction   | from        | to          |
+      | -1200 | grid    | Netz     | 1,20 kW | Einspeisung | the house   | the grid    |
+      | 800   | grid    | Netz     | 0,80 kW | Bezug       | the grid    | the house   |
+      | -600  | battery | Batterie | 0,60 kW | Laden       | the house   | the battery |
+      | 500   | battery | Batterie | 0,50 kW | Entladen    | the battery | the house   |
+
+  Scenario: A negligible flow does not move
+    Given the house had just sent 12 W of battery power
+    When Anna opens the overview
+    Then "Batterie" will show "0,01 kW"
+    And there will be no dots at "Batterie"
+
+  Scenario: New values appear without a reload
+    Given the house had sent 900 W of solar power 10 seconds ago
+    And Anna had opened the overview
+    When the house sends 1500 W of solar power
+    Then "Solar" will show "1,50 kW" within 30 seconds, without a reload
+
+  Scenario: Old values are marked offline
+    Given the house had sent 900 W of solar power 3 minutes ago
+    When Anna opens the overview
+    Then the status will be "Offline · zuletzt" with the time of the values
+    And "Solar" will be grey
+    And there will be no dots
+
+  Scenario: An open page notices that values stopped
+    Given the house had just sent 900 W of solar power
+    And Anna had opened the overview
+    When 3 minutes pass without new values
+    Then the status will be "Offline"
+
+  Scenario: An unreachable website does not leave values looking current
+    Given the house had just sent 900 W of solar power
+    And Anna had opened the overview
+    When the website stops answering for 3 minutes
+    Then the status will be "Offline"
+    And "Solar" will be grey
+
+  Scenario: One old value greys only itself
+    Given the house had sent 900 W of solar power 3 minutes ago
+    And the house had just sent 800 W of grid power
+    When Anna opens the overview
+    Then "Solar" will be grey
+    And "Netz" will not be grey
+    And the status will be "Online"
+
+  Scenario: A fault is shown
+    Given the house had just sent 900 W of solar power
+    And the inverter had just reported "Störung (Code 0100)"
+    When Anna opens the overview
+    Then the status will be "Störung"
+    And the overview will show "Störung (Code 0100)"
+    And there will be no dots
+    And "Solar" will not be grey
+
+  Scenario: An unplugged car shows its last charge level
+    Given the car had shown 55 % an hour ago
+    And the car had just been unplugged
+    When Anna opens the overview
+    Then "Auto" will show "Nicht verbunden"
+    And "Auto" will show 55 % with the time it was read
+
+  Scenario: Missing car data leaves the rest working
+    Given the house had just sent 900 W of solar power
+    When Anna opens the overview
+    Then "Auto" will show "–"
+    And the status will be "Online"
+
+  Scenario: An ended login leads to the login page
+    Given Anna had opened the overview
+    When her password is changed
+    And the overview reads the values again
+    Then the login page will be shown

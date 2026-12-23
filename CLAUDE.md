@@ -24,8 +24,8 @@ Lint: `uv run ruff check .`, `uv run ruff format --check .`, `vendor/bin/phpstan
 
 ## Architecture
 
-Built: ingest, storage, login, the empty page shell, the collector and the CSV history import
-(`tools/csv_import/`); the rest of this is the frame new code fits into.
+Built: ingest, storage, login, the page shell, the live energy flow, the collector and the CSV
+history import (`tools/csv_import/`); the rest of this is the frame new code fits into.
 
 - A Python collector at home reads Home Assistant (inverter) and evcc (car) and pushes to the
   website, which cannot reach the home network. It buffers 5-minute averages and days (SQLite)
@@ -41,7 +41,8 @@ Built: ingest, storage, login, the empty page shell, the collector and the CSV h
 - Upserts are idempotent: the same key overwrites only the fields present. Senders calculate the
   5-minute averages; the server only stores.
 - Live values are one row per field in table `live` (car fields as `car.<name>`), value as JSON with
-  its own time. No row means unknown; `0`, `false` and `[]` are values.
+  its own time. No row means unknown; `0`, `false` and `[]` are values. `api/live.php` returns them
+  with their age; what counts as stale is decided in `assets/widgets/flow-model.js`.
 - Web: `web/public/` is the document root (pages, one PHP file per API endpoint). Domain, storage
   and auth live in `web/src/`, not reachable over HTTP. Hexagonal core, typed errors.
 - Production has no Composer: `web/` is uploaded as is (`tools/deploy.sh`), into a sub-folder of

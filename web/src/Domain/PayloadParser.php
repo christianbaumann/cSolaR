@@ -50,7 +50,8 @@ final readonly class PayloadParser
             throw new InvalidPayload('live time in the future');
         }
 
-        return LiveSnapshot::of($time, $fields);
+        // A fast clock must not make values look newer than the moment they arrived.
+        return LiveSnapshot::of(min($time, $this->now), $fields);
     }
 
     /** @return list<array<mixed>> */

@@ -58,6 +58,13 @@ final class PayloadParserTest extends TestCase
         self::assertNotNull($this->parse('{"live":{"time":"2026-12-01T12:05:00Z"}}')->live);
     }
 
+    public function testALiveTimeAheadIsTakenAsNow(): void
+    {
+        $live = $this->parse('{"live":{"time":"2026-12-01T12:05:00Z"}}')->live;
+
+        self::assertEquals(new DateTimeImmutable(self::NOW), $live?->time);
+    }
+
     public function testRejectsALiveTimeBeyondTheFutureTolerance(): void
     {
         $this->expectException(InvalidPayload::class);

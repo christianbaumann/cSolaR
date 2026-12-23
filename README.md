@@ -4,9 +4,20 @@ Self-hosted portal for a home solar system with battery and car, replacing the d
 Power Portal. Plain PHP and MariaDB on shared webspace; a Python collector at home sends the data.
 
 Status: the website stores what senders deliver and has its pages (overview and reports) behind
-household accounts, installable on phones; their content is not built yet. The collector sends the
-current values, 5-minute averages and daily energy. The history of the former portal can be
-imported from CSV exports.
+household accounts, installable on phones. The overview shows the live energy flow; its figures and
+the reports are not built yet. The collector sends the current values, 5-minute averages and daily
+energy. The history of the former portal can be imported from CSV exports.
+
+## Overview page
+
+Solar, house, grid, battery and car with their power, the direction of the flow and the charge
+levels, read anew every 15 s.
+
+- "Online" with the time of the latest values from the house; "Störung" while the inverter reports
+  a fault; "Offline" once those values are older than 2 minutes.
+- Old values turn grey. Dots move only while "Online" and from 50 W on.
+- "Haus" is the consumption without the car, which is charged through it.
+- An unplugged car keeps its last charge level, shown with the time it was read.
 
 ## Ingest contract
 
@@ -21,7 +32,8 @@ curl -H "X-Api-Token: $TOKEN" -H "Content-Type: application/json" --data @contra
 
 A payload is stored completely or not at all. Sending it again changes nothing, and an absent field
 keeps its stored value. Every live value has its own time, that of the latest snapshot holding it;
-an older snapshot only fills values that are not newer.
+an older snapshot only fills values that are not newer. A live time ahead of the website's clock is
+stored as the website's time.
 
 | Status | Meaning |
 |---|---|

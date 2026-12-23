@@ -1,1 +1,241 @@
-/* The flow widget: styles below #widget-flow. */
+/* The flow widget: a ring with the house in its centre. Positions are px in a 320 x 380 picture. */
+#widget-flow {
+  --car: #0e9aa7;
+}
+
+.flow-status {
+  font-size: 0.875rem;
+}
+
+.flow-status:not(:empty)::before {
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.35em;
+  border-radius: 50%;
+  background: currentcolor;
+  content: '';
+}
+
+.flow-status[data-state='online'] {
+  color: var(--battery);
+}
+
+.flow-status[data-state='offline'] {
+  color: var(--muted);
+}
+
+.flow-status[data-state='fault']::before {
+  background: var(--pv);
+}
+
+.flow-fault {
+  margin: 0 0 var(--gap);
+  padding: 0.6rem 0.9rem;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.flow-picture {
+  position: relative;
+  width: 320px;
+  height: 380px;
+  margin: 0 auto;
+}
+
+.flow-ring {
+  position: absolute;
+  top: 34px;
+  left: 32px;
+  width: 256px;
+  height: 256px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+}
+
+.flow-node {
+  position: absolute;
+  display: flex;
+  width: 64px;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.flow-node[data-node='car'] {
+  top: 2px;
+  left: 128px;
+}
+
+.flow-node[data-node='solar'] {
+  top: 130px;
+  left: 0;
+}
+
+.flow-node[data-node='house'] {
+  top: 130px;
+  left: 128px;
+}
+
+.flow-node[data-node='grid'] {
+  top: 130px;
+  left: 256px;
+}
+
+.flow-node[data-node='battery'] {
+  top: 258px;
+  left: 128px;
+}
+
+.flow-circle {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  place-items: center;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.flow-circle .icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.flow-level {
+  position: absolute;
+  top: 6px;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.flow-power,
+.flow-word {
+  background: var(--bg);
+}
+
+.flow-power {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.flow-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.flow-unit,
+.flow-word {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+/* Above and below the car is no room: its texts stand beside it. */
+.flow-node[data-node='car'] .flow-word {
+  position: absolute;
+  top: 6px;
+  left: 70px;
+}
+
+.flow-node[data-node='car'] .flow-level.dated {
+  top: 22px;
+  left: 70px;
+  width: 120px;
+  white-space: normal;
+}
+
+.flow-power.stale .flow-value,
+.flow-word.stale,
+.flow-level.stale {
+  color: var(--muted);
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.flow-link {
+  position: absolute;
+  visibility: hidden;
+  --pitch: 16px;
+  --pitch-down: 12px;
+}
+
+.flow-link[data-flow] {
+  visibility: visible;
+}
+
+.flow-link[data-node='solar'],
+.flow-link[data-node='grid'] {
+  top: 158px;
+  width: 56px;
+  height: 8px;
+  background: radial-gradient(circle, var(--dot) 3.5px, transparent 4px) 0 0 / var(--pitch) 8px repeat-x;
+}
+
+.flow-link[data-node='car'],
+.flow-link[data-node='battery'] {
+  left: 156px;
+  width: 8px;
+  height: 24px;
+  background: radial-gradient(circle, var(--dot) 3.5px, transparent 4px) 0 0 / 8px var(--pitch-down) repeat-y;
+}
+
+.flow-link[data-node='solar'] {
+  left: 68px;
+  --dot: var(--pv);
+}
+
+.flow-link[data-node='grid'] {
+  left: 196px;
+  --dot: var(--grid);
+}
+
+.flow-link[data-node='car'] {
+  top: 105px;
+  --dot: var(--car);
+}
+
+.flow-link[data-node='battery'] {
+  top: 233px;
+  --dot: var(--battery);
+}
+
+/* The keyframes move right or down; the other links and directions run backwards. */
+.flow-link[data-node='solar'][data-flow],
+.flow-link[data-node='grid'][data-flow] {
+  animation: flow-across 0.8s linear infinite;
+}
+
+.flow-link[data-node='car'][data-flow],
+.flow-link[data-node='battery'][data-flow] {
+  animation: flow-down 0.8s linear infinite;
+}
+
+.flow-link[data-node='solar'][data-flow='out'],
+.flow-link[data-node='grid'][data-flow='in'],
+.flow-link[data-node='car'][data-flow='out'],
+.flow-link[data-node='battery'][data-flow='in'] {
+  animation-direction: reverse;
+}
+
+@keyframes flow-across {
+  to {
+    background-position: var(--pitch) 0;
+  }
+}
+
+@keyframes flow-down {
+  to {
+    background-position: 0 var(--pitch-down);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-link[data-flow][data-node] {
+    animation: none;
+  }
+}
