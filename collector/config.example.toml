@@ -1,0 +1,28 @@
+# Copy to collector/config.toml (git-ignored) and fill in. It holds two secrets: chmod 600.
+
+[website]
+url = "https://example.org/api/ingest.php"
+# The api_token of web/src/config.php on the server.
+token = "paste-the-website-token"
+
+[home_assistant]
+url = "http://homeassistant.local:8123"
+# Home Assistant: your profile, Security, Long-lived access tokens.
+token = "paste-the-home-assistant-token"
+
+# Only for sensors that differ from sensor.rct_power_storage_<name>. Names:
+# all_generators_power, inverter_ac_power, consumer_power, grid_power, battery_power,
+# battery_state_of_charge, faults, all_generators_energy_production_total,
+# grid_energy_production_absolute_total, consumer_energy_consumption_total,
+# grid_energy_consumption_total
+[home_assistant.entities]
+# grid_power = "sensor.my_grid_power"
+
+[evcc]
+url = "http://evcc.local:7070"
+# Needed if evcc has several loadpoints: the title of the car's one.
+# loadpoint = "Garage"
+# Shown instead of the vehicle title in evcc.
+# vehicle_name = "Car"
+# false: send no charge level.
+charge_level = true

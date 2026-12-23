@@ -4,7 +4,8 @@ Self-hosted portal for a home solar system with battery and car, replacing the d
 Power Portal. Plain PHP and MariaDB on shared webspace; a Python collector at home sends the data.
 
 Status: the website stores what senders deliver and has its pages (overview and reports) behind
-household accounts, installable on phones; their content and the senders are not built yet.
+household accounts, installable on phones; their content is not built yet. The collector sends the
+current values; 5-minute history is not built yet.
 
 ## Ingest contract
 
@@ -31,6 +32,30 @@ and car.
 | 500 | server or configuration problem; the reason's type is in the PHP error log |
 
 A sender counts a delivery as stored only if the body is `{"status":"ok"}`.
+
+## Collector
+
+Runs at home and sends the current values of house and car every 30 s. It needs Python 3.11+, no
+packages, and network access to Home Assistant (with the
+[RCT Power integration](https://github.com/weltenwort/home-assistant-rct-power-integration)),
+evcc and the website.
+
+```sh
+cp collector/config.example.toml collector/config.toml
+chmod 600 collector/config.toml   # then fill it in
+python3 -m collector.main         # from the repository root; Ctrl+C stops it
+```
+
+Another settings file can be given as the only argument. The host's clock must be NTP-synced
+(`timedatectl` shows it): the website rejects times more than 5 minutes ahead and ignores older
+snapshots.
+
+- Only the total solar generation is sent, not the single strings and no external generator.
+- A value that cannot be read is left out, never sent as 0. An unreachable source sends nothing of
+  its own. A snapshot that does not reach the website is not sent again.
+- The car's charge level is sent while it is plugged in; `charge_level = false` switches it off.
+- A failing source or delivery is logged once, again if the reason changes, and when it works
+  again.
 
 ## Accounts
 

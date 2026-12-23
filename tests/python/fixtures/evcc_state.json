@@ -1,0 +1,16 @@
+{
+  "siteTitle": "Home",
+  "loadpoints": [
+    {
+      "title": "Garage",
+      "connected": true,
+      "charging": true,
+      "chargePower": 1400,
+      "vehicleName": "ev",
+      "vehicleTitle": "Example EV",
+      "vehicleSoc": 55,
+      "mode": "pv"
+    }
+  ],
+  "vehicles": {"ev": {"title": "Example EV", "capacity": 60}}
+}
