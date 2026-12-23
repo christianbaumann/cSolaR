@@ -34,7 +34,7 @@ function dots(data) {
 }
 
 function line(one, data, colors) {
-  const [yAxisIndex, type] = one.unit === '%' ? [1, 'dashed'] : [0, 'solid'];
+  const yAxisIndex = one.unit === '%' ? 1 : 0;
 
   return {
     ...LINE,
@@ -42,7 +42,7 @@ function line(one, data, colors) {
     data,
     yAxisIndex,
     color: colors[one.color],
-    lineStyle: { width: 1.5, type },
+    lineStyle: { width: 1.5, type: one.dashed ? 'dashed' : 'solid' },
     ...{ symbolSize: dots(data), tooltip: tooltipValue(one.unit) },
   };
 }

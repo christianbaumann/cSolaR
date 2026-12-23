@@ -13,3 +13,11 @@ export async function drawn(widget) {
     return { labels: xAxis[0].data, series, selected: legend[0].selected };
   });
 }
+
+// From top to bottom, once the chart is drawn.
+export async function expectOrder(widget, ...selectors) {
+  await expect(widget.locator('.report-chart canvas')).toBeVisible();
+  const tops = await Promise.all(selectors.map(async (one) => (await widget.locator(one).boundingBox()).y));
+
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+}

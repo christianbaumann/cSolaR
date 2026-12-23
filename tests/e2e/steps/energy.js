@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 
 import { addDays } from '../../../web/public/assets/lib/berlin-time.js';
-import { drawn } from './chart.js';
+import { drawn, expectOrder } from './chart.js';
 import { INTERVAL, ingest, iso, startOf, todayDate, WATT_INTERVALS_PER_KWH } from './data.js';
 import { Given, Then, When } from './fixtures.js';
 
@@ -124,4 +124,9 @@ Then('the energy chart will show {word} kWh of {string} and nothing else', async
   const shown = series.filter((one) => !one.xAxisIndex && selected[one.name] !== false);
 
   expect(shown.map((one) => [one.name, one.data.map((bar) => bar.value)])).toEqual([[name, [number(kwh)]]]);
+});
+
+Then('the energy report will show its chart, then its series, then its sums', async ({ page }) => {
+  await expect(widget(page).locator('.energy-sums dt').first()).toBeVisible();
+  await expectOrder(widget(page), '.report-chart', '.report-series', '.energy-sums');
 });

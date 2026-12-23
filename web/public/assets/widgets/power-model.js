@@ -6,7 +6,7 @@ export const series = [
   { key: 'consumption', label: 'Hausverbrauch', color: 'text', unit: 'W' },
   { key: 'grid', label: 'Netz (+ Bezug / − Einspeisung)', color: 'grid', unit: 'W' },
   { key: 'battery', label: 'Batterie (+ Entladen / − Laden)', color: 'battery', unit: 'W' },
-  { key: 'battery_soc', label: 'Ladestand', color: 'muted', unit: '%' },
+  { key: 'battery_soc', label: 'Ladestand', color: 'muted', unit: '%', dashed: true },
 ];
 
 export function range(day, days) {

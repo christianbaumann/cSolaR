@@ -10,7 +10,7 @@
 <button type="button" data-days="2">2 Tage</button>
 </span>
 </div>
-<fieldset class="report-series"><legend class="visually-hidden">Reihen</legend></fieldset>
 <p class="report-message" role="status"></p>
 <div class="report-chart" role="img"></div>
+<fieldset class="report-series"><legend class="visually-hidden">Reihen</legend></fieldset>
 </div>

@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--gap);
-  margin: var(--gap) 0 0;
+  margin: var(--gap) 0;
   text-align: center;
 }
 
@@ -35,7 +35,7 @@
   grid-template-columns: 1fr auto;
   gap: 0.25rem 1rem;
   max-width: 20rem;
-  margin: 0 0 var(--gap);
+  margin: var(--gap) 0 0;
 }
 
 #widget-energy .energy-sums dd {
@@ -45,7 +45,7 @@
 }
 
 #widget-energy .report-note {
-  margin: 0 0 var(--gap);
+  margin: var(--gap) 0 0;
   color: var(--muted);
 }
 

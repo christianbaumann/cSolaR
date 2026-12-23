@@ -1,6 +1,10 @@
 /* The power widget: styles below #widget-power. */
 @import url('../lib/report.css');
 
+#widget-power .report-controls {
+  margin-bottom: var(--gap);
+}
+
 #widget-power [role='group'] {
   display: flex;
   gap: var(--gap);

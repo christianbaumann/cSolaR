@@ -27,6 +27,11 @@ Given('Anna had opened {string} on a {word}', async ({ page }, name, device) => 
   await page.goto(PAGES[name]);
 });
 
+When('Anna opens {string} on a {word}', async ({ page }, name, device) => {
+  await page.setViewportSize(DEVICES[device]);
+  await page.goto(PAGES[name]);
+});
+
 Given('Anna had opened {string}', async ({ page }, name) => {
   await page.goto(PAGES[name]);
 });

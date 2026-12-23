@@ -55,3 +55,22 @@ Feature: Power report
     Given the house had generated 3500 W on 21.06.2026 at 12:00
     When Anna opens the reports
     Then the reports will offer no export
+
+  Scenario Outline: The chart comes before the series
+    Given the house had generated 3500 W on 21.06.2026 at 12:00
+    When Anna opens "Berichte" on a <device>
+    Then the power report will show its chart, then its series
+
+    Examples:
+      | device   |
+      | phone    |
+      | computer |
+
+  Scenario: The charge level is underlined like its line
+    Given the house had generated 3500 W on 21.06.2026 at 12:00
+    When Anna opens the reports
+    Then only the underline of "Ladestand" will be dashed
+
+  Scenario: A phone shows the series compactly
+    When Anna opens "Berichte" on a phone
+    Then every series will be 24 to 32 pixels high

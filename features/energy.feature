@@ -64,3 +64,13 @@ Feature: Energy report
     And she had chosen the energy period "Gestern"
     When she shows only the energy value "Erzeugung"
     Then the energy chart will show 20,5 kWh of "Erzeugung" and nothing else
+
+  Scenario Outline: The chart comes before the series and the sums
+    Given 20,5 kWh had been generated yesterday
+    When Anna opens "Berichte" on a <device>
+    Then the energy report will show its chart, then its series, then its sums
+
+    Examples:
+      | device   |
+      | phone    |
+      | computer |

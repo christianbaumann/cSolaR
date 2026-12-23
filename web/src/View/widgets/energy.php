@@ -14,9 +14,9 @@
 <p class="report-date"></p>
 <button type="button" data-step="-1" aria-label="Weiter" aria-disabled="true">›</button>
 </div>
-<fieldset class="report-series"><legend class="visually-hidden">Werte</legend></fieldset>
-<dl class="energy-sums"></dl>
 <p class="report-message" role="status"></p>
 <div class="report-chart" role="img"></div>
 <p class="report-note"></p>
+<fieldset class="report-series"><legend class="visually-hidden">Werte</legend></fieldset>
+<dl class="energy-sums"></dl>
 </div>

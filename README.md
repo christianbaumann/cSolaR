@@ -40,7 +40,7 @@ or two (the chosen day and the one before), in German time.
 
 - Grid: positive is draw, negative feed-in. Battery: positive is discharging, negative charging.
 - A missing interval is a gap, not zero.
-- The checkboxes choose the series of the chart.
+- The checkboxes below the chart choose its series.
 - Zoom with a pinch, or Ctrl and the mouse wheel. No automatic reload.
 
 ## Energy report
@@ -58,7 +58,7 @@ today) or "Gesamt".
 - Self-consumption is generation less feed-in per day, unknown if either is unknown.
 - A shaded slot, with a pale, dashed bar, has missing data as described for the statistics:
   "Daten lückenhaft", for month and year bars the number of days.
-- The checkboxes choose the series of the chart and the sums.
+- The checkboxes below the chart choose its series and the sums, listed below them.
 
 ## Ingest contract
 

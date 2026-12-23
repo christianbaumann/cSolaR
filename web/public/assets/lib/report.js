@@ -6,9 +6,10 @@ const MESSAGES = {
   failed: 'Daten konnten nicht geladen werden',
 };
 
-export function seriesToggle({ label, color }) {
+export function seriesToggle({ label, color, dashed }) {
   const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: true, value: label });
   const item = document.createElement('label');
+  if (dashed) item.className = 'dashed';
   item.style.setProperty('--series', `var(--${color})`);
   item.append(box, label);
 

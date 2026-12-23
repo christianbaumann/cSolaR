@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 
-import { drawn } from './chart.js';
+import { drawn, expectOrder } from './chart.js';
 import { Given, Then, When } from './fixtures.js';
 
 // The token tests/e2e/serve.py configures.
@@ -102,4 +102,26 @@ Then('the reports will not say {string}', async ({ page }, text) => {
 Then('the reports will offer no export', async ({ page }) => {
   await expect(widget(page).locator('canvas').first()).toBeVisible();
   await expect(page.getByRole('button', { name: /CSV|PNG|PDF/ })).toHaveCount(0);
+});
+
+Then('the power report will show its chart, then its series', async ({ page }) => {
+  await expectOrder(widget(page), '.report-chart', '.report-series');
+});
+
+Then('only the underline of {string} will be dashed', async ({ page }, series) => {
+  const underlines = await widget(page).locator('.report-series label').evaluateAll((labels) =>
+    labels.map((label) => [label.textContent, label.ownerDocument.defaultView.getComputedStyle(label).borderBottomStyle]));
+
+  expect(underlines.length).toBeGreaterThan(1);
+  for (const [name, style] of underlines) expect([name, style]).toEqual([name, name === series ? 'dashed' : 'solid']);
+});
+
+Then('every series will be {int} to {int} pixels high', async ({ page }, least, most) => {
+  const labels = page.locator('.report-series label');
+  await expect(labels.first()).toBeVisible();
+  for (const label of await labels.all()) {
+    const { height } = await label.boundingBox();
+    expect(height).toBeGreaterThanOrEqual(least);
+    expect(height).toBeLessThanOrEqual(most);
+  }
 });
