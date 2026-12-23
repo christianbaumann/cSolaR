@@ -51,7 +51,7 @@ const change = (...args) =>
   execFileSync('uv', ['run', '--locked', 'python', '-m', 'tests.e2e.change', ...args], { timeout: 20_000 });
 
 // Remembers when the house and the car were last sent, for the expected times.
-async function send(request, account, values, ago = 0) {
+export async function send(request, account, values, ago = 0) {
   const time = new Date(Date.now() - ago).toISOString().replace(/\.\d+/, '');
   const data = { live: { time, ...values } };
   const response = await request.post('api/ingest.php', { headers: { 'X-Api-Token': TOKEN }, data });

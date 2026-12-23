@@ -1,5 +1,6 @@
 ---
 id: 01
+status: done
 dependencies: []
 ---
 
@@ -24,7 +25,7 @@ Commit subject, e.g. `💄 (flow): Show the battery level under its icon`
 
 ## Work
 
-* [ ] Add the approved scenario to `features/flow.feature` and see it fail
+* [x] Add the approved scenario to `features/flow.feature` and see it fail
 
 ```gherkin
 Scenario: The battery level stands under its icon
@@ -33,16 +34,18 @@ Scenario: The battery level stands under its icon
   Then the level at "Batterie" will stand under its icon, inside the circle
 ```
 
-* [ ] Add `Given the battery had just been at {int} %` to `tests/e2e/steps/battery.js`, sending
+* [x] Add `Given the battery had just been at {int} %` to `tests/e2e/steps/battery.js`, sending
   `battery_soc` through `send`. Task 02 needs the same step: whoever merges second keeps one copy
-* [ ] Measure against the drawn `.flow-circle .icon path`, not the 32px SVG box (the level
+* [x] Measure against the drawn `.flow-circle .icon path`, not the 32px SVG box (the level
   overlaps its empty lower edge)
-* [ ] Move the battery level to about 45px below the top of the node, with a selector that leaves
+* [x] Move the battery level to about 45px below the top of the node, with a selector that leaves
   the car's `.flow-level` and `.flow-level.dated` alone
 
 ## Verification
 
-* [ ] "62 %" is below the battery outline and inside the circle
-* [ ] The car level and its dated form are unchanged
-* [ ] Light and dark, 320px and 360px wide: no overlap or clipping, also with "100 %"
-* [ ] `.githooks/pre-push` passes
+* [x] "62 %" is below the battery outline and inside the circle
+* [x] The car level and its dated form are unchanged
+* [x] Light and dark, 320px and 360px wide: no overlap or clipping, also with "100 %"
+* [x] `.githooks/pre-push` passes
+
+**Note:** Verified via `features/flow.feature`, `.githooks/pre-push` and screenshots (light/dark, 320px/360px, 62 %/100 %).

@@ -57,6 +57,11 @@ Feature: Live energy flow on the overview
     When Anna opens the overview
     Then the navigation will stay above "Batterie" scrolled beneath it
 
+  Scenario: The battery level stands under its icon
+    Given the battery had just been at 62 %
+    When Anna opens the overview
+    Then the level at "Batterie" will stand under its icon, inside the circle
+
   Scenario: A negligible flow does not move
     Given the house had just sent 12 W of battery power
     When Anna opens the overview

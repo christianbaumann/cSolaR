@@ -134,6 +134,11 @@
   font-size: 0.7rem;
 }
 
+/* Below the battery, which is read first. */
+.flow-node[data-node='battery'] .flow-level {
+  top: 45px;
+}
+
 .flow-power,
 .flow-word {
   background: var(--bg);
