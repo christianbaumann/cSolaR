@@ -7,7 +7,8 @@ Setup, hooks, limits and server configuration: see `README.md`.
 ## Commands
 
 No build step. Database tests and `pre-push` need `docker compose up -d --wait`
-(`docker compose down` when done; the instance is shared by all worktrees).
+(`docker compose down` when done; the instance is shared by all worktrees). `tests/python/test_publish.py`
+also runs the site on Apache in Docker (`tests/hosting/`).
 
 | Purpose | All | Single test |
 |---|---|---|
@@ -43,7 +44,9 @@ Built: ingest, storage, login, the empty page shell, the collector and the CSV h
   its own time. No row means unknown; `0`, `false` and `[]` are values.
 - Web: `web/public/` is the document root (pages, one PHP file per API endpoint). Domain, storage
   and auth live in `web/src/`, not reachable over HTTP. Hexagonal core, typed errors.
-- Production has no Composer: `web/` is uploaded as is. Classes under `cSolaR\` load through
+- Production has no Composer: `web/` is uploaded as is (`tools/deploy.sh`), into a sub-folder of
+  the domain: `web/.htaccess` routes it to `public/`, so URLs and links stay relative. A rewrite rule
+  in a deeper `.htaccess` would replace those of `web/.htaccess`. Classes under `cSolaR\` load through
   `web/src/bootstrap.php`; no runtime PHP dependencies. Target PHP 8.3 and MariaDB 10.11.
 - Widget slots (`cSolaR\View\Page`): a widget `<name>` owns `web/src/View/widgets/<name>.php`
   (inside `<section id="widget-<name>">`), `web/public/assets/widgets/<name>.{js,css}` and its read

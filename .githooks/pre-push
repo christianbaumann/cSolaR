@@ -1,10 +1,11 @@
 #!/bin/bash
 # Runs every check, including database and browser tests. CI runs this file too.
-# Needs MariaDB: docker compose up -d --wait
+# Needs MariaDB (docker compose up -d --wait) and Docker for the web host of the tests.
 # Enabled with the other hooks: git config core.hooksPath .githooks
 . "$(dirname "$0")/checks.sh"
 
 check_limits || exit 1
+check_hosting_image || exit 1
 check_python || exit 1
 check_php --testsuite unit,db || exit 1
 check_js || exit 1

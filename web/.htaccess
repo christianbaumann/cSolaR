@@ -1,0 +1,26 @@
+# The folder of this file is the portal: public/ is what visitors see, src/ stays private.
+Options -Indexes
+
+# Upload settings of PHP.
+<Files ".user.ini">
+    Require all denied
+</Files>
+
+RewriteEngine On
+
+# A token or password sent unencrypted is not to be accepted and sent again.
+RewriteCond %{HTTPS} !=on
+RewriteRule ^(public/)?api/ - [F]
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+RewriteRule ^public(/|$) - [R=404,L]
+# index.php/anything would run the page and redirect without end.
+RewriteRule \.php/ - [R=404,L]
+
+# Only file names are routed: a folder would be redirected to its public/ address.
+# END keeps the rule above from seeing the rewritten request.
+RewriteRule ^$ public/index.php [END]
+# With PHP as CGI Apache maps the public/ path once more: leave it as it is.
+RewriteCond $1 !^public/
+RewriteRule ^(.+\.[A-Za-z0-9]+)$ public/$1 [END]

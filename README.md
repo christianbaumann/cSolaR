@@ -173,10 +173,12 @@ The last but one command activates the hooks, once per clone:
 |---|---|
 | `commit-msg` | subjects without a [gitmoji](https://gitmoji.dev) |
 | `pre-commit` | lint, fast test and limit failures, for the kinds of files staged |
-| `pre-push` | any failure of all checks, browser tests included; needs the database |
+| `pre-push` | any failure of all checks, browser tests included; needs the database and Docker |
 
 Run all checks by hand with `.githooks/pre-push`; CI runs the same script plus dependency audits.
 The database listens on `127.0.0.1:33060`, the browser tests use port 8765 (`CSOLAR_WEB_PORT`).
+The hosting tests run the published site on Apache and PHP in Docker
+([`tests/hosting/`](tests/hosting/)), which reaches that database through the Docker host.
 
 ## Vendored files
 
@@ -195,24 +197,78 @@ complexity 10, 4 parameters, no dependency cycles.
 
 ## Server setup
 
-1. Upload `web/` and point the document root at `web/public`; `web/src` must not be reachable.
-2. Apply the files in `web/sql/` in order to the database, for example in phpMyAdmin.
-3. Copy `web/src/config.example.php` to `web/src/config.php` and fill it in. Without an
-   `api_token` every request is refused. If the portal is served under a path such as `/solar/`,
-   set `base_path` to it.
-4. Upload the dot files in `web/public/` and `web/public/api/`. They keep PHP's own warnings out of
-   replies and name the type of the app manifest.
-5. Send a body larger than the host's `post_max_size` and expect status 413 with
-   `{"error":"payload too large"}` only. With PHP as CGI or FPM these files act too late for this
-   case: if a warning appears, set `display_startup_errors` off in the host's PHP settings.
+Once, on a shared web host with Apache (`.htaccess` allowed), PHP 8.3 and MariaDB. The portal is a
+folder of an existing domain, here `https://<host>/cSolaR/`; the rest of the domain stays as it is.
+
+In the host's control panel:
+
+1. Enable a Let's Encrypt certificate for the domain.
+2. Set PHP 8.3. A domain-wide setting also affects the existing website. Note the shown PHP and
+   MariaDB versions.
+3. Create a database.
+4. Create an FTP user restricted to the folder of the domain, and in it the folder `cSolaR`.
+5. Apply the files in `web/sql/` in order to the database in phpMyAdmin. Apply new ones after an
+   update in the same way.
+
+On your computer:
+
+1. Fill in the [publish settings](#publish) and publish.
+2. Copy `web/src/config.example.php` to a file outside the repository, fill in the database, a long
+   random `api_token` (`openssl rand -hex 32`) and `'base_path' => '/cSolaR/'`, and upload it once
+   by hand, over FTPS, as `cSolaR/src/config.php`. Without an `api_token` every delivery is refused.
+3. Create the [accounts](#accounts).
+4. Set `url = "https://<host>/cSolaR/api/ingest.php"` for the [collector](#collector). It must be
+   `https`: unencrypted deliveries are refused.
+
+Then check on the host:
+
+- `https://<host>/cSolaR/` shows the login page, `http://` redirects to it, and the existing website
+  still works.
+- `src/config.php` and `public/login.php` below `/cSolaR/` are refused.
+- A wrong password is logged with your public address in the PHP error log. If it is the address
+  of a proxy of the host, one visitor's failed logins block everyone.
+- A body larger than the host's `post_max_size` gets status 413 with
+  `{"error":"payload too large"}` only. With PHP as CGI or FPM the files in `web/public/api/` act
+  too late for this case: if a warning appears, set `display_startup_errors` off in the host's PHP
+  settings.
 
 ```sh
 head -c 9000000 /dev/zero | curl -i -H "X-Api-Token: $TOKEN" -H "Content-Type: application/json" \
-  --data-binary @- https://<host>/api/ingest.php
+  --data-binary @- https://<host>/cSolaR/api/ingest.php
 ```
 
-The login cookie is only sent over HTTPS, so serve the portal over HTTPS. Then create the
-[accounts](#accounts).
+## Publish
+
+```sh
+tools/deploy.sh
+```
+
+Uploads every committed file of `web/.htaccess`, `web/public/` and `web/src/` by FTPS with the
+system `curl`; it needs a POSIX shell and `git`. It does not upload `web/sql/` or `config.php`,
+and it deletes nothing: remove files you deleted from the repository on the host by hand.
+
+It stops before connecting if `web/` has uncommitted or untracked files, a file name holds more
+than letters, digits and `. _ -`, or a setting is missing,
+and it uploads nothing without TLS, with an untrusted certificate or without the target folder.
+After a failed upload the site may be incomplete: run it again.
+
+Settings, git-ignored:
+
+```sh
+mkdir -p local
+printf 'DEPLOY_HOST=ftp.example.org\nDEPLOY_TARGET=cSolaR\n' > local/deploy.env
+(umask 077 && touch local/deploy.netrc)   # only you can read it
+nano local/deploy.netrc
+```
+
+`local/deploy.netrc` holds one line; do not pass the password on a command line:
+
+```
+machine ftp.example.org login USER password PASSWORD
+```
+
+`DEPLOY_HOST` must be a name in the host's FTP certificate. `DEPLOY_TARGET` is the portal's folder
+as seen by the FTP user; `/` is not accepted.
 
 ## License
 

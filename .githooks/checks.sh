@@ -12,6 +12,11 @@ limited() {
   perl -e 'alarm shift; exec @ARGV or die "$ARGV[0]: $!\n"' "$seconds" "$@"
 }
 
+# The web host of the hosting tests. Built apart so that a first build does not eat their time limit.
+check_hosting_image() {
+  limited 600 docker build --quiet -t csolar-hosting tests/hosting >/dev/null
+}
+
 check_python() {
   limited 120 uv run --locked ruff check . &&
     limited 120 uv run --locked ruff format --check . &&
