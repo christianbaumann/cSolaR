@@ -14,6 +14,7 @@ $flowNodes = [
 <p class="flow-fault card" hidden></p>
 <div class="flow-picture">
     <div class="flow-ring"></div>
+    <div class="flow-spokes"></div>
 <?php foreach ($flowNodes as $flowNode => [$flowName, $flowIcon]) : ?>
     <?php if ($flowNode !== 'house') : ?>
     <span class="flow-link" data-node="<?= $flowNode ?>" data-of="<?= $flowName ?>" aria-hidden="true"></span>

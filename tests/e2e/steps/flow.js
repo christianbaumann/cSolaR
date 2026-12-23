@@ -147,6 +147,37 @@ Then('the dots will move from {} to {}', async ({ page }, from, to) => {
   expect(await link.evaluate(heading)).toEqual(HEADINGS[`${from}>${to}`]);
 });
 
+const middle = (box) => box.x + box.width / 2;
+
+Then('the number at {string} will be centred under its icon', async ({ page }, name) => {
+  const icon = await node(page, name).locator('.flow-circle').boundingBox();
+  const value = await node(page, name).locator('.flow-value').boundingBox();
+  expect(Math.abs(middle(value) - middle(icon))).toBeLessThan(1);
+});
+
+Then('the unit at {string} will stand on the line of the number, to its right', async ({ page }, name) => {
+  const value = await node(page, name).locator('.flow-value').boundingBox();
+  const unit = await node(page, name).locator('.flow-unit').boundingBox();
+  expect(unit.x).toBeGreaterThanOrEqual(value.x + value.width);
+  expect(unit.y).toBeLessThan(value.y + value.height);
+  expect(unit.y + unit.height).toBeGreaterThan(value.y);
+});
+
+// Runs in the browser: what reaches past a side of the screen.
+const outside = (elements) =>
+  elements
+    .filter((element) => {
+      const { left, right } = element.getBoundingClientRect();
+
+      return left < 0 || right > element.ownerDocument.documentElement.clientWidth;
+    })
+    .map((element) => `${element.className} ${element.textContent.trim()}`);
+
+Then('the whole flow picture will fit the screen', async ({ page }) => {
+  expect(await page.locator('#widget-flow .flow-picture *:not(svg *)').evaluateAll(outside)).toEqual([]);
+  expect(await page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')).toBe(0);
+});
+
 Then('there will be no dots at {string}', async ({ page }, name) => {
   await expect(page.locator(`#widget-flow .flow-link[data-of="${name}"]`)).toBeHidden();
 });

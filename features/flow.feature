@@ -15,6 +15,22 @@ Feature: Live energy flow on the overview
     And "Auto" will show "55 %"
     And the status will be "Online" with the time of the values
 
+  Scenario: The unit stands beside a centred number
+    Given Anna had used a phone 360 pixels wide
+    And the house had just sent 12340 W of solar power
+    When Anna opens the overview
+    Then the number at "Solar" will be centred under its icon
+    And the unit at "Solar" will stand on the line of the number, to its right
+
+  Scenario: The picture fits a narrow phone
+    Given Anna had used a phone 320 pixels wide
+    And the house had just sent -100000 W of grid power
+    And the car had shown 55 % an hour ago
+    And the car had just been unplugged
+    When Anna opens the overview
+    Then the whole flow picture will fit the screen
+    And the number at "Netz" will be centred under its icon
+
   Scenario Outline: The dots move with the energy
     Given the house had just sent <power> W of <source> power
     When Anna opens the overview
