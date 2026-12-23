@@ -7,18 +7,18 @@ const figures = (values) => ({
   generated_kwh: null,
   fed_in_kwh: null,
   self_consumed_kwh: null,
-  co2_kg: null,
+  grid_draw_kwh: null,
   autarky: null,
   self_consumption: null,
   ...values,
 });
 
 test('one decimal below 1000, none from 1000', () => {
-  const { texts } = statsModel(figures({ generated_kwh: 999.94, fed_in_kwh: 999.96, co2_kg: 4128, autarky: 82.04 }));
+  const { texts } = statsModel(figures({ generated_kwh: 999.94, fed_in_kwh: 999.96, grid_draw_kwh: 4128, autarky: 82.04 }));
 
   assert.equal(texts.generated_kwh, '999,9 kWh');
   assert.equal(texts.fed_in_kwh, '1.000 kWh');
-  assert.equal(texts.co2_kg, '4.128 kg');
+  assert.equal(texts.grid_draw_kwh, '4.128 kWh');
   assert.equal(texts.autarky, '82 %');
 });
 

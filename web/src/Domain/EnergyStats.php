@@ -5,15 +5,11 @@ declare(strict_types=1);
 namespace cSolaR\Domain;
 
 /**
- * Energy, ratios and CO2 of today, this month and the inverter's lifetime.
+ * Energy and ratios of today, this month and the inverter's lifetime.
  * A day is a value per daily energy field; null means unknown.
  */
 final class EnergyStats
 {
-    public const int CO2_GRAMS_PER_KWH = 344;
-
-    private const int GRAMS_PER_KG = 1000;
-
     /**
      * @param list<array<string, ?Energy>> $past the finished days of this month
      * @param array<string, ?float> $totals the lifetime counters
@@ -41,20 +37,14 @@ final class EnergyStats
         [$pv, $selfConsumed] = self::share($days, 'pv_kwh', 'feed_in_kwh');
         [$consumption, $ownSupply] = self::share($days, 'consumption_kwh', 'grid_draw_kwh');
 
-        return self::generation(self::sum(array_column($days, 'pv_kwh'))) + [
-            'fed_in_kwh' => self::sum(array_column($days, 'feed_in_kwh')),
+        return [
+            'generated_kwh' => self::sum(array_column($days, 'pv_kwh')),
             'self_consumed_kwh' => $selfConsumed,
+            'grid_draw_kwh' => self::sum(array_column($days, 'grid_draw_kwh')),
+            'fed_in_kwh' => self::sum(array_column($days, 'feed_in_kwh')),
             'autarky' => self::percent($ownSupply, $consumption),
             'self_consumption' => self::percent($selfConsumed, $pv),
         ];
-    }
-
-    /** @return array<string, ?float> */
-    private static function generation(?float $kwh): array
-    {
-        $co2 = $kwh === null ? null : $kwh * self::CO2_GRAMS_PER_KWH / self::GRAMS_PER_KG;
-
-        return ['generated_kwh' => $kwh, 'co2_kg' => $co2];
     }
 
     /**

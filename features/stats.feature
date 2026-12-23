@@ -15,7 +15,7 @@ Feature: Energy statistics on the overview
     And the statistics "Erzeugt" will be "21,4 kWh"
     And the statistics "Eingespeist" will be "7,7 kWh"
     And the statistics "Selbst verbraucht" will be "13,7 kWh"
-    And the statistics "CO₂ gespart" will be "7,4 kg"
+    And the statistics "Netzbezug" will be "3,0 kWh"
 
   Scenario: The month covers today
     Given these kWh had been measured today
@@ -26,6 +26,7 @@ Feature: Energy statistics on the overview
     Then the statistics "Erzeugt" will be "21,4 kWh"
     And the statistics "Eingespeist" will be "7,7 kWh"
     And the statistics "Selbst verbraucht" will be "13,7 kWh"
+    And the statistics "Netzbezug" will be "3,0 kWh"
 
   Scenario: The total comes from the inverter's lifetime counters
     Given the inverter's lifetime counters in kWh had shown
@@ -36,7 +37,7 @@ Feature: Energy statistics on the overview
     Then the statistics "Erzeugt" will be "12.000 kWh"
     And the statistics "Autarkie" will be "80 %"
     And the statistics "Eigenverbrauch" will be "67 %"
-    And the statistics "CO₂ gespart" will be "4.128 kg"
+    And the statistics "Netzbezug" will be "2.000 kWh"
 
   Scenario: A day without generation shows no self-consumption ratio
     Given these kWh had been measured today
@@ -53,4 +54,4 @@ Feature: Energy statistics on the overview
     And the statistics "Erzeugt" will be "–"
     And the statistics "Eingespeist" will be "–"
     And the statistics "Selbst verbraucht" will be "–"
-    And the statistics "CO₂ gespart" will be "–"
+    And the statistics "Netzbezug" will be "–"

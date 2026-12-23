@@ -4,9 +4,9 @@
 $statsRatios = ['autarky' => 'Autarkie', 'self_consumption' => 'Eigenverbrauch'];
 $statsAmounts = [
     'generated_kwh' => 'Erzeugt',
-    'fed_in_kwh' => 'Eingespeist',
     'self_consumed_kwh' => 'Selbst verbraucht',
-    'co2_kg' => 'CO₂ gespart',
+    'grid_draw_kwh' => 'Netzbezug',
+    'fed_in_kwh' => 'Eingespeist',
 ];
 ?>
 <div class="stats-periods card" role="group" aria-label="Zeitraum">

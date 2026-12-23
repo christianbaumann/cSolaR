@@ -52,7 +52,7 @@ final class EnergyStatsReaderTest extends StorageTestCase
 
         self::assertSame(12000.0, $total['generated_kwh']);
         self::assertSame(80.0, $total['autarky']);
-        self::assertEqualsWithDelta(4128.0, $total['co2_kg'], 0.0001);
+        self::assertSame(2000.0, $total['grid_draw_kwh']);
     }
 
     public function testAnEmptyDatabaseKnowsNothing(): void

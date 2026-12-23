@@ -20,7 +20,7 @@ levels, read anew every 15 s.
 - "Haus" is the consumption without the car, which is charged through it.
 - An unplugged car keeps its last charge level, shown with the time it was read.
 
-Autarky, self-consumption, generated, fed-in and self-consumed energy and the CO2 saved, read anew
+Autarky, self-consumption, generated and self-consumed energy, grid draw and feed-in, read anew
 every 5 min, for one of:
 
 - "Heute": from today's 5-minute averages, dated by the newest one ("Stand").
@@ -29,9 +29,9 @@ every 5 min, for one of:
 - "Gesamt": the inverter's lifetime counters.
 
 Autarky is the part of the consumption not drawn from the grid, self-consumption the part of the
-generation not fed in; a ratio counts only days that know both values. CO2 is 344 g per generated
-kWh. "–" means unknown. "Daten lückenhaft" (today and month) means that a day since the first
-record has no data or less than 95 % of its intervals; today, the last 10 minutes do not count.
+generation not fed in; a ratio counts only days that know both values. "–" means unknown. "Daten
+lückenhaft" (today and month) means that a day since the first record has no data or less than 95 %
+of its intervals; today, the last 10 minutes do not count.
 
 ## Power report
 
