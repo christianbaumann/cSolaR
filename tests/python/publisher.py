@@ -42,11 +42,11 @@ class Publisher:
         netrc.write_text(f"machine 127.0.0.1 login {USER} password {PASSWORD}\n")
         netrc.chmod(0o600)
 
-    def website_files(self):
+    def website_files(self, folder=f"{TARGET}/"):
         """What belongs on the host: path on the host to content."""
         paths = git(self.root, "ls-files", "web/.htaccess", "web/public", "web/src").split("\n")
         return {
-            f"{TARGET}/{path.removeprefix('web/')}": (self.root / path).read_bytes()
+            f"{folder}{path.removeprefix('web/')}": (self.root / path).read_bytes()
             for path in filter(None, paths)
         }
 

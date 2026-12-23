@@ -144,7 +144,7 @@ def names_the_file(result, name):
     assert name in result.stderr
 
 
-@pytest.mark.parametrize("target", ["", "/", "./", "cSolaR/.."])
+@pytest.mark.parametrize("target", ["", "/", "./", "/.", "..", "./.", "cSolaR/.", "cSolaR/.."])
 def test_no_target_folder_means_no_connection(publisher, start_host, target):
     host = start_host()
     publisher.settings(host.address, target)
@@ -152,6 +152,65 @@ def test_no_target_folder_means_no_connection(publisher, start_host, target):
     result = publisher.publish()
 
     assert (result.returncode, host.handler.commands) == (1, [])
+
+
+def test_a_target_not_named_means_no_connection(publisher, start_host):
+    host = start_host()
+    (publisher.root / "local/deploy.env").write_text(f"DEPLOY_HOST={host.address}\n")
+
+    result = publisher.publish()
+
+    assert (result.returncode, host.handler.commands) == (1, [])
+
+
+@pytest.fixture
+def login_host(publisher, start_host):
+    """The FTP login starts in the portal's folder."""
+    host = start_host(folder=False)
+    publisher.settings(host.address, ".")
+    return host
+
+
+def test_the_login_folder_takes_the_website(publisher, login_host, keys):
+    first = publisher.publish(certificate=keys[0])
+    again = publisher.publish(certificate=keys[0])
+
+    assert (first.returncode, again.returncode) == (0, 0), first.stderr + again.stderr
+    assert login_host.files() == publisher.website_files("")
+    listing = [f"web/{name}" for name in publisher.website_files("")]
+    assert sorted(again.stdout.split()) == sorted(listing)
+
+
+@pytest.mark.parametrize("name", ["index.php", "index.html", "INDEX.HTM"])
+def test_a_website_in_the_login_folder_is_left_alone(publisher, login_host, keys, name):
+    (login_host.root / name).write_text("existing website")
+
+    result = publisher.publish(certificate=keys[0])
+
+    assert result.returncode == 1
+    assert "holds another website" in result.stderr
+    assert login_host.files() == {name: b"existing website"}
+
+
+def refuse_listing(handler, path):
+    handler.respond("550 Not allowed.")
+
+
+def test_a_login_folder_that_cannot_be_listed_is_named(publisher, login_host, keys):
+    login_host.handler.ftp_NLST = refuse_listing
+
+    result = publisher.publish(certificate=keys[0])
+
+    assert_stopped_with(result, login_host, "cannot list the login folder on")
+
+
+def test_a_failed_upload_to_the_login_folder_names_the_file(publisher, login_host, keys):
+    login_host.handler.rejected = "public/index.php"
+
+    result = publisher.publish(certificate=keys[0])
+
+    assert result.returncode == 1
+    assert "upload failed at public/index.php," in result.stderr
 
 
 @pytest.mark.parametrize("name", ["deploy.env", "deploy.netrc"])

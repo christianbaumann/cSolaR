@@ -245,7 +245,8 @@ In the host's control panel:
 2. Set PHP 8.3. A domain-wide setting also affects the existing website. Note the shown PHP and
    MariaDB versions.
 3. Create a database.
-4. Create an FTP user restricted to the folder of the domain, and in it the folder `cSolaR`.
+4. In the folder of the domain, create the folder `cSolaR`. Create an FTP user restricted to
+   `cSolaR` (`DEPLOY_TARGET=.`) or to the folder of the domain (`DEPLOY_TARGET=cSolaR`).
 5. Apply the files in `web/sql/` in order to the database in phpMyAdmin. Apply new ones after an
    update in the same way.
 
@@ -254,7 +255,8 @@ On your computer:
 1. Fill in the [publish settings](#publish) and publish.
 2. Copy `web/src/config.example.php` to a file outside the repository, fill in the database, a long
    random `api_token` (`openssl rand -hex 32`) and `'base_path' => '/cSolaR/'`, and upload it once
-   by hand, over FTPS, as `cSolaR/src/config.php`. Without an `api_token` every delivery is refused.
+   by hand, over FTPS, as `src/config.php` in `cSolaR`. Without an `api_token` every delivery is
+   refused.
 3. Create the [accounts](#accounts).
 4. Set `url = "https://<host>/cSolaR/api/ingest.php"` for the [collector](#collector). It must be
    `https`: unencrypted deliveries are refused.
@@ -288,7 +290,8 @@ and it deletes nothing: remove files you deleted from the repository on the host
 
 It stops before connecting if `web/` has uncommitted or untracked files, a file name holds more
 than letters, digits and `. _ -`, or a setting is missing,
-and it uploads nothing without TLS, with an untrusted certificate or without the target folder.
+and it uploads nothing without TLS, with an untrusted certificate, without the target folder or,
+with `DEPLOY_TARGET=.`, into a folder that holds an `index.*` file (another website).
 After a failed upload the site may be incomplete: run it again.
 
 Settings, git-ignored:
@@ -309,7 +312,14 @@ machine ftp.example.org login USER password PASSWORD
 `USER` is the FTP login the host assigns, not necessarily the label you chose for the account.
 
 `DEPLOY_HOST` must be a name in the host's FTP certificate. `DEPLOY_TARGET` is the portal's folder
-as seen by the FTP user; `/` is not accepted.
+as seen by the FTP user:
+
+| FTP user restricted to | `DEPLOY_TARGET` |
+|---|---|
+| `cSolaR`, so the login starts in it | `.` |
+| the folder of the domain | `cSolaR` |
+
+`/` and an empty value are not accepted.
 
 ## License
 

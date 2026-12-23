@@ -17,10 +17,11 @@ setting() {
   sed -n "s/^$1=//p" "$settings" | tail -n 1
 }
 
-# The target folder, relative to where the FTP login starts.
+# The target folder, relative to where the FTP login starts; "." is that folder itself.
 target_folder() {
   local path
   path=$(setting DEPLOY_TARGET)
+  [ "$path" != . ] || { echo . && return; }
   path=${path#/}
   path=${path%/}
   [[ $path =~ ^[A-Za-z0-9._/-]+$ ]] || return 1
@@ -34,7 +35,9 @@ read_settings() {
   [[ $(ls -l "$netrc") == -???------* ]] || die "chmod 600 local/deploy.netrc"
   host=$(setting DEPLOY_HOST)
   [ -n "$host" ] || die "DEPLOY_HOST is not set"
-  target=$(target_folder) || die "DEPLOY_TARGET must name a folder"
+  target=$(target_folder) || die "DEPLOY_TARGET must name a folder, or . for the login folder"
+  base=ftp://$host/ folder="the login folder"
+  [ "$target" = . ] || base+=$target/ folder="the folder $target"
 }
 
 # What is uploaded must be what was committed.
@@ -81,30 +84,41 @@ ftps() {
 upload() {
   local file uploads=()
   while IFS= read -r file; do
-    uploads+=(-T "$root/$file" "ftp://$host/$target/${file#web/}")
+    uploads+=(-T "$root/$file" "$base${file#web/}")
   done <<<"$1"
   ftps --fail-early --ftp-create-dirs --write-out '%{exitcode} %{url}\n' "${uploads[@]}"
 }
 
-# Listing the folder first tells the causes apart before anything is uploaded.
-check_access() {
-  ftps --list-only --output /dev/null "ftp://$host/$target/" && return
-  local status=$? reason
+# The portal has no index file at its top; a website there means "." points at the wrong login.
+refuse_website() {
+  [ "$target" = . ] && grep -qi '^index\.' <<<"$1" || return 0
+  die "the login folder on $host holds another website (index file): nothing uploaded"
+}
+
+die_unlisted() {
+  local status=$1 reason
   case $status in
     67) reason="$host refused the login: check login and password in local/deploy.netrc" ;;
     35 | 51 | 58 | 59 | 60 | 64 | 77 | 80 | 83 | 90 | 91)
       reason="TLS or certificate failure with $host" ;;
-    9) reason="the folder $target is missing on $host, or the login may not open it" ;;
-    *) reason="cannot list $target on $host (curl error $status)" ;;
+    9) reason="$folder is missing on $host, or the login may not open it" ;;
+    *) reason="cannot list $folder on $host (curl error $status)" ;;
   esac
   die "$reason: nothing uploaded"
+}
+
+# Listing the folder first tells the causes apart before anything is uploaded.
+check_access() {
+  local listing
+  listing=$(ftps --list-only "$base") || die_unlisted $?
+  refuse_website "$listing"
 }
 
 report() {
   local code url
   while read -r code url; do
-    [ "$code" = 0 ] || die "upload failed at ${url#"ftp://$host/$target/"}, run again"
-    echo "web/${url#"ftp://$host/$target/"}"
+    [ "$code" = 0 ] || die "upload failed at ${url#"$base"}, run again"
+    echo "web/${url#"$base"}"
   done <<<"$1"
 }
 
