@@ -32,6 +32,13 @@ Feature: Energy report
     Then the previous month will be shown
     And the energy sum "Erzeugung" will be "12,0 kWh"
 
+  Scenario: Sums add unrounded values
+    Given 0,04 kWh of PV had been generated on each of three days of the previous month
+    And Anna had opened the reports
+    And she had chosen the energy period "Monat"
+    When she goes one period back
+    Then the energy sum "Erzeugung" will be "0,1 kWh"
+
   Scenario: A day with too few measurements is marked
     Given only half of yesterday had been measured
     And Anna had opened the reports

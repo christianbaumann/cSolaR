@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace cSolaR\Domain;
 
 /**
- * The bars of a period and their sums. Values are rounded here, once, and the sums add up the
- * rounded values, so that they match what is shown. Null means unknown.
+ * The bars of a period and their sums. Both add up the unrounded values of the days and round once,
+ * so a sum can differ from the total of the rounded bars. Null means unknown.
  */
 final class PeriodReport
 {
@@ -28,7 +28,8 @@ final class PeriodReport
      */
     public static function of(Period $period, array $days, array $gaps): array
     {
-        $values = self::byBar($period, array_map(self::values(...), $days));
+        $daily = array_map(self::values(...), $days);
+        $values = self::byBar($period, $daily);
         $missed = array_count_values(array_map($period->key(...), $gaps));
         $bars = array_map(static fn (string $key): array => [
             'key' => $key,
@@ -36,7 +37,7 @@ final class PeriodReport
             'gaps' => $missed[$key] ?? 0,
         ], $period->keys());
 
-        return ['bars' => $bars, 'sums' => self::sum(array_column($bars, 'values'))];
+        return ['bars' => $bars, 'sums' => self::sum($daily)];
     }
 
     /**
@@ -72,7 +73,7 @@ final class PeriodReport
     }
 
     /**
-     * @param list<array<string, ?float>> $rows
+     * @param array<array<string, ?float>> $rows
      * @return array<string, ?float> per series, over the rows that know it
      */
     private static function sum(array $rows): array

@@ -72,6 +72,12 @@ Given('{int} kWh had been generated in the previous month', async ({ request }, 
   await ingest(request, { days: [{ date: lastDay, pv_kwh: kwh }] });
 });
 
+Given('{word} kWh of PV had been generated on each of three days of the previous month', async ({ request }, kwh) => {
+  const lastDay = addDays(`${(await todayDate()).slice(0, 8)}01`, -1);
+  const days = [0, 1, 2].map((back) => ({ date: addDays(lastDay, -back), pv_kwh: number(kwh) }));
+  await ingest(request, { days });
+});
+
 Given('only half of yesterday had been measured', async ({ request }) => {
   const start = startOf(await yesterday());
   const measured = { pv: 1000, consumption: 500, grid: -500 };

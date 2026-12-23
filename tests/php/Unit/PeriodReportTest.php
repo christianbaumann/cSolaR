@@ -34,15 +34,15 @@ final class PeriodReportTest extends TestCase
         self::assertSame([10.0, 3.0, 4.0], self::values($sums));
     }
 
-    public function testTheSumIsThatOfTheShownValues(): void
+    public function testSumsAddUnroundedValuesAndRoundOnce(): void
     {
-        $days = ['2026-01-01' => self::day(1.04, 0.0), '2026-02-01' => self::day(1.04, 0.0)];
-        $days['2026-03-01'] = self::day(1.04, 0.0);
+        $days = ['2026-01-01' => self::day(0.04, 0.0), '2026-02-01' => self::day(0.04, 0.0)];
+        $days['2026-03-01'] = self::day(0.04, 0.0);
 
         $report = PeriodReport::of(self::period('year'), $days, []);
 
-        self::assertSame(1.0, $report['bars'][0]['values']['generated']);
-        self::assertSame(3.0, $report['sums']['generated']);
+        self::assertSame(0.0, $report['bars'][0]['values']['generated']);
+        self::assertSame(0.1, $report['sums']['generated']);
     }
 
     public function testNoDataIsUnknownNotZero(): void

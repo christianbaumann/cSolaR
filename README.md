@@ -53,7 +53,9 @@ today) or "Gesamt".
 - One bar per day; per month for "Jahr", per year for "Gesamt" (the sum of the recorded days, not
   the inverter's lifetime counters). "Woche", "Monat" and "Jahr" browse back to the first record.
 - A finished day counts with its recorded daily values, else with those derived from its
-  intervals; today always with its intervals. The sums add up the shown, rounded values.
+  intervals; today always with its intervals.
+- Sums add up the unrounded values and round once, so they can differ slightly from the total of
+  the shown bars.
 - Self-consumption is generation less feed-in per day, unknown if either is unknown.
 - A shaded slot, with a pale, dashed bar, has missing data as described for the statistics:
   "Daten lückenhaft", for month and year bars the number of days.
