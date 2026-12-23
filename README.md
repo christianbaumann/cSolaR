@@ -184,30 +184,40 @@ Both runs report the days covered and missing, and how many rows share their tim
 ## Gap fill
 
 Recovers the measurements between the last CSV day and the collector start from saved Home
-Assistant statistics. It reads files only, needs Python 3.11+ and no packages.
+Assistant statistics and the inverter's own 5-minute log. It reads files only, needs Python 3.11+
+and no packages.
 
 ```sh
-python3 -m tools.gapfill.main local/gapfill/ha_stats_*.json --to 2026-12-28T13:00:00Z          # writes only
-python3 -m tools.gapfill.main local/gapfill/ha_stats_*.json --to 2026-12-28T13:00:00Z --send   # and sends
+python3 -m tools.gapfill.main local/gapfill/ha_stats_*.json --log local/gapfill/rct_log_dump.jsonl \
+  --to 2026-12-28T13:00:00Z          # writes only
+python3 -m tools.gapfill.main local/gapfill/ha_stats_*.json --log local/gapfill/rct_log_dump.jsonl \
+  --to 2026-12-28T13:00:00Z --send   # and sends
 ```
 
 - A dump is `{"hour": {...}, "5minute": {...}}`, each the reply of Home Assistant's WebSocket command
   `recorder/statistics_during_period` for the `sensor.rct_power_storage_*` sensors, with the units
   unchanged (W, %, Wh). Of several dumps the later file wins. Home Assistant keeps 5-minute
   statistics about 10 days, hourly ones for good.
+- `--log` is optional and adds the inverter's log: one reply per line,
+  `{"series": "logger.minutes_<name>_log_ts", "entries": [[stamp, value]]}` for the names `ea`,
+  `eb`, `eext`, `eac`, `eload`, `egrid_load`, `egrid_feed`, `ebat` and `soc`; other lines need a
+  `series` and no `entries`. A stamp ends its 5 minutes on a clock 7320 s ahead of UTC, so an
+  interval is 0.6 of the entry stamped 7500 s after its start plus 0.4 of the next one, and needs
+  both. That offset was measured in winter: the log is ignored for summer time.
 - `--to` is required: the first interval the collector stored, in UTC with `Z`; before the gap is
   first sent, `SELECT MIN(time) FROM buckets WHERE time >= '2026-11-02'` in phpMyAdmin shows it.
   Nothing from then on is written. `--from` is the first Berlin date, by default 2026-11-02.
 - Payloads go to `local/gapfill/payloads/`, or the folder of `--output` (outside the repository or
   under `local/`). `--send` uses `--config` as the [history import](#history-import) does.
-- A 5-minute mean wins over the hourly mean, which is repeated over its 12 intervals. A value that
-  is unknown, or a negative consumption, is left out.
+- Per field, the log wins over the hourly mean, which is repeated over its 12 intervals, and Home
+  Assistant's 5-minute mean wins over both. A value that is unknown, or a negative consumption, is
+  left out; a negative one from the log keeps the hourly value.
 - Daily energy is the rise of the total counters from midnight to midnight. A field is left out if
   its counter fell, read 0 at the start of the day or is missing at either midnight. The intervals
   are written even then, and the website derives the missing kWh from them; the report says so and
   marks feed-in and grid draw from hourly means as unreliable. The day of `--to` gets intervals only.
 - A run that finds nothing to write fails and leaves earlier payloads alone.
-- The report has one line per day: resolution (hourly, 5-minute, mixed), hours covered and what is
+- The report has one line per day: resolution (hourly, 5-minute, log, mixed), hours covered and what is
   missing; then the days with no data. A daily value marked unreliable is one the website will
   derive from hourly means.
 

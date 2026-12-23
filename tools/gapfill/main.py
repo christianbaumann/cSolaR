@@ -1,4 +1,5 @@
-"""python3 -m tools.gapfill.main DUMP... --to INSTANT [--from DATE] [--output FOLDER] [--send]"""
+"""python3 -m tools.gapfill.main DUMP... --to INSTANT [--from DATE] [--log PATH] [--output FOLDER]
+[--send]"""
 
 import argparse
 import sys
@@ -11,6 +12,7 @@ from collector.domain.buckets import INTERVAL_SECONDS
 from tools.csv_import.config import website_settings
 from tools.csv_import.errors import ImportFailed
 from tools.csv_import.payloads import payloads, upload, write
+from tools.gapfill import rct_log
 from tools.gapfill.convert import convert, midnight
 from tools.gapfill.dump import load
 from tools.gapfill.errors import EmptyRange, NothingRecovered
@@ -34,6 +36,7 @@ def main(arguments=None):
 def _parser():
     parser = argparse.ArgumentParser(prog="python3 -m tools.gapfill.main")
     parser.add_argument("dumps", type=Path, nargs="+", help="saved statistics, later ones win")
+    parser.add_argument("--log", type=Path, help="the inverter's saved 5-minute log")
     _add_range(parser)
     _add_target(parser)
     return parser
@@ -66,9 +69,16 @@ def _instant(text):
 def _run(options):
     if midnight(options.first) >= options.end:
         raise EmptyRange("--to is not after the start of --from")
-    gap = convert(load(options.dumps), options.first, options.end)
+    gap = convert(_series(options), options.first, options.end)
     print("\n".join(lines(gap.report)))
     _deliver(_batches(gap), options)
+
+
+def _series(options):
+    series = load(options.dumps)
+    if options.log:
+        series["log"] = rct_log.load(options.log)
+    return series
 
 
 def _batches(gap):

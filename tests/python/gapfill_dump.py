@@ -23,6 +23,8 @@ TOTALS = (
     "grid_energy_consumption_total",
 )
 DAY = "2026-11-03"
+# The stamps of the two log entries overlapping an interval, in seconds after its start.
+STAMPS = (7500, 7800)
 
 
 def at(clock, day=DAY):
@@ -74,4 +76,36 @@ class Dump:
     def save(self, folder):
         path = folder / "dump.json"
         path.write_text(json.dumps(self.data))
+        return path
+
+
+class Log:
+    """The inverter's log: {series: {stamp: value}}."""
+
+    def __init__(self, day=DAY):
+        self.day = day
+        self.entries = {}
+
+    def stamp(self, series, stamp, value):
+        self.entries.setdefault(series, {})[stamp] = value
+
+    def interval(self, series, clock, value):
+        start = int(at(clock, self.day).timestamp())
+        for offset in STAMPS:
+            self.stamp(series, start + offset, value)
+
+    def hour(self, series, clock, value):
+        start = int(at(clock).timestamp())
+        for offset in range(0, 3600, 300):
+            for stamp in STAMPS:
+                self.stamp(series, start + offset + stamp, value)
+
+    def save(self, folder):
+        path = folder / "log.jsonl"
+        lines = []
+        for series, entries in self.entries.items():
+            name = f"logger.minutes_{series}_log_ts"
+            lines.append({"series": name, "entries": sorted(entries.items())})
+            lines.append({"series": name, "done": True})
+        path.write_text("".join(f"{json.dumps(line)}\n" for line in lines))
         return path

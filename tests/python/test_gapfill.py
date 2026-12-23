@@ -1,5 +1,5 @@
 import json
-from datetime import UTC
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -7,7 +7,7 @@ from jsonschema import Draft202012Validator
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from tests.python.fake_home import OK, Fake
-from tests.python.gapfill_dump import DAY, Dump, at
+from tests.python.gapfill_dump import DAY, Dump, Log, at
 from tools.gapfill.main import main
 
 scenarios("../../features/gapfill.feature")
@@ -20,6 +20,11 @@ END = "2026-11-04T00:00:00+01:00"
 @pytest.fixture
 def dump():
     return Dump()
+
+
+@pytest.fixture
+def log():
+    return Log()
 
 
 @pytest.fixture
@@ -40,6 +45,8 @@ def run(tmp_path, website, capsys):
         arguments = [dump.save(tmp_path), "--from", span.get("first", DAY)]
         arguments += ["--to", span.get("to", END)]
         arguments += ["--output", result["output"], "--config", config, *extra]
+        if "log" in span:
+            arguments += ["--log", span["log"].save(tmp_path)]
         result["code"] = main([str(argument) for argument in arguments])
         result["out"], result["err"] = capsys.readouterr()
 
@@ -135,8 +142,8 @@ def collector_started(dump, clock):
 
 
 @when("the gap is filled")
-def filled(dump, run):
-    run["fill"](dump)
+def filled(dump, log, run):
+    run["fill"](dump, **({"log": log} if log.entries else {}))
     assert run["code"] == 0, run["err"]
 
 
@@ -147,8 +154,8 @@ def filled_up_to(dump, run, started):
 
 
 @when("the gap is filled without the send option")
-def filled_only(dump, run):
-    filled(dump, run)
+def filled_only(dump, log, run):
+    filled(dump, log, run)
 
 
 @then(parsers.parse("the intervals {first} to {last} will carry grid {watts:d}"))
@@ -223,3 +230,89 @@ def on_disk(run):
 @then("the website will have received nothing")
 def nothing_received(website):
     assert website.requests == []
+
+
+@given(
+    "the inverter had logged 5-minute values for an hour Home Assistant had kept only hourly",
+)
+def logged_hour(dump, log):
+    dump.mean("grid_power", "10:00", 100)
+    log.hour("egrid_load", "10:00", 700)
+    log.hour("egrid_feed", "10:00", 0)
+
+
+@given("a log entry had been stamped 12:00 by the inverter")
+def stamped(log):
+    noon = int(datetime.fromisoformat(f"{DAY}T12:00+00:00").timestamp())
+    for stamp in range(noon - 600, noon + 900, 300):
+        log.stamp("eac", stamp, 1000 if stamp == noon else 0)
+
+
+@given("Home Assistant had held a 5-minute mean for a logged interval")
+def fine_and_logged(dump, log):
+    dump.fine_mean("inverter_ac_power", "10:00", 300)
+    log.interval("eac", "10:00", 700)
+
+
+@given("the log had had no entry for part of an interval")
+def partly_logged(dump, log):
+    dump.mean("inverter_ac_power", "10:00", 100)
+    log.stamp("eac", int(at("10:00").timestamp()) + 7500, 700)
+
+
+@given("both strings and the external generator had produced power")
+def generators(log):
+    for series, watts in (("ea", 1000), ("eb", 500), ("eext", -300)):
+        log.interval(series, "10:00", watts)
+
+
+@given("the house had drawn and fed in within one interval")
+def drawn_and_fed(log):
+    log.interval("egrid_load", "10:00", 200)
+    log.interval("egrid_feed", "10:00", -900)
+
+
+@given("the log had covered a day")
+def logged_day(dump, log):
+    dump.hours()
+    dump.counter("grid_energy_consumption_total", "12:00", 4000)
+    for hour in range(24):
+        log.hour("egrid_load", f"{hour:02}:00", 1000)
+        log.hour("egrid_feed", f"{hour:02}:00", 0)
+
+
+@then("each interval will carry the logged value")
+def logged_values(run):
+    assert [entry["grid"] for entry in written(run, "buckets")] == [700] * 12
+
+
+@then("its value will count for 09:53 to 09:58 UTC")
+def shifted(run):
+    found = {entry["time"][11:16]: entry["ac"] for entry in written(run, "buckets")}
+    # 2 of its 5 minutes fall into the interval from 09:50, 3 into the one from 09:55.
+    assert found == {"09:45": 0, "09:50": 400, "09:55": 600, "10:00": 0}
+
+
+@then("that interval will keep the Home Assistant value")
+def keeps_fine(run):
+    assert bucket(run, "10:00")["ac"] == 300
+
+
+@then("that interval will keep the hourly mean")
+def keeps_hourly(run):
+    assert bucket(run, "10:00")["ac"] == 100
+
+
+@then("pv will be their sum")
+def pv_sum(run):
+    assert bucket(run, "10:00")["pv"] == 1800
+
+
+@then("grid will be the net of both")
+def net(run):
+    assert bucket(run, "10:00")["grid"] == -700
+
+
+@then("that day's energy will still come from the Home Assistant counters")
+def counted(run):
+    assert day_entry(run)["grid_draw_kwh"] == 3

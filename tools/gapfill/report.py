@@ -2,7 +2,8 @@
 
 from collector.domain.house import MEASURED
 
-RESOLUTIONS = {("5minute",): "5-minute", ("hour",): "hourly", ("5minute", "hour"): "mixed"}
+# Sources of a day's intervals: what they are called. Any other combination is mixed.
+RESOLUTIONS = {(): "no intervals", ("5minute",): "5-minute", ("hour",): "hourly", ("log",): "log"}
 # Daily field: the interval field the website derives it from.
 DERIVED_FROM = {
     "pv_kwh": "pv",
@@ -25,7 +26,7 @@ def _line(day):
 
 def _coverage(day):
     periods = {period for fields in day.intervals.values() for _, period in fields.values()}
-    source = RESOLUTIONS.get(tuple(sorted(periods)), "no intervals")
+    source = RESOLUTIONS.get(tuple(sorted(periods)), "mixed")
     hours = sum(bool(fields) for fields in day.intervals.values()) // 12
     return f"{source}, {hours} of {day.length // 3600} hours"
 

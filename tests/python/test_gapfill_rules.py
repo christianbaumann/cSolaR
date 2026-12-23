@@ -3,8 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from tests.python.gapfill_dump import DAY, Dump, at
+from tests.python.gapfill_dump import DAY, Dump, Log, at
 from tests.python.test_gapfill import (  # noqa: F401 (fixtures)
+    bucket,
     day_entry,
     report_line,
     run,
@@ -196,3 +197,67 @@ def test_rejects_a_row_without_a_whole_start(run, whole_day):  # noqa: F811
 
     assert run["code"] == 1
     assert "not a statistics dump" in run["err"]
+
+
+LOGGED = {"ea": 10, "eb": 20, "eac": 25, "eext": 5, "eload": 40, "ebat": -15, "soc": 0.5}
+# Without the grid series.
+MAPPED = {"pv": 35, "ac": 25, "consumption": 45, "battery": -15, "battery_soc": 50}
+
+
+def test_maps_every_log_series(run):  # noqa: F811
+    log = Log()
+    for series, value in LOGGED.items():
+        log.interval(series, "10:00", value)
+
+    run["fill"](Dump(), log=log)
+
+    assert written(run, "buckets") == [{"time": utc("10:00"), **MAPPED}]
+    assert "log, 0 of 24 hours" in report_line(run)
+
+
+def test_leaves_out_a_logged_sum_with_a_part_missing(run):  # noqa: F811
+    log = Log()
+    log.interval("ea", "10:00", 10)
+    log.interval("eext", "10:00", 5)
+    log.interval("eac", "10:00", 25)
+
+    run["fill"](Dump(), log=log)
+
+    assert written(run, "buckets") == [{"time": utc("10:00"), "ac": 25}]
+
+
+def test_ignores_the_log_in_summer_time(run, whole_day):  # noqa: F811
+    day = "2026-10-20"
+    dump = Dump()
+    dump.hours(day)
+    log = Log(day)
+    log.interval("eac", "10:00", 700)
+
+    run["fill"](dump, first=day, to="2026-10-21T00:00:00+02:00", log=log)
+
+    assert {entry["ac"] for entry in written(run, "buckets")} == {0}
+
+
+def test_rejects_another_file_as_log(run, whole_day, tmp_path):  # noqa: F811
+    class Other:
+        def save(self, folder):
+            (folder / "other.jsonl").write_text("[]\n")
+            return folder / "other.jsonl"
+
+    run["fill"](whole_day, log=Other())
+
+    assert run["code"] == 1
+    assert "not an inverter log" in run["err"]
+
+
+def test_keeps_the_hourly_consumption_over_a_negative_logged_one(run):  # noqa: F811
+    dump = Dump()
+    dump.mean("consumer_power", "10:00", 500)
+    dump.mean("external_generator_s0_power", "10:00", 0)
+    log = Log()
+    log.interval("eload", "10:00", -50)
+    log.interval("eext", "10:00", 0)
+
+    run["fill"](dump, log=log)
+
+    assert bucket(run, "10:00")["consumption"] == 500
