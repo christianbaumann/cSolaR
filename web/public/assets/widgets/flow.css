@@ -127,6 +127,20 @@
   height: 2rem;
 }
 
+.flow-circle .flow-fill {
+  width: var(--charge-width, 0);
+}
+
+/* Only an animation shows it. */
+.flow-circle .flow-ghost {
+  opacity: 0;
+}
+
+.flow-circle .icon.stale .flow-fill {
+  fill: var(--muted);
+  opacity: 0.75;
+}
+
 .flow-level {
   position: absolute;
   top: 6px;

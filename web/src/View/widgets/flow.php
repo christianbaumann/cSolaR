@@ -8,7 +8,7 @@ $flowNodes = [
     'solar' => ['Solar', 'solar-panel'],
     'house' => ['Haus', 'house'],
     'grid' => ['Netz', 'pylon'],
-    'battery' => ['Batterie', 'battery-medium'],
+    'battery' => ['Batterie', 'battery'],
 ];
 ?>
 <p class="flow-fault card" hidden></p>

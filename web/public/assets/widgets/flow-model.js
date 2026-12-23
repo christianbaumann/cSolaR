@@ -5,6 +5,9 @@ const STALE_AFTER_SECONDS = 120;
 const DEADBAND_WATTS = 50;
 const WATTS_PER_KW = 1000;
 const UNKNOWN = '–';
+// The fill of the battery icon, in units of its viewBox. A low charge stays visible.
+const FULL_WIDTH = 168;
+const MIN_WIDTH = 8;
 
 // The direction seen from the house and its name, by the sign of the value.
 const GRID = { positive: ['in', 'Bezug'], negative: ['out', 'Einspeisung'] };
@@ -97,12 +100,17 @@ function percent(value) {
   return `${formatNumber(value)} %`;
 }
 
+/** How far the battery icon is filled; empty if the charge is 0 or unknown. */
+export function chargeWidth(charge) {
+  return charge ? Math.max(MIN_WIDTH, (FULL_WIDTH * charge) / 100) : 0;
+}
+
 function battery(read) {
   const node = twoWay(read('battery'), BATTERY);
   const soc = read('battery_soc');
-  if (soc.value === null) return node;
+  if (soc.value === null) return { ...node, charge: null };
 
-  return { ...node, level: percent(soc.value), levelStale: soc.stale };
+  return { ...node, charge: soc.value, level: percent(soc.value), levelStale: soc.stale };
 }
 
 function carState(connected, charging) {

@@ -1,5 +1,6 @@
 ---
 id: 02
+status: done
 dependencies: []
 ---
 
@@ -30,7 +31,7 @@ Commit subject, e.g. `✨ (flow): Fill the battery icon to its charge level`
 
 ## Work
 
-* [ ] Add `features/battery.feature` (`@web @db`, same Background as `flow.feature`) with the
+* [x] Add `features/battery.feature` (`@web @db`, same Background as `flow.feature`) with the
   approved scenarios and see them fail
 
 ```gherkin
@@ -50,20 +51,22 @@ Scenario: An old charge level is grey
   Then the battery icon will be grey
 ```
 
-* [ ] Steps in `tests/e2e/steps/battery.js`; `the battery had just been at {int} %` is shared with
+* [x] Steps in `tests/e2e/steps/battery.js`; `the battery had just been at {int} %` is shared with
   task 01 (keep one copy)
-* [ ] Unit tests first: `flowModel` returns `nodes.battery.charge` (0 to 100, `null` if unknown)
-* [ ] Replace the icon by the outline plus `rect.flow-fill` and `rect.flow-ghost` as in the interface
-* [ ] `flow.js` sets `--charge-width` and the `stale` class on the battery icon
-* [ ] Style fill, grey state and hidden ghost in `flow.css`
-* [ ] README: the icon shows the charge; the Phosphor battery icon is modified
+* [x] Unit tests first: `flowModel` returns `nodes.battery.charge` (0 to 100, `null` if unknown)
+* [x] Replace the icon by the outline plus `rect.flow-fill` and `rect.flow-ghost` as in the interface
+* [x] `flow.js` sets `--charge-width` and the `stale` class on the battery icon
+* [x] Style fill, grey state and hidden ghost in `flow.css`
+* [x] README: the icon shows the charge; the Phosphor battery icon is modified
 
 ## Verification
 
-* [ ] 40 % gives a fill width of 67.2 (of 168); 0 % none; 1 % at least 8; 100 % all 168
-* [ ] Unknown charge: empty outline, no `%`
-* [ ] Old charge: fill and `%` grey
-* [ ] Safari shows the fill at the right width; if CSS `width` on `rect` fails, use
+* [x] 40 % gives a fill width of 67.2 (of 168); 0 % none; 1 % at least 8; 100 % all 168
+* [x] Unknown charge: empty outline, no `%`
+* [x] Old charge: fill and `%` grey
+* [ ] (manual testing required) Safari shows the fill at the right width; if CSS `width` on `rect` fails, use
   `transform: scaleX` and note it for task 03
-* [ ] No reference to `battery-medium` remains
-* [ ] `.githooks/pre-push` passes
+* [x] No reference to `battery-medium` remains
+* [x] `.githooks/pre-push` passes
+
+**Note:** Verified via `features/battery.feature`, `tests/js/flow-model.test.js`, `.githooks/pre-push` and browser measurements in Chromium and WebKit. CSS `width` works in WebKit (no `scaleX` needed); real Safari not checked.

@@ -18,6 +18,7 @@ levels, read anew every 15 s.
   a fault; "Offline" once those values are older than 2 minutes.
 - Old values turn grey. Dots move only while "Online" and from 50 W on.
 - "Haus" is the consumption without the car, which is charged through it.
+- The battery icon is filled to its charge level: grey if that is old, an empty outline if unknown.
 - An unplugged car keeps its last charge level, shown with the time it was read.
 
 Autarky, self-consumption, generated and self-consumed energy, grid draw and feed-in, read anew
@@ -285,7 +286,8 @@ The site is uploaded without a build step, so copies are committed:
   `web/public/assets/vendor/echarts/`. After a version bump in
   `package.json`, run `npm ci && npm run vendor:echarts`; a test fails until the copy matches.
 - [Phosphor](https://phosphoricons.com) icons (MIT) in `web/public/assets/icons/`, only the used
-  ones; `pylon.svg` is our own.
+  ones; `pylon.svg` is our own, `battery.svg` is their battery with its bars replaced
+  by a fill for the charge level.
 
 ## Limits
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { flowModel } from '../../web/public/assets/widgets/flow-model.js';
+import { chargeWidth, flowModel } from '../../web/public/assets/widgets/flow-model.js';
 
 const NOW = Date.parse('2026-07-01T16:40:30Z');
 const TIME = '2026-07-01T16:40:00Z';
@@ -147,6 +147,19 @@ test('charge levels are whole percent', () => {
 
   assert.deepEqual([battery.level, car.level, car.dated], ['62 %', '55 %', false]);
   assert.deepEqual([nodes({}).battery.level, nodes({}).car.level], ['', '']);
+});
+
+test('the battery charge is a number, null if unknown', () => {
+  const charge = (fields) => nodes(fields).battery.charge;
+
+  assert.deepEqual([charge({ battery_soc: 62.4 }), charge({ battery_soc: 0 }), charge({ battery_soc: 100 })],
+    [62.4, 0, 100]);
+  assert.equal(charge({}), null);
+});
+
+test('the fill of the icon follows the charge, a low one stays visible', () => {
+  assert.deepEqual([40, 100, 1].map(chargeWidth), [67.2, 168, 8]);
+  assert.deepEqual([0, null].map(chargeWidth), [0, 0]);
 });
 
 test('the car level of an unplugged or silent car carries its time', () => {

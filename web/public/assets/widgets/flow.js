@@ -1,6 +1,6 @@
 // The flow widget: fills #widget-flow and the status in the header.
 import { getJson } from '../lib/api.js';
-import { flowModel } from './flow-model.js';
+import { chargeWidth, flowModel } from './flow-model.js';
 
 const POLL_MS = 15_000;
 const MS_PER_SECOND = 1000;
@@ -42,6 +42,12 @@ function showNode(name, node) {
   part('level').classList.toggle('dated', node.dated);
 }
 
+function showCharge({ charge, levelStale }) {
+  const icon = widget.querySelector('.icon-battery');
+  icon.style.setProperty('--charge-width', `${chargeWidth(charge)}px`);
+  icon.classList.toggle('stale', levelStale);
+}
+
 function showLink(name, flow) {
   const link = widget.querySelector(`.flow-link[data-node="${name}"]`);
   if (!link) return;
@@ -60,6 +66,7 @@ function showHead({ status: shown, fault }) {
 function render() {
   const model = flowModel(values, secondsSinceRead(), Date.now());
   showHead(model);
+  showCharge(model.nodes.battery);
   for (const [name, node] of Object.entries(model.nodes)) {
     showNode(name, node);
     showLink(name, node.flow);
