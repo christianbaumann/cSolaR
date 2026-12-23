@@ -18,6 +18,7 @@ DAY_SENSORS = (
     "grid_energy_production_day",
     "consumer_energy_consumption_day",
     "grid_energy_consumption_day",
+    "external_energy_production_day",
 )
 
 

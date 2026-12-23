@@ -85,6 +85,37 @@ def test_unreadable_value_is_omitted(home, read, state):
     assert "grid" not in read()
 
 
+@pytest.mark.parametrize("raw", ["1500", "-1500"])
+def test_external_generator_counts_as_generation_whatever_its_sign(home, read, raw):
+    home.report("external_generator_s0_power", raw)
+
+    assert read()["pv"] == 5500
+
+
+@pytest.mark.parametrize("raw", ["2500000", "-2500000"])
+def test_lifetime_total_includes_the_external_generator(home, read, raw):
+    home.report("external_energy_production_total", raw)
+
+    assert read()["totals"]["pv_kwh"] == 14845.6
+
+
+@pytest.mark.parametrize("sensor", ["all_generators_power", "external_generator_s0_power"])
+def test_no_partial_solar_power_is_sent(home, read, sensor):
+    home.report(sensor, "unavailable")
+
+    assert "pv" not in read()
+
+
+@pytest.mark.parametrize(
+    "sensor",
+    ["all_generators_energy_production_total", "external_energy_production_total"],
+)
+def test_no_partial_solar_total_is_sent(home, read, sensor):
+    home.report(sensor, "unavailable")
+
+    assert "pv_kwh" not in read()["totals"]
+
+
 @pytest.mark.parametrize("unit", ["VA", None])
 def test_unknown_unit_is_omitted(home, read, unit):
     home.ha.body[0]["attributes"] = {"unit_of_measurement": unit}

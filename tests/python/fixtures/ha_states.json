@@ -25,5 +25,8 @@
   {"entity_id": "sensor.rct_power_storage_generator_b_energy_production_day", "state": "6.0", "attributes": {"unit_of_measurement": "kWh"}},
   {"entity_id": "sensor.rct_power_storage_grid_energy_production_day", "state": "-5.5", "attributes": {"unit_of_measurement": "kWh"}},
   {"entity_id": "sensor.rct_power_storage_consumer_energy_consumption_day", "state": "7.25", "attributes": {"unit_of_measurement": "kWh"}},
-  {"entity_id": "sensor.rct_power_storage_grid_energy_consumption_day", "state": "1.5", "attributes": {"unit_of_measurement": "kWh"}}
+  {"entity_id": "sensor.rct_power_storage_grid_energy_consumption_day", "state": "1.5", "attributes": {"unit_of_measurement": "kWh"}},
+  {"entity_id": "sensor.rct_power_storage_external_generator_s0_power", "state": "0.0", "attributes": {"unit_of_measurement": "W"}},
+  {"entity_id": "sensor.rct_power_storage_external_energy_production_day", "state": "0.0", "attributes": {"unit_of_measurement": "Wh"}},
+  {"entity_id": "sensor.rct_power_storage_external_energy_production_total", "state": "0.0", "attributes": {"unit_of_measurement": "Wh"}}
 ]

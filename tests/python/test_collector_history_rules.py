@@ -4,6 +4,8 @@ import logging
 from datetime import timedelta
 from urllib.parse import unquote
 
+import pytest
+
 from tests.python.history_home import DAY_SENSORS, local, stamp, utc
 
 INTERVAL = {
@@ -110,6 +112,34 @@ def test_solar_needs_both_generators(history):
     assert "pv_kwh" not in day
 
 
+@pytest.mark.parametrize("raw", ["2000", "-2000"])
+def test_a_day_includes_the_external_generator(history, raw):
+    history.home.report(DAY_SENSORS[5], raw)
+    history.read_at(local("23:55"))
+    history.read_at(local("00:11", "2026-06-02"))
+
+    assert history.rows("days") == [{"date": "2026-06-01", **DAY, "pv_kwh": 16.5}]
+
+
+def test_solar_needs_the_external_generator(history):
+    history.home.history({})
+    history.home.report(DAY_SENSORS[5], "unavailable")
+    history.read_at(local("23:55"))
+    history.read_at(local("00:11", "2026-06-02"))
+
+    [day] = history.rows("days")
+    assert "pv_kwh" not in day
+
+
+def test_a_missed_day_includes_the_external_generator_from_the_history(history):
+    states = {DAY_SENSORS[0]: [8.5], DAY_SENSORS[1]: [6], DAY_SENSORS[5]: [2000]}
+    history.home.history(states)
+    history.read_at(local("14:00"))
+    history.read_at(local("08:00", "2026-06-02"))
+
+    assert history.rows("days") == [{"date": "2026-06-01", "pv_kwh": 16.5}]
+
+
 def test_a_finished_day_is_sent_once_and_not_before_00_10(history):
     history.read_at(local("23:55"))
     history.read_at(local("00:09", "2026-06-02"))
@@ -201,7 +231,8 @@ def test_a_counter_reset_before_midnight_does_not_erase_the_day(history):
 
 
 def test_a_missing_counter_is_taken_from_the_history(history):
-    history.home.history({DAY_SENSORS[0]: [8.5], DAY_SENSORS[1]: [6]})
+    states = {DAY_SENSORS[0]: [8.5], DAY_SENSORS[1]: [6], DAY_SENSORS[5]: [0]}
+    history.home.history(states)
     history.home.report(DAY_SENSORS[1], "unavailable")
     history.read_at(local("23:55"))
     history.read_at(local("00:11", "2026-06-02"))

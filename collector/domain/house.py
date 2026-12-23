@@ -1,28 +1,32 @@
-"""The inverter's values. Only the total generation is sent, not the single strings."""
+"""The inverter's values. Only the total generation is sent, strings and external generator
+added up, never the single sources."""
 
 import re
 
 from collector.domain.counters import DAY_SENSORS
-from collector.domain.values import ENERGY, PERCENT, POWER, convert
+from collector.domain.values import ENERGY, PERCENT, POWER, total
 
-# Payload field: (sensor, quantity). Signs are passed on: grid negative = feed-in,
-# battery negative = charging.
+# Payload field: (sensors that add up to it, quantity). Signs are passed on: grid negative =
+# feed-in, battery negative = charging.
 MEASURED = {
-    "pv": ("all_generators_power", POWER),
-    "ac": ("inverter_ac_power", POWER),
-    "consumption": ("consumer_power", POWER),
-    "grid": ("grid_power", POWER),
-    "battery": ("battery_power", POWER),
-    "battery_soc": ("battery_state_of_charge", PERCENT),
+    "pv": (("all_generators_power", "external_generator_s0_power"), POWER),
+    "ac": (("inverter_ac_power",), POWER),
+    "consumption": (("consumer_power",), POWER),
+    "grid": (("grid_power",), POWER),
+    "battery": (("battery_power",), POWER),
+    "battery_soc": (("battery_state_of_charge",), PERCENT),
 }
 TOTALS = {
-    "pv_kwh": ("all_generators_energy_production_total", ENERGY),
-    "feed_in_kwh": ("grid_energy_production_absolute_total", ENERGY),
-    "consumption_kwh": ("consumer_energy_consumption_total", ENERGY),
-    "grid_draw_kwh": ("grid_energy_consumption_total", ENERGY),
+    "pv_kwh": (
+        ("all_generators_energy_production_total", "external_energy_production_total"),
+        ENERGY,
+    ),
+    "feed_in_kwh": (("grid_energy_production_absolute_total",), ENERGY),
+    "consumption_kwh": (("consumer_energy_consumption_total",), ENERGY),
+    "grid_draw_kwh": (("grid_energy_consumption_total",), ENERGY),
 }
 FAULTS = "faults"
-SENSORS = [sensor for sensor, _ in (*MEASURED.values(), *TOTALS.values())]
+SENSORS = [name for sensors, _ in (*MEASURED.values(), *TOTALS.values()) for name in sensors]
 SENSORS += [*DAY_SENSORS, FAULTS]
 
 # The integration joins four bit fields without padding, so no fault reads "0000".
@@ -45,9 +49,7 @@ def house_values(readings, health):
 
 def _converted(readings, fields):
     values = {
-        field: convert(readings[sensor], quantity)
-        for field, (sensor, quantity) in fields.items()
-        if sensor in readings
+        field: total(readings, sensors, quantity) for field, (sensors, quantity) in fields.items()
     }
     return {field: value for field, value in values.items() if value is not None}
 

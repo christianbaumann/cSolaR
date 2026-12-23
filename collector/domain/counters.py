@@ -1,18 +1,14 @@
 """The inverter's daily energy counters as the fields of a `days` entry."""
 
-from collector.domain.values import (
-    DECIMALS,
-    ENERGY,
-    MAX_KWH,
-    SIGNED_ENERGY,
-    Reading,
-    convert,
-    within,
-)
+from collector.domain.values import ENERGY, SIGNED_ENERGY, convert, total
 
 # Payload field: the sensors that add up to it.
 COUNTERS = {
-    "pv_kwh": ("generator_a_energy_production_day", "generator_b_energy_production_day"),
+    "pv_kwh": (
+        "generator_a_energy_production_day",
+        "generator_b_energy_production_day",
+        "external_energy_production_day",
+    ),
     "feed_in_kwh": ("grid_energy_production_day",),
     "consumption_kwh": ("consumer_energy_consumption_day",),
     "grid_draw_kwh": ("grid_energy_consumption_day",),
@@ -57,7 +53,5 @@ def _peak(readings, evening):
 
 def _amount(field, readings):
     quantity = SIGNED_ENERGY if field == NEGATIVE else ENERGY
-    parts = [convert(readings.get(sensor, Reading(None)), quantity) for sensor in COUNTERS[field]]
-    if None in parts:
-        return None
-    return within(round(abs(sum(parts)), DECIMALS), 0, MAX_KWH)
+    value = total(readings, COUNTERS[field], quantity)
+    return None if value is None else abs(value)
