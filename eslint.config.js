@@ -6,4 +6,5 @@ export default [
   js.configs.recommended,
   { languageOptions: { globals: globals.node } },
   { files: ['web/public/**/*.js'], languageOptions: { globals: globals.browser } },
+  { files: ['web/public/sw.js'], languageOptions: { globals: globals.serviceworker } },
 ];

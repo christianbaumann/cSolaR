@@ -23,7 +23,7 @@ Lint: `uv run ruff check .`, `uv run ruff format --check .`, `vendor/bin/phpstan
 
 ## Architecture
 
-Only ingest, storage and login are built; the rest of this is the frame new code fits into.
+Built: ingest, storage, login and the empty page shell; the rest of this is the frame new code fits into.
 
 - A Python collector at home reads Home Assistant (inverter) and evcc (car) and pushes to the
   website, which cannot reach the home network. It buffers while offline.
@@ -40,6 +40,11 @@ Only ingest, storage and login are built; the rest of this is the frame new code
   and auth live in `web/src/`, not reachable over HTTP. Hexagonal core, typed errors.
 - Production has no Composer: `web/` is uploaded as is. Classes under `cSolaR\` load through
   `web/src/bootstrap.php`; no runtime PHP dependencies. Target PHP 8.3 and MariaDB 10.11.
+- Widget slots (`cSolaR\View\Page`): a widget `<name>` owns `web/src/View/widgets/<name>.php`
+  (inside `<section id="widget-<name>">`), `web/public/assets/widgets/<name>.{js,css}` and its read
+  API; leave layout and `app.{js,css}` alone. `#header-status` is free for a widget to fill.
+- Shared JS in `web/public/assets/lib/`: `api.js`, `format.js`, `chart.js`, `download.js`. Colour
+  tokens and `.card` are in `app.css`; icons via `cSolaR\View\Icon`.
 - Watts, kWh and UTC in storage; Europe/Berlin and German on screen; `days` are local dates.
   Grid negative = feed-in, battery negative = charging.
 
@@ -49,8 +54,9 @@ Only ingest, storage and login are built; the rest of this is the frame new code
   to it: macOS ignores case.
 - Site-specific facts live in `local/` (git-ignored). Never commit them, secrets or household data.
 - Per slice: Gherkin scenarios approved by the user before code, then test first. No test retries.
-- Browser scenarios are tagged `@web` (steps in `tests/e2e/steps`). Untagged feature files run
-  with pytest-bdd from `tests/python`.
+- Browser scenarios are tagged `@web` (steps in `tests/e2e/steps`, login and navigation in
+  `shared.js`). Untagged feature files run with pytest-bdd from `tests/python`. Playwright serves a
+  copy of `web/` with the test database, so it needs the database too.
 - Tests that need the database: `@db` on the feature (pytest), `tests/php/Db` (PHPUnit). `pre-commit`
   skips them. They recreate the tables in the shared `csolar_test`, so do not run two at once.
 - Gitmoji commit subjects. One commit per slice including docs.

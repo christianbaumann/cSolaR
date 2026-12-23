@@ -63,16 +63,22 @@ def wait_for(port, server):
     raise RuntimeError("php -S did not start")
 
 
+def copy_of_the_site(directory, public):
+    web = directory / "web"
+    # The developer's config.php stays where it is.
+    shutil.copytree(ROOT / "web", web, ignore=shutil.ignore_patterns("config.php"))
+    (web / "public").rename(web / public)
+    return web
+
+
 class Website:
-    def __init__(self, directory):
-        self.web = directory / "web"
-        # The developer's config.php stays where it is.
-        shutil.copytree(ROOT / "web", self.web, ignore=shutil.ignore_patterns("config.php"))
-        port = free_port()
+    def __init__(self, directory, port=None, public="public"):
+        self.web = copy_of_the_site(directory, public)
+        port = port or free_port()
         self.base = f"http://127.0.0.1:{port}/"
         self.url = f"{self.base}api/ingest.php"
         self.log = directory / "server.log"
-        command = ["php", "-S", f"127.0.0.1:{port}", "-t", str(self.web / "public")]
+        command = ["php", "-S", f"127.0.0.1:{port}", "-t", str(self.web / public)]
         with self.log.open("w") as log:
             self.server = subprocess.Popen(command, stdout=log, stderr=log)
         wait_for(port, self.server)

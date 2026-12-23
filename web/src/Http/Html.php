@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace cSolaR\Http;
 
-/** The portal's unstyled German pages. Arguments must be constants or hex tokens. */
+use cSolaR\View\Document;
+use cSolaR\View\Icon;
+
+/** The login and logout forms. Arguments must be constants or hex tokens. */
 final class Html
 {
     public static function page(string $body): void
     {
-        header('Content-Type: text/html; charset=utf-8');
-        echo '<!doctype html><html lang="de"><head><meta charset="utf-8">'
-            . '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            . "<title>cSolaR</title></head><body><h1>cSolaR</h1>$body</body></html>";
+        Document::send('<main class="login"><div class="login-card card"><h1>cSolaR</h1>' . "$body</div></main>");
     }
 
     public static function loginForm(string $token, string $message): string
@@ -27,7 +27,9 @@ final class Html
 
     public static function logoutForm(string $token): string
     {
-        return '<form method="post" action="logout.php">' . self::hidden($token) . '<button>Abmelden</button></form>';
+        return '<form method="post" action="logout.php">' . self::hidden($token)
+            . '<button class="icon-button" aria-label="Abmelden" title="Abmelden">' . Icon::svg('sign-out')
+            . '</button></form>';
     }
 
     private static function hidden(string $token): string

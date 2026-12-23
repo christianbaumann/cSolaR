@@ -3,12 +3,18 @@
   "private": true,
   "license": "GPL-3.0-or-later",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.63.0",
+    "echarts": "6.1.0",
     "eslint": "^10.3.0",
     "globals": "^17.6.0",
     "playwright-bdd": "^10.0.0"
+  },
+  "scripts": {
+    "vendor:echarts": "cp node_modules/echarts/dist/echarts.esm.min.js node_modules/echarts/LICENSE node_modules/echarts/NOTICE web/public/assets/vendor/echarts/"
   }
 }

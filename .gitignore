@@ -3,7 +3,7 @@ local/
 
 web/src/config.php
 
-vendor/
+/vendor/
 node_modules/
 .venv/
 __pycache__/

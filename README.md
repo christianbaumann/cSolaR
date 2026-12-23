@@ -3,8 +3,8 @@
 Self-hosted portal for a home solar system with battery and car, replacing the discontinued RCT
 Power Portal. Plain PHP and MariaDB on shared webspace; a Python collector at home sends the data.
 
-Status: the website stores what senders deliver and restricts its pages to household accounts;
-the dashboard and the senders are not built yet.
+Status: the website stores what senders deliver and has its pages (overview and reports) behind
+household accounts, installable on phones; their content and the senders are not built yet.
 
 ## Ingest contract
 
@@ -52,6 +52,14 @@ A new password ends that user's logins. Remove a user, which also ends them, wit
 DELETE FROM users WHERE name = 'anna';
 ```
 
+## Install on a phone
+
+Open the portal in the browser and log in. Without a connection it shows the browser's error page:
+nothing is stored on the phone for offline use.
+
+- Android (Chrome): menu, then "App installieren" (or "Zum Startbildschirm hinzufügen").
+- iPhone and iPad (Safari): share button, then "Zum Home-Bildschirm".
+
 ## Development setup
 
 Needs PHP 8.3+ with `pdo_mysql` and `php-cgi`, Composer, Node 22.19+, Java, [uv](https://docs.astral.sh/uv/) and
@@ -73,10 +81,19 @@ The last but one command activates the hooks, once per clone:
 |---|---|
 | `commit-msg` | subjects without a [gitmoji](https://gitmoji.dev) |
 | `pre-commit` | lint, fast test and limit failures, for the kinds of files staged |
-| `pre-push` | any failure of all checks; needs the database |
+| `pre-push` | any failure of all checks, browser tests included; needs the database |
 
 Run all checks by hand with `.githooks/pre-push`; CI runs the same script plus dependency audits.
 The database listens on `127.0.0.1:33060`, the browser tests use port 8765 (`CSOLAR_WEB_PORT`).
+
+## Vendored files
+
+The site is uploaded without a build step, so copies are committed:
+
+- ECharts (Apache-2.0) in `web/public/assets/vendor/echarts/`. After a version bump in
+  `package.json`, run `npm ci && npm run vendor:echarts`; a test fails until the copy matches.
+- [Phosphor](https://phosphoricons.com) icons (MIT) in `web/public/assets/icons/`, only the used
+  ones; `pylon.svg` is our own.
 
 ## Limits
 
@@ -91,7 +108,7 @@ complexity 10, 4 parameters, no dependency cycles.
    `api_token` every request is refused. If the portal is served under a path such as `/solar/`,
    set `base_path` to it.
 4. Upload the dot files in `web/public/` and `web/public/api/`. They keep PHP's own warnings out of
-   replies.
+   replies and name the type of the app manifest.
 5. Send a body larger than the host's `post_max_size` and expect status 413 with
    `{"error":"payload too large"}` only. With PHP as CGI or FPM these files act too late for this
    case: if a warning appears, set `display_startup_errors` off in the host's PHP settings.
@@ -106,4 +123,5 @@ The login cookie is only sent over HTTPS, so serve the portal over HTTPS. Then c
 
 ## License
 
-[GPL-3.0-or-later](LICENSE). The gitmoji list in `third_party/gitmoji/` is MIT licensed.
+[GPL-3.0-or-later](LICENSE). The gitmoji list in `third_party/gitmoji/` and the Phosphor icons are
+MIT licensed, ECharts is Apache-2.0 licensed.
