@@ -9,6 +9,17 @@ statistics, the reports the power and energy charts. The collector sends the cur
 5-minute averages and daily energy. The history of the former portal can be imported from CSV exports,
 and the time between it and the collector start from Home Assistant's statistics.
 
+## Installation
+
+From nothing to a portal with data, in this order:
+
+1. [Server setup](#server-setup): web host, database, upload, settings and accounts.
+2. [Collector](#collector) at home. New data arrives from then on.
+3. [History import](#history-import), if you have CSV exports of the former portal.
+4. [Gap fill](#gap-fill) for the time between the export and the collector start. Do it soon: Home
+   Assistant keeps 5-minute statistics only about 10 days.
+5. [Check with real data](#check-with-real-data).
+
 ## Overview page
 
 Solar, house, grid, battery and car with their power, the direction of the flow and the charge
@@ -96,11 +107,14 @@ Runs at home. Every 30 s it sends the current values of house and car, and it ke
 until the website has stored it. It needs Python 3.11+, no packages, and network access to Home
 Assistant (with the
 [RCT Power integration](https://github.com/weltenwort/home-assistant-rct-power-integration)),
-evcc and the website.
+evcc and the website. In Home Assistant, create a long-lived access token (profile, Security),
+preferably for a user of its own without administrator rights.
 
 ### Install as a service
 
-On a Raspberry Pi or another Linux with systemd (247 or newer), from a copy of this repository:
+On a Raspberry Pi or another Linux with systemd (247 or newer), from a copy of this repository (the
+`collector/` folder is enough, for example copied with `scp -r collector user@pi:` from a fresh
+clone, as a used one can hold `config.toml` with its tokens and `buffer.sqlite3`):
 
 ```sh
 sudo collector/deploy/install.sh
@@ -108,6 +122,10 @@ sudo nano /etc/csolar/config.toml   # fill it in, first install only
 sudo systemctl restart csolar-collector
 journalctl -u csolar-collector -f
 ```
+
+`token` of `[website]` is the website's `api_token`; if evcc runs on the same host, its `url` is
+`http://localhost:7070`. The log names every sensor not found in Home Assistant, and the portal's
+overview shows "Online" once values arrive.
 
 The script copies the collector to `/opt/csolar` and can be run again after a new version; it never
 overwrites the settings. The service starts at boot once the clock is synchronised, restarts after
@@ -197,10 +215,25 @@ python3 -m tools.gapfill.main local/gapfill/ha_stats_*.json --log local/gapfill/
   --to 2026-12-28T13:00:00Z --send   # and sends
 ```
 
-- A dump is `{"hour": {...}, "5minute": {...}}`, each the reply of Home Assistant's WebSocket command
-  `recorder/statistics_during_period` for the `sensor.rct_power_storage_*` sensors, with the units
-  unchanged (W, %, Wh). Of several dumps the later file wins. Home Assistant keeps 5-minute
-  statistics about 10 days, hourly ones for good.
+- A dump is `{"hour": {...}, "5minute": {...}}`, each the `result` of Home Assistant's WebSocket
+  command `recorder/statistics_during_period` for that `period`, with the units unchanged (W, %,
+  Wh). Both keys are needed, an empty `{}` is allowed. Of several dumps the later file wins. Home
+  Assistant keeps 5-minute statistics about 10 days, hourly ones for good. There is no script for
+  saving them: send the command with any WebSocket client, after authenticating with a token.
+
+  ```json
+  {"id": 1, "type": "recorder/statistics_during_period", "period": "hour",
+   "start_time": "2026-11-01T22:00:00Z", "types": ["mean", "state"],
+   "statistic_ids": ["sensor.rct_power_storage_grid_power"]}
+  ```
+
+  `start_time` is one hour before the first day's midnight, for its counters. `statistic_ids` are
+  `sensor.rct_power_storage_` plus `all_generators_power`, `external_generator_s0_power`,
+  `inverter_ac_power`, `consumer_power`, `grid_power`, `battery_power`, `battery_state_of_charge`,
+  `all_generators_energy_production_total`, `external_energy_production_total`,
+  `grid_energy_production_absolute_total`, `consumer_energy_consumption_total` and
+  `grid_energy_consumption_total`. Only these names are read, not those of
+  `[home_assistant.entities]`.
 - `--log` is optional and adds the inverter's log: one reply per line,
   `{"series": "logger.minutes_<name>_log_ts", "entries": [[stamp, value]]}` for the names `ea`,
   `eb`, `eext`, `eac`, `eload`, `egrid_load`, `egrid_feed`, `ebat` and `soc`; other lines need a
@@ -209,7 +242,9 @@ python3 -m tools.gapfill.main local/gapfill/ha_stats_*.json --log local/gapfill/
   both. That offset was measured in winter: the log is ignored for summer time.
 - `--to` is required: the first interval the collector stored, in UTC with `Z`; before the gap is
   first sent, `SELECT MIN(time) FROM buckets WHERE time >= '2026-11-02'` in phpMyAdmin shows it.
-  Nothing from then on is written. `--from` is the first Berlin date, by default 2026-11-02.
+  Nothing from then on is written. `--from` is the first Berlin date: give the day after your last
+  CSV day (the default, 2026-11-02, is that of the original installation), and use it in the query
+  too.
 - Payloads go to `local/gapfill/payloads/`, or the folder of `--output` (outside the repository or
   under `local/`). `--send` uses `--config` as the [history import](#history-import) does.
 - Per field, the log wins over the hourly mean, which is repeated over its 12 intervals, and Home
@@ -223,6 +258,41 @@ python3 -m tools.gapfill.main local/gapfill/ha_stats_*.json --log local/gapfill/
 - The report has one line per day: resolution (hourly, 5-minute, log, mixed), hours covered and what is
   missing; then the days with no data. A daily value marked unreliable is one the website will
   derive from hourly means.
+
+## Check with real data
+
+Once the collector runs, against Home Assistant or the inverter:
+
+- Signs: while feeding in, the overview shows "Einspeisung" at the grid and the power report a
+  negative grid value; while the battery charges, "Laden" and a negative battery value.
+- Total generation: "Solar" is `all_generators_power` plus `external_generator_s0_power`. Make sure
+  that the first does not include the external generator already, or it counts twice.
+- Day counters: in Home Assistant's history, sensors such as
+  `sensor.rct_power_storage_grid_energy_production_day` reset at midnight German time. If they reset
+  at another time, set the inverter's clock, but only after saving its log for the
+  [gap fill](#gap-fill), whose `--log` assumes a fixed clock offset.
+- The next day after 00:10: generation, feed-in, consumption and grid draw of "Gestern" in the
+  energy report match the inverter's daily values, generation and consumption including the
+  external generator.
+- Outage: cut the internet connection for 15 minutes, keeping the home network up, or nothing can
+  be measured. Afterwards the power report has no gap.
+- Restart: after `sudo reboot` of the collector's host, the overview shows "Online" again without
+  any action.
+
+After the [history import](#history-import) and the [gap fill](#gap-fill):
+
+- In phpMyAdmin, rows before the gap's first day match the import report: `days` has `daily days`
+  rows, `buckets` has `rows` - `duplicate rows` - `daily days`. `buckets.time` is UTC, so German
+  midnight of a winter day is 23:00 the day before. Replace both dates with your gap's first day:
+
+  ```sql
+  SELECT COUNT(*) FROM days WHERE date < '2026-11-02';
+  SELECT COUNT(*) FROM buckets WHERE time < '2026-11-01 23:00:00';
+  ```
+
+- In the power report, the days that a report names as missing or without data are gaps, and the
+  days of the gap fill cover the hours its report lists.
+- For three sample days, the power report matches the rows of the CSV files.
 
 ## Accounts
 
@@ -320,16 +390,17 @@ On your computer:
    by hand, over FTPS, as `src/config.php` in `cSolaR`. Without an `api_token` every delivery is
    refused.
 3. Create the [accounts](#accounts).
-4. Set `url = "https://<host>/cSolaR/api/ingest.php"` for the [collector](#collector). It must be
-   `https`: unencrypted deliveries are refused.
+4. For the [collector](#collector) and the imports, set `url = "https://<host>/cSolaR/api/ingest.php"`
+   and `token` to the `api_token`. The URL must be `https`: unencrypted deliveries are refused.
 
 Then check on the host:
 
 - `https://<host>/cSolaR/` shows the login page, `http://` redirects to it, and the existing website
   still works.
 - `src/config.php` and `public/login.php` below `/cSolaR/` are refused.
-- A wrong password is logged with your public address in the PHP error log. If it is the address
-  of a proxy of the host, one visitor's failed logins block everyone.
+- A wrong password is logged with your public address in the PHP error log (switch logging on if
+  the host has it off). If it is the address of a proxy of the host, one visitor's failed logins
+  block everyone.
 - A body larger than the host's `post_max_size` gets status 413 with
   `{"error":"payload too large"}` only. With PHP as CGI or FPM the files in `web/public/api/` act
   too late for this case: if a warning appears, set `display_startup_errors` off in the host's PHP
@@ -382,6 +453,11 @@ as seen by the FTP user:
 | the folder of the domain | `cSolaR` |
 
 `/` and an empty value are not accepted.
+
+If the script does not work with your host, for example fails on large files, upload with an FTP
+client over FTPS: `web/.htaccess`, `web/public/` and `web/src/` into the portal's folder, including
+the files starting with a dot (`.htaccess`, `.user.ini`), which some clients hide. Never replace the
+host's `src/config.php`. Delete removed files on the host by hand here too.
 
 ## License
 
