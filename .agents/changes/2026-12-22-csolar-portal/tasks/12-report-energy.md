@@ -24,6 +24,8 @@ Commit subject: `✨ (reports): Chart energy per period with export`
 ## Work
 
 * [ ] Hold the three amigos session, write the Gherkin scenarios, get approval before code
+* [ ] Filling the slot changes the step "two areas will show Folgt in Kürze" in `features/shell.feature`: get approval for the new wording
+* [ ] Pass raw numbers, not formatted strings, to `downloadCsv`
 * [ ] Read API that sums daily energy per period, using the day reader from task 02
 * [ ] Bar chart with toggles (generation, self-consumption, feed-in, consumption, external, grid draw); export CSV and PNG; PDF through print
 

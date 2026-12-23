@@ -24,6 +24,8 @@ Commit subject: `✨ (reports): Chart 5-minute power with export`
 ## Work
 
 * [ ] Hold the three amigos session, write the Gherkin scenarios, get approval before code
+* [ ] Filling the slot changes the step "two areas will show Folgt in Kürze" in `features/shell.feature`: get approval for the new wording
+* [ ] Pass raw numbers, not formatted strings, to `downloadCsv`
 * [ ] Read API for a range of buckets
 * [ ] Chart with series toggles (PV total, string A, string B, consumption, grid, battery, SoC, external), zoom, tooltip
 * [ ] Export CSV and PNG; PDF through the browser print view
