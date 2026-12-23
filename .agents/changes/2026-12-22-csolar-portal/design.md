@@ -118,8 +118,8 @@ contract/           ingest JSON schema, example payloads
 collector/          Python: domain, adapters (HA, evcc, HTTP), buffer
 tools/csv_import/   one-time history import, runs on the Mac
 tools/gapfill/      one-time gap fill
-web/public/         pages, one PHP file per API endpoint, one partial and JS module per widget
-web/src/            domain, storage, auth (not reachable over HTTP)
+web/public/         pages, one PHP file per API endpoint, one JS and CSS file per widget
+web/src/            domain, storage, auth, page layout and widget partials (not reachable over HTTP)
 web/sql/            numbered schema files, applied in phpMyAdmin
 .githooks/ .github/
 ```

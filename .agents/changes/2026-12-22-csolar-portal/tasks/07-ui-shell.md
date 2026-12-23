@@ -19,7 +19,7 @@ Commit subject: `✨ (ui): Add responsive German app shell, installable on phone
 * `design.md#look-and-language`
 * `design.md#mobile`
 * `ui-design.md`
-* Touches: `web/public/index.php`, `web/public/reports.php`, `web/public/layout/`, `web/public/widgets/` (empty partials `flow`, `stats`, `power`, `energy`), `web/public/assets/`, `web/public/manifest.webmanifest`, `web/public/sw.js`, `features/shell.feature`
+* Touches: `web/public/index.php`, `web/public/reports.php`, `web/public/layout/`, `web/src/View/widgets/` (empty partials `flow`, `stats`, `power`, `energy`), `web/public/assets/`, `web/public/manifest.webmanifest`, `web/public/sw.js`, `features/shell.feature`
 
 ## Work
 
@@ -33,6 +33,6 @@ Commit subject: `✨ (ui): Add responsive German app shell, installable on phone
 
 * [ ] The user approved the design
 * [ ] No horizontal scroll at 360 px; usable at desktop width
-* [ ] The phone offers to install the page
+* [ ] The manifest passes an automated installability check, if stable; the check on real phones happens at deployment
 * [ ] Both pages require login
 * [ ] All hooks and checks pass

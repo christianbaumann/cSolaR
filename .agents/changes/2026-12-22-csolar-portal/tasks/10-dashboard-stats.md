@@ -20,7 +20,7 @@ Commit subject: `✨ (dashboard): Show autarky, self-consumption and CO2 savings
 * `design.md#scope`
 * [Portal manual](https://www.rct-power.com/en/power-storage/downloads?file=files%2FDownload-Bereich%2FDownload+Bereich+EN%2F8.2+RCT+Power+Portal%2FManual_RCT-Power-Portal_23V3EN_End-user.pdf), chapter 6
 * `design.md#interfaces`
-* Touches: `web/public/api/stats.php`, `web/public/widgets/stats.php`, `web/public/assets/widgets/stats.js`, `web/src/Domain/EnergyStats*`, `features/stats.feature`
+* Touches: `web/public/api/stats.php`, `web/src/View/widgets/stats.php`, `web/public/assets/widgets/stats.js`, `web/src/Domain/EnergyStats*`, `features/stats.feature`
 
 ## Work
 

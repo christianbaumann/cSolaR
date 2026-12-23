@@ -19,5 +19,9 @@ German, values in the mockup are examples. Light shown; dark uses the same struc
 | Font | system font |
 | App icon | white solar panel on amber |
 | Login page | same colours and font, one centred card |
+| Logout | at once, no confirmation |
+| Empty slots | "Folgt in Kürze" |
+| Phones | Android offers installation, iPhone by hand ("Zum Home-Bildschirm"), both in README |
+| No connection | the browser's error page; the service worker caches nothing |
 
 Rejected: tiles with curve, one big number, RCT red, menu button, ring gauges, web fonts.

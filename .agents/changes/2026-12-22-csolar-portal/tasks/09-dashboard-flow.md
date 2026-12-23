@@ -19,7 +19,7 @@ Commit subject: `✨ (dashboard): Show live energy flow including the car`
 
 * `design.md#scope`
 * [Portal manual](https://www.rct-power.com/en/power-storage/downloads?file=files%2FDownload-Bereich%2FDownload+Bereich+EN%2F8.2+RCT+Power+Portal%2FManual_RCT-Power-Portal_23V3EN_End-user.pdf), chapter 6
-* Touches: `web/public/api/live.php`, `web/public/widgets/flow.php`, `web/public/assets/widgets/flow.js`, `features/flow.feature`
+* Touches: `web/public/api/live.php`, `web/src/View/widgets/flow.php`, `web/public/assets/widgets/flow.js`, `features/flow.feature`
 
 ## Work
 

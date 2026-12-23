@@ -19,7 +19,7 @@ Commit subject: `✨ (reports): Chart 5-minute power with export`
 
 * `design.md#scope`
 * [Portal manual](https://www.rct-power.com/en/power-storage/downloads?file=files%2FDownload-Bereich%2FDownload+Bereich+EN%2F8.2+RCT+Power+Portal%2FManual_RCT-Power-Portal_23V3EN_End-user.pdf), chapter 6
-* Touches: `web/public/api/power.php`, `web/public/widgets/power.php`, `web/public/assets/widgets/power.js`, `features/power.feature`
+* Touches: `web/public/api/power.php`, `web/src/View/widgets/power.php`, `web/public/assets/widgets/power.js`, `features/power.feature`
 
 ## Work
 

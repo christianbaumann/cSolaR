@@ -19,7 +19,7 @@ Commit subject: `✨ (reports): Chart energy per period with export`
 
 * `design.md#scope`
 * [Portal manual](https://www.rct-power.com/en/power-storage/downloads?file=files%2FDownload-Bereich%2FDownload+Bereich+EN%2F8.2+RCT+Power+Portal%2FManual_RCT-Power-Portal_23V3EN_End-user.pdf), chapter 6
-* Touches: `web/public/api/energy.php`, `web/public/widgets/energy.php`, `web/public/assets/widgets/energy.js`, `web/src/Domain/Period*`, `features/energy.feature`
+* Touches: `web/public/api/energy.php`, `web/src/View/widgets/energy.php`, `web/public/assets/widgets/energy.js`, `web/src/Domain/Period*`, `features/energy.feature`
 
 ## Work
 

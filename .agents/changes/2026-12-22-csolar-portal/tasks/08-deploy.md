@@ -35,5 +35,6 @@ Commit subject: `🚀 Publish the website by FTPS`
 * [ ] Login page loads over HTTPS; HTTP redirects
 * [ ] Requests for `src/`, `sql/` and config return 403 or 404
 * [ ] A real ingest request with the token succeeds
+* [ ] An Android phone offers to install the portal; an iPhone can add it to the home screen
 * [ ] The existing website still works
 * [ ] All hooks and checks pass
