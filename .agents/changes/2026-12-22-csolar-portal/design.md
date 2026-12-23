@@ -83,8 +83,8 @@ Reference for behaviour: [portal end user manual](https://www.rct-power.com/en/p
 
 ### Look and language
 
-- **Decision:** New design, German only. Design gets its own brainstorm before UI work.
-- **Reason:** No copy of RCT layout or branding needed.
+- **Decision:** German only, [UI design](ui-design.md). The energy flow follows the layout of the former portal.
+- **Reason:** Familiar picture for the household; own icons, colours and name, no RCT branding.
 - **Trade-offs:** More design effort; no English or Czech.
 
 ### Process

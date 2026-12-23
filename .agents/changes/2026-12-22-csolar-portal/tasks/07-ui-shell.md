@@ -18,6 +18,7 @@ Commit subject: `✨ (ui): Add responsive German app shell, installable on phone
 
 * `design.md#look-and-language`
 * `design.md#mobile`
+* `ui-design.md`
 * Touches: `web/public/index.php`, `web/public/reports.php`, `web/public/layout/`, `web/public/widgets/` (empty partials `flow`, `stats`, `power`, `energy`), `web/public/assets/`, `web/public/manifest.webmanifest`, `web/public/sw.js`, `features/shell.feature`
 
 ## Work
