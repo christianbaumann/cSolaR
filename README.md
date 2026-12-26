@@ -27,7 +27,8 @@ levels, read anew every 15 s.
 
 - "Online" with the time of the latest values from the house; "Störung" while the inverter reports
   a fault; "Offline" once those values are older than 2 minutes.
-- Old values turn grey. Dots move only while "Online" and from 50 W on.
+- Old values turn grey. Dots move only while "Online" and from 50 W on; the paths of "Direkte
+  Wege" and the bands of "Sankey" likewise disappear during a fault.
 - "Haus" is the consumption without the car, which is charged through it.
 - The battery icon is filled to its charge level: grey if that is old, an empty outline if unknown.
 - While the battery charges, a pale layer on the icon grows from that level to full. It stands
