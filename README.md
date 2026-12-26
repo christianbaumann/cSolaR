@@ -36,11 +36,16 @@ levels, read anew every 15 s.
 - The picture has one of these layouts, chosen under [Einstellungen](#settings): "Stern" (default;
   solar above the house, grid left, battery right, car below), "Ring" (car above, solar left,
   grid right, battery below, joined by a ring), "Direkte Wege" (dots from each source to its
-  consumers) or "Sammelschiene" (solar and grid above a bus line, house, battery and car below; the
-  dots run to the bus from a source and away from it to a consumer).
-- The paths of "Direkte Wege" are an estimate, since only the totals are measured: solar supplies
-  house and car, then the battery, then the grid; battery and grid cover the rest. A path appears
-  from 50 W on. Without current values for solar, house, battery and grid there are none.
+  consumers), "Sammelschiene" (solar and grid above a bus line, house, battery and car below; the
+  dots run to the bus from a source and away from it to a consumer) or "Sankey" (sources left,
+  consumers right, joined by bands as wide as their power).
+- The paths of "Direkte Wege" and the bands of "Sankey" are an estimate, since only the totals are
+  measured: solar supplies house and car, then the battery, then the grid; battery and grid cover
+  the rest. A path or band appears from 50 W on. Without current values for solar, house, battery
+  and grid there are none.
+- In "Sankey", a discharging battery and a grid draw stand left with solar, otherwise right. A
+  device without flow keeps its value and charge level, without a band. Small bands are drawn
+  wider than their share, so that they stay visible.
 
 Autarky, self-consumption, generated and self-consumed energy, grid draw, feed-in and the total
 consumption (car included), read anew every 5 min, for one of:
@@ -58,7 +63,8 @@ of its intervals; today, the last 10 minutes do not count.
 ## Colours
 
 Each series has one colour, for its chart line or bar, the line under its checkbox and, for a
-device, the dots of the energy flow:
+device, the dots of the energy flow and the bars and bands of "Sankey" (a band has the colour of
+its consumer):
 
 - Power: generation red, house consumption grey, grid cyan, battery green, charge level purple.
   The car's dots are orange.
