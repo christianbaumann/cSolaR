@@ -4,7 +4,7 @@ import { formatNumber, formatTime } from '../lib/format.js';
 const UNKNOWN = '–';
 const WHOLE_FROM = 1000;
 const RATIOS = ['autarky', 'self_consumption'];
-const AMOUNTS = ['generated_kwh', 'self_consumed_kwh', 'grid_draw_kwh', 'fed_in_kwh'];
+const AMOUNTS = ['generated_kwh', 'self_consumed_kwh', 'grid_draw_kwh', 'fed_in_kwh', 'consumption_kwh'];
 
 export function statsModel(period) {
   const ratios = RATIOS.map((key) => [key, ratio(period[key])]);

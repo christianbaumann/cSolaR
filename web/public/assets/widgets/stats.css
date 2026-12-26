@@ -1,4 +1,4 @@
-/* The stats widget: a period switch, two ratio bars and four figures. */
+/* The stats widget: a period switch, two ratio bars and five figures. */
 #widget-stats {
   display: grid;
   gap: var(--gap);
@@ -62,7 +62,7 @@
 }
 
 [data-bar='self_consumption'] {
-  background: var(--pv);
+  background: var(--bar-self-consumed);
 }
 
 .stats-ratios dd[data-text] {
@@ -78,6 +78,10 @@
 
 .stats-amounts div {
   padding: 0.6rem var(--gap);
+}
+
+.stats-amounts div:last-child {
+  grid-column: 1 / -1;
 }
 
 .stats-amounts dt {

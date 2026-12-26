@@ -8,17 +8,19 @@ const figures = (values) => ({
   fed_in_kwh: null,
   self_consumed_kwh: null,
   grid_draw_kwh: null,
+  consumption_kwh: null,
   autarky: null,
   self_consumption: null,
   ...values,
 });
 
 test('one decimal below 1000, none from 1000', () => {
-  const { texts } = statsModel(figures({ generated_kwh: 999.94, fed_in_kwh: 999.96, grid_draw_kwh: 4128, autarky: 82.04 }));
+  const { texts } = statsModel(figures({ generated_kwh: 999.94, fed_in_kwh: 999.96, grid_draw_kwh: 4128, consumption_kwh: 16.7, autarky: 82.04 }));
 
   assert.equal(texts.generated_kwh, '999,9 kWh');
   assert.equal(texts.fed_in_kwh, '1.000 kWh');
   assert.equal(texts.grid_draw_kwh, '4.128 kWh');
+  assert.equal(texts.consumption_kwh, '16,7 kWh');
   assert.equal(texts.autarky, '82 %');
 });
 

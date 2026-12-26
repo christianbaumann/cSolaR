@@ -43,3 +43,13 @@ Then('the statistics {string} will be {string}', async ({ page }, name, text) =>
   const term = page.locator('#widget-stats dt').getByText(name, { exact: true });
   await expect(term.locator('xpath=following-sibling::dd[not(@aria-hidden)][1]')).toHaveText(text);
 });
+
+Then('{string} will stand below the four figures, as wide as two of them', async ({ page }, name) => {
+  const tiles = page.locator('#widget-stats .stats-amounts > div');
+  await expect(tiles).toHaveCount(5);
+  await expect(tiles.last().locator('dt')).toHaveText(name);
+  const [first, second, third, fourth, last] = await Promise.all((await tiles.all()).map((tile) => tile.boundingBox()));
+  expect(last.y).toBeGreaterThanOrEqual(Math.max(third.y + third.height, fourth.y + fourth.height));
+  expect(last.x).toBeCloseTo(first.x, 0);
+  expect(last.x + last.width).toBeCloseTo(second.x + second.width, 0);
+});

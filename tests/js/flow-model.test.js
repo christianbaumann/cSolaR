@@ -39,7 +39,7 @@ test('grid and battery name their direction and move with it', () => {
 test('solar flows to the house and the car takes from it', () => {
   const { solar, car, house } = nodes({ pv: 900, 'car.power': 1400, consumption: 2100 });
 
-  assert.deepEqual([solar.flow, car.flow, house.flow], ['in', 'out', null]);
+  assert.deepEqual([solar.flow, car.flow, house.flow], ['in', 'out', 'out']);
 });
 
 test('below 50 W nothing moves and no direction is named', () => {
@@ -48,6 +48,17 @@ test('below 50 W nothing moves and no direction is named', () => {
   assert.deepEqual([idle.grid.flow, idle.grid.word, idle.battery.flow, idle.battery.word], [null, '', null, '']);
   assert.deepEqual([idle.battery.value, idle.solar.flow], ['0,01', null]);
   assert.equal(nodes({ grid: 50 }).grid.flow, 'in');
+});
+
+test('the house draws from 50 W on', () => {
+  assert.equal(nodes({ consumption: 49 }).house.flow, null);
+  assert.equal(nodes({ consumption: 50 }).house.flow, 'out');
+});
+
+test('the house draws nothing from old values or during a fault', () => {
+  const old = { pv: { value: 900 }, consumption: { value: 500, age: 180 } };
+  assert.equal(model(old).nodes.house.flow, null);
+  assert.equal(nodes({ consumption: 500, faults: ['Störung (Code 0100)'] }).house.flow, null);
 });
 
 test('the car is taken out of the house, never below zero', () => {
@@ -200,4 +211,21 @@ test('two old values of different times are not subtracted', () => {
   };
 
   assert.equal(model(read).nodes.house.value, '2,10');
+});
+
+test('nodes give signed watts, the house without the car', () => {
+  const shown = nodes({ pv: 900, grid: -1200, battery: 500, consumption: 2100, 'car.power': 1400 });
+
+  assert.deepEqual(['solar', 'house', 'car', 'battery', 'grid'].map((name) => shown[name].watts),
+    [900, 700, 1400, 500, -1200]);
+});
+
+test('unknown, old or faulty values give no watts', () => {
+  function watts(read) {
+    return Object.values(model(read).nodes).map((node) => node.watts);
+  }
+
+  assert.deepEqual(watts({}), [null, null, null, null, null]);
+  assert.equal(model({ ...values({ pv: 900 }, 121), ...values({ grid: 800 }) }).nodes.solar.watts, null);
+  assert.deepEqual(watts(values({ pv: 900, grid: 800, faults: ['x'] })), [null, null, null, null, null]);
 });

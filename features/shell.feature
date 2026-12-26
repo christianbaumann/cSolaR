@@ -17,6 +17,11 @@ Feature: Portal shell on phone and computer
       | phone    | bottom   |
       | computer | top      |
 
+  Scenario: The settings are one tap away
+    Given Anna had opened "Übersicht" on a phone
+    When she selects "Einstellungen"
+    Then "Einstellungen" will be marked as the current page
+
   Scenario: The chosen theme stays after a reload
     Given Anna had chosen the theme "Dunkel"
     When she reloads the page
@@ -35,6 +40,7 @@ Feature: Portal shell on phone and computer
     Then the page will not scroll sideways
 
     Examples:
-      | page      |
-      | Übersicht |
-      | Berichte  |
+      | page          |
+      | Übersicht     |
+      | Berichte      |
+      | Einstellungen |

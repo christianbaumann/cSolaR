@@ -1,0 +1,118 @@
+/* A bus line: sources above, consumers and battery below. Positions are px in a 320 x 340 picture. */
+.flow-picture[data-layout='bus'] {
+  width: 320px;
+  height: 340px;
+}
+
+[data-layout='bus'] .flow-bus {
+  position: absolute;
+  top: 148px;
+  left: 24px;
+  width: 272px;
+  height: 4px;
+  background: var(--text);
+}
+
+/* Seen while no dots run: two wires down to the bus, three down from it. */
+[data-layout='bus'] .flow-wires {
+  position: absolute;
+  top: 106px;
+  left: 0;
+  width: 320px;
+  height: 88px;
+  --wire: linear-gradient(var(--line) 0 0);
+  background:
+    var(--wire) 91px 0 / 2px 44px no-repeat,
+    var(--wire) 227px 0 / 2px 44px no-repeat,
+    var(--wire) 51px 44px / 2px 44px no-repeat,
+    var(--wire) 159px 44px / 2px 44px no-repeat,
+    var(--wire) 267px 44px / 2px 44px no-repeat;
+}
+
+/* A number's box reaches below its line: keeps the word under it clear. */
+[data-layout='bus'] .flow-word {
+  margin-top: 2px;
+}
+
+/* Above the bus the texts stand over the circle, and the circles share one line. */
+[data-layout='bus'] .flow-node[data-node='solar'],
+[data-layout='bus'] .flow-node[data-node='grid'] {
+  top: 0;
+  height: 106px;
+  justify-content: flex-end;
+}
+
+[data-layout='bus'] .flow-node:is([data-node='solar'], [data-node='grid']) .flow-power {
+  order: -2;
+}
+
+[data-layout='bus'] .flow-node:is([data-node='solar'], [data-node='grid']) .flow-word {
+  order: -1;
+  margin-bottom: 2px;
+}
+
+[data-layout='bus'] .flow-node[data-node='solar'] {
+  left: 60px;
+}
+
+[data-layout='bus'] .flow-node[data-node='grid'] {
+  left: 196px;
+}
+
+[data-layout='bus'] .flow-node:is([data-node='house'], [data-node='battery'], [data-node='car']) {
+  top: 194px;
+}
+
+[data-layout='bus'] .flow-node[data-node='house'] {
+  left: 20px;
+}
+
+[data-layout='bus'] .flow-node[data-node='battery'] {
+  left: 128px;
+}
+
+[data-layout='bus'] .flow-node[data-node='car'] {
+  left: 236px;
+}
+
+[data-layout='bus'] .flow-link {
+  height: 44px;
+}
+
+[data-layout='bus'] .flow-link:is([data-node='solar'], [data-node='grid']) {
+  top: 106px;
+}
+
+[data-layout='bus'] .flow-link:is([data-node='house'], [data-node='battery'], [data-node='car']) {
+  top: 150px;
+}
+
+[data-layout='bus'] .flow-link[data-node='solar'] {
+  left: 88px;
+}
+
+[data-layout='bus'] .flow-link[data-node='grid'] {
+  left: 224px;
+}
+
+[data-layout='bus'] .flow-link[data-node='house'] {
+  --dot: var(--house);
+  left: 48px;
+}
+
+[data-layout='bus'] .flow-link[data-node='battery'] {
+  left: 156px;
+}
+
+[data-layout='bus'] .flow-link[data-node='car'] {
+  left: 264px;
+}
+
+/* The date and time of an old charge level do not fit into the circle: below the car's texts. */
+[data-layout='bus'] .flow-node[data-node='car'] .flow-level.dated {
+  top: 100%;
+  width: 104px;
+  margin-top: 2px;
+  text-align: center;
+  white-space: normal;
+}

@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace cSolaR\View;
 
+use cSolaR\Domain\FlowChoice;
 use cSolaR\Http\Html;
 
 /** The frame of the pages for household members: header, navigation and one slot per widget. */
 final class Layout
 {
-    public static function send(Page $page, string $token): void
+    /**
+     * @param FlowChoice|null $flow needed by the flow widget
+     * @param string $content of a page without widgets
+     */
+    public static function send(Page $page, string $token, ?FlowChoice $flow = null, string $content = ''): void
     {
-        $body = self::header($token) . self::navigation($page) . self::main($page);
+        $body = self::header($token) . self::navigation($page) . self::main($page, self::slots($page, $flow) . $content);
 
         Document::send($body, implode(array_map(self::assets(...), $page->widgets())));
     }
@@ -41,15 +46,21 @@ final class Layout
         return "<nav class=\"card\" aria-label=\"Seiten\">$links</nav>";
     }
 
-    private static function main(Page $page): string
+    private static function main(Page $page, string $content): string
     {
-        $slots = implode(array_map(self::slot(...), $page->widgets()));
         $kind = strtolower($page->name);
 
-        return "<main class=\"$kind\"><h1 class=\"visually-hidden\">{$page->label()}</h1>$slots</main>";
+        return "<main class=\"$kind\"><h1 class=\"visually-hidden\">{$page->label()}</h1>$content</main>";
     }
 
-    private static function slot(string $widget): string
+    private static function slots(Page $page, ?FlowChoice $flow): string
+    {
+        $slot = static fn (string $widget): string => self::slot($widget, $flow);
+
+        return implode(array_map($slot, $page->widgets()));
+    }
+
+    private static function slot(string $widget, ?FlowChoice $flow): string
     {
         ob_start();
         require __DIR__ . "/widgets/$widget.php";

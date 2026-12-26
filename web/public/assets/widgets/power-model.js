@@ -3,10 +3,10 @@ import { addDays, germanDate } from '../lib/berlin-time.js';
 
 export const series = [
   { key: 'pv', label: 'Erzeugung', color: 'pv', unit: 'W' },
-  { key: 'consumption', label: 'Hausverbrauch', color: 'text', unit: 'W' },
+  { key: 'consumption', label: 'Hausverbrauch', color: 'house', unit: 'W' },
   { key: 'grid', label: 'Netz (+ Bezug / − Einspeisung)', color: 'grid', unit: 'W' },
   { key: 'battery', label: 'Batterie (+ Entladen / − Laden)', color: 'battery', unit: 'W' },
-  { key: 'battery_soc', label: 'Ladestand', color: 'muted', unit: '%', dashed: true },
+  { key: 'battery_soc', label: 'Ladestand', color: 'soc', unit: '%', dashed: true },
 ];
 
 export function range(day, days) {

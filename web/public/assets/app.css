@@ -1,4 +1,5 @@
-/* Black and white; colour only for the flow dots and ratio bars. */
+/* Black and white; colour only for devices and values: chart series, flow dots and ratio bars.
+   Each has its one colour here. */
 :root {
   color-scheme: light;
   --bg: #f5f6f8;
@@ -7,9 +8,17 @@
   --muted: #6b6b6b;
   --line: #ccc;
   --track: #dedede;
-  --pv: #e8a100;
-  --battery: #2e9e5b;
-  --grid: #8a6fd1;
+  --pv: #d0191e;
+  --house: #555555;
+  --grid: #33b2c5;
+  --battery: #17a01a;
+  --soc: #5a2390;
+  --car: #e07b00;
+  --bar-generated: #e06666;
+  --bar-self-consumed: #f1d96a;
+  --bar-fed-in: #22a422;
+  --bar-consumption: #9a9a9a;
+  --bar-grid-draw: #7cd3e2;
   --radius: 14px;
   --gap: 10px;
   --target: 44px;
@@ -25,6 +34,8 @@
     --muted: #9a9a9a;
     --line: #444;
     --track: #333;
+    --house: #a6a6a6;
+    --soc: #a871dc;
   }
 }
 
@@ -36,6 +47,8 @@
   --muted: #9a9a9a;
   --line: #444;
   --track: #333;
+  --house: #a6a6a6;
+  --soc: #a871dc;
 }
 
 *,
@@ -225,6 +238,55 @@ main {
   color: var(--card);
   font-weight: 700;
   cursor: pointer;
+}
+
+/* "Einstellungen". */
+.settings form {
+  width: 100%;
+  max-width: 22rem;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+}
+
+.settings h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+.settings label {
+  display: block;
+  font-weight: 600;
+}
+
+.settings select,
+.settings button {
+  display: block;
+  width: 100%;
+  min-height: var(--target);
+  margin-top: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 0.75rem;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+}
+
+.settings button {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--card);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Three entries fit a phone without crowding only with their icons above them. */
+@media (max-width: 413.98px) {
+  nav a {
+    flex-direction: column;
+    gap: 0;
+    font-size: 0.75rem;
+  }
 }
 
 @media print {

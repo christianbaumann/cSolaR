@@ -33,16 +33,17 @@ function dots(data) {
   return (value, { dataIndex }) => (isolated(data, dataIndex) ? 5 : 0);
 }
 
-function line(one, data, colors) {
-  const yAxisIndex = one.unit === '%' ? 1 : 0;
+// Power is filled from zero; the areas lie over each other, so they are pale.
+const AREA = { origin: 'auto', opacity: 0.3 };
 
+function line(one, data, colors) {
   return {
     ...LINE,
     name: one.label,
     data,
-    yAxisIndex,
-    color: colors[one.color],
+    ...{ yAxisIndex: one.unit === '%' ? 1 : 0, color: colors[one.color] },
     lineStyle: { width: 1.5, type: one.dashed ? 'dashed' : 'solid' },
+    ...(one.unit === 'W' ? { areaStyle: AREA } : {}),
     ...{ symbolSize: dots(data), tooltip: tooltipValue(one.unit) },
   };
 }

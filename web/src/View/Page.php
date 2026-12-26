@@ -9,20 +9,33 @@ enum Page: string
 {
     case Overview = './';
     case Reports = 'reports.php';
+    case Settings = 'settings.php';
 
     public function label(): string
     {
-        return $this === self::Overview ? 'Übersicht' : 'Berichte';
+        return match ($this) {
+            self::Overview => 'Übersicht',
+            self::Reports => 'Berichte',
+            self::Settings => 'Einstellungen',
+        };
     }
 
     public function icon(): string
     {
-        return $this === self::Overview ? 'house' : 'chart-bar';
+        return match ($this) {
+            self::Overview => 'house',
+            self::Reports => 'chart-bar',
+            self::Settings => 'gear',
+        };
     }
 
     /** @return list<string> the slots, each filled by web/src/View/widgets/<name>.php */
     public function widgets(): array
     {
-        return $this === self::Overview ? ['flow', 'stats'] : ['power', 'energy'];
+        return match ($this) {
+            self::Overview => ['flow', 'stats'],
+            self::Reports => ['power', 'energy'],
+            self::Settings => [],
+        };
     }
 }

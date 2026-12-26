@@ -1,6 +1,7 @@
 // The flow widget: fills #widget-flow and the status in the header.
 import { getJson } from '../lib/api.js';
-import { chargeWidth, flowModel } from './flow-model.js';
+import { flowModel } from './flow-model.js';
+import { write } from './flow-nodes.js';
 
 const POLL_MS = 15_000;
 const MS_PER_SECOND = 1000;
@@ -27,33 +28,12 @@ function secondsSinceRead() {
   return Math.max(now.monotonic - readAt.monotonic, now.device - readAt.device) / MS_PER_SECOND;
 }
 
-// Unchanged text stays untouched, so screen readers hear changes only.
-function write(element, text) {
-  if (element.textContent !== text) element.textContent = text;
-}
+// Each picture on the page is drawn by the module of its layout.
+const pictures = await Promise.all([...widget.querySelectorAll('.flow-picture')].map(async (root) => {
+  const layout = await import(`../flow/${root.dataset.layout}.js`);
 
-function showNode(name, node) {
-  const element = widget.querySelector(`.flow-node[data-node="${name}"]`);
-  const part = (className) => element.querySelector(`.flow-${className}`);
-  const texts = { value: node.value, unit: node.value === '–' ? '' : 'kW', word: node.word, level: node.level };
-  for (const [className, text] of Object.entries(texts)) write(part(className), text);
-  const grey = { power: node.stale, word: node.stale, level: node.levelStale };
-  for (const [className, stale] of Object.entries(grey)) part(className).classList.toggle('stale', stale);
-  part('level').classList.toggle('dated', node.dated);
-}
-
-function showCharge({ charge, levelStale }) {
-  const icon = widget.querySelector('.icon-battery');
-  icon.style.setProperty('--charge-width', `${chargeWidth(charge)}px`);
-  icon.classList.toggle('stale', levelStale);
-}
-
-function showLink(name, flow) {
-  const link = widget.querySelector(`.flow-link[data-node="${name}"]`);
-  if (!link) return;
-  if (flow) link.dataset.flow = flow;
-  else delete link.dataset.flow;
-}
+  return (model) => layout.render(root, model);
+}));
 
 function showHead({ status: shown, fault }) {
   status.dataset.state = shown.state;
@@ -66,11 +46,7 @@ function showHead({ status: shown, fault }) {
 function render() {
   const model = flowModel(values, secondsSinceRead(), Date.now());
   showHead(model);
-  showCharge(model.nodes.battery);
-  for (const [name, node] of Object.entries(model.nodes)) {
-    showNode(name, node);
-    showLink(name, node.flow);
-  }
+  for (const draw of pictures) draw(model);
 }
 
 async function load() {

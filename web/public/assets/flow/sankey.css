@@ -1,0 +1,84 @@
+/* Labels in two columns, bands between them. Positions are px in a picture 320 wide; assets/flow/sankey.js
+   sets the height and the tops, assets/flow/sankey-bands.js has the places of the bars. */
+.flow-picture[data-layout='sankey'] {
+  width: 320px;
+}
+
+[data-layout='sankey'] .sankey-bands {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+[data-layout='sankey'] .flow-node {
+  width: 104px;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+}
+
+[data-layout='sankey'] .flow-node:not([data-side]) {
+  visibility: hidden;
+}
+
+[data-layout='sankey'] .flow-node[data-side='left'] {
+  left: 0;
+}
+
+[data-layout='sankey'] .flow-node[data-side='right'] {
+  right: 0;
+}
+
+[data-layout='sankey'] .flow-circle {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: none;
+}
+
+[data-layout='sankey'] .flow-power {
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+[data-layout='sankey'] .flow-node .flow-level {
+  position: static;
+  order: 1;
+}
+
+[data-layout='sankey'] .sankey-band {
+  opacity: 0.4;
+}
+
+[data-layout='sankey'] .sankey-bar[data-node='solar'] {
+  fill: var(--pv);
+}
+
+[data-layout='sankey'] .sankey-band[data-to='house'],
+[data-layout='sankey'] .sankey-bar[data-node='house'] {
+  fill: var(--house);
+}
+
+[data-layout='sankey'] .sankey-band[data-to='car'],
+[data-layout='sankey'] .sankey-bar[data-node='car'] {
+  fill: var(--car);
+}
+
+[data-layout='sankey'] .sankey-band[data-to='battery'],
+[data-layout='sankey'] .sankey-bar[data-node='battery'] {
+  fill: var(--battery);
+}
+
+[data-layout='sankey'] .sankey-band[data-to='grid'],
+[data-layout='sankey'] .sankey-bar[data-node='grid'] {
+  fill: var(--grid);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-layout='sankey'] .flow-node[data-charging]:has(.flow-level:not(:empty)) .icon:not(.stale) .flow-ghost {
+    animation: flow-charge 1.6s ease-out infinite;
+  }
+}

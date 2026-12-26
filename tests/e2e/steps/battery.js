@@ -1,14 +1,14 @@
 import { expect } from '@playwright/test';
 
 import { Given, Then } from './fixtures.js';
-import { send } from './flow.js';
+import { picture, send } from './flow.js';
 
 // The width of a full battery in viewBox units of the icon.
 const FULL_WIDTH = 168;
 const MINUTE = 60_000;
 
-const fill = (page) => page.locator('#widget-flow .icon-battery .flow-fill');
-const ghost = (page) => page.locator('#widget-flow .icon-battery .flow-ghost');
+const fill = (page) => picture(page).locator('.icon-battery .flow-fill');
+const ghost = (page) => picture(page).locator('.icon-battery .flow-ghost');
 
 // Runs in the browser: the widths of the moving layer at the start and near the end of one round.
 function ghostWidths(element) {

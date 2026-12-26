@@ -27,15 +27,29 @@ levels, read anew every 15 s.
 
 - "Online" with the time of the latest values from the house; "Störung" while the inverter reports
   a fault; "Offline" once those values are older than 2 minutes.
-- Old values turn grey. Dots move only while "Online" and from 50 W on.
+- Old values turn grey. Dots move only while "Online" and from 50 W on; the paths of "Direkte
+  Wege" and the bands of "Sankey" likewise disappear during a fault.
 - "Haus" is the consumption without the car, which is charged through it.
 - The battery icon is filled to its charge level: grey if that is old, an empty outline if unknown.
 - While the battery charges, a pale layer on the icon grows from that level to full. It stands
   still if the level is old or unknown, or if the device asks for reduced motion.
 - An unplugged car keeps its last charge level, shown with the time it was read.
+- The picture has one of these layouts, chosen under [Einstellungen](#settings): "Stern" (default;
+  solar above the house, grid left, battery right, car below), "Ring" (car above, solar left,
+  grid right, battery below, joined by a ring), "Direkte Wege" (dots from each source to its
+  consumers), "Sammelschiene" (solar and grid above a bus line, house, battery and car below; the
+  dots run to the bus from a source and away from it to a consumer) or "Sankey" (sources left,
+  consumers right, joined by bands as wide as their power).
+- The paths of "Direkte Wege" and the bands of "Sankey" are an estimate, since only the totals are
+  measured: solar supplies house and car, then the battery, then the grid; battery and grid cover
+  the rest. A path or band appears from 50 W on. Without current values for solar, house, battery
+  and grid there are none.
+- In "Sankey", a discharging battery and a grid draw stand left with solar, otherwise right. A
+  device without flow keeps its value and charge level, without a band. Small bands are drawn
+  wider than their share, so that they stay visible.
 
-Autarky, self-consumption, generated and self-consumed energy, grid draw and feed-in, read anew
-every 5 min, for one of:
+Autarky, self-consumption, generated and self-consumed energy, grid draw, feed-in and the total
+consumption (car included), read anew every 5 min, for one of:
 
 - "Heute": from today's 5-minute averages, dated by the newest one ("Stand").
 - "Monat": the calendar month including today. A finished day counts with its recorded daily
@@ -47,10 +61,25 @@ generation not fed in; a ratio counts only days that know both values. "–" mea
 lückenhaft" (today and month) means that a day since the first record has no data or less than 95 %
 of its intervals; today, the last 10 minutes do not count.
 
+## Colours
+
+Each series has one colour, for its chart line or bar, the line under its checkbox and, for a
+device, the dots of the energy flow and the bars and bands of "Sankey" (a band has the colour of
+its consumer):
+
+- Power: generation red, house consumption grey, grid cyan, battery green, charge level purple.
+  The car's dots are orange.
+- Energy bars: generation light red, self-consumption yellow, feed-in green, consumption grey,
+  grid draw light blue. The statistics' ratio bars are green (autarky) and yellow
+  (self-consumption).
+
+In the dark theme, house consumption and charge level are lighter.
+
 ## Power report
 
 5-minute averages of generation, house consumption, grid, battery and its charge level, for one day
-or two (the chosen day and the one before), in German time.
+or two (the chosen day and the one before), in German time. The power values are areas filled from
+zero, the charge level is a dashed line.
 
 - Grid: positive is draw, negative feed-in. Battery: positive is discharging, negative charging.
 - A missing interval is a gap, not zero.
@@ -73,6 +102,12 @@ today) or "Gesamt".
 - A shaded slot, with a pale, dashed bar, has missing data as described for the statistics:
   "Daten lückenhaft", for month and year bars the number of days.
 - The checkboxes below the chart choose its series and the sums, listed below them.
+
+## Settings
+
+"Einstellungen" sets the layout of the flow picture, one for the phone and one for the computer. A
+window narrower than 720 pixels (45rem) counts as a phone. The choice belongs to the account, so it
+applies on every device; other accounts keep their own.
 
 ## Ingest contract
 
@@ -308,10 +343,11 @@ php tools/create_user.php anna
 
 It asks for the password twice (12 characters or more, at most 72 bytes) and prints SQL to run in
 phpMyAdmin. Names are stored lowercase and may hold `a-z`, `0-9`, `.`, `_` and `-`, at most 32.
-A new password ends that user's logins. Remove a user, which also ends them, with:
+A new password ends that user's logins. Remove a user and their settings, which also ends their logins, with:
 
 ```sql
 DELETE FROM users WHERE name = 'anna';
+DELETE FROM preferences WHERE user = 'anna';
 ```
 
 ## Install on a phone
@@ -382,7 +418,8 @@ In the host's control panel:
 4. In the folder of the domain, create the folder `cSolaR`. Create an FTP user restricted to
    `cSolaR` (`DEPLOY_TARGET=.`) or to the folder of the domain (`DEPLOY_TARGET=cSolaR`).
 5. Apply the files in `web/sql/` in order to the database in phpMyAdmin. Apply new ones after an
-   update in the same way.
+   update in the same way, before publishing it: without `03_preferences.sql` the overview and
+   "Einstellungen" fail.
 
 On your computer:
 

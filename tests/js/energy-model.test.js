@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  barName, gapText, isEmpty, noteText, periodText, shortName, sumText,
+  barName, gapText, isEmpty, noteText, periodText, series, shortName, sumText,
 } from '../../web/public/assets/widgets/energy-model.js';
 
 const NONE = { generated: null, self_consumed: null, fed_in: null, consumption: null, grid_draw: null };
@@ -52,4 +52,9 @@ test('unknown is never zero', () => {
 test('a period is empty only without any value', () => {
   assert.equal(isEmpty({ sums: NONE }), true);
   assert.equal(isEmpty({ sums: { ...NONE, grid_draw: 0 } }), false);
+});
+
+test('each energy value has its own colour', () => {
+  assert.deepEqual(series.map((one) => one.color),
+    ['bar-generated', 'bar-self-consumed', 'bar-fed-in', 'bar-consumption', 'bar-grid-draw']);
 });

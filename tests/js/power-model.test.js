@@ -32,3 +32,7 @@ test('a value between gaps is isolated', () => {
   assert.deepEqual([0, 1, 2].map((index) => isolated([1, null, 2], index)), [true, false, true]);
   assert.deepEqual([0, 1].map((index) => isolated([1, 2], index)), [false, false]);
 });
+
+test('each power series has its own colour', () => {
+  assert.deepEqual(series.map((one) => one.color), ['pv', 'house', 'grid', 'battery', 'soc']);
+});

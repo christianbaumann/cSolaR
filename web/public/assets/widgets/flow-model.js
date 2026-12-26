@@ -1,8 +1,8 @@
 // What the flow picture shows for the values of api/live.php: texts and flags, no DOM.
+import { DEADBAND_WATTS } from '../lib/flow-split.js';
 import { formatDate, formatNumber, formatTime } from '../lib/format.js';
 
 const STALE_AFTER_SECONDS = 120;
-const DEADBAND_WATTS = 50;
 const WATTS_PER_KW = 1000;
 const UNKNOWN = '–';
 // The fill of the battery icon, in units of its viewBox. A low charge stays visible.
@@ -18,7 +18,7 @@ export function flowModel(values, elapsed, now) {
   const read = reader(values, elapsed);
   const status = statusOf(Object.keys(values), read, now);
   const nodes = nodesOf(read, now);
-  if (status.state !== 'online') Object.values(nodes).forEach((node) => (node.flow = null));
+  if (status.state !== 'online') Object.values(nodes).forEach((node) => Object.assign(node, { flow: null, watts: null }));
   const fault = status.state === 'fault' ? read('faults').value.join(', ') : '';
 
   return { status, fault, nodes };
@@ -66,10 +66,13 @@ function nodesOf(read, now) {
   };
 }
 
+// `watts` is the signed power to draw with: null if unknown, old or not online.
 function power({ value, stale }) {
-  const text = Number.isFinite(value) ? formatNumber(Math.abs(value) / WATTS_PER_KW, 2) : UNKNOWN;
+  const known = Number.isFinite(value);
+  const text = known ? formatNumber(Math.abs(value) / WATTS_PER_KW, 2) : UNKNOWN;
+  const watts = known && !stale ? value : null;
 
-  return { value: text, stale, flow: null, word: '', level: '', levelStale: false, dated: false };
+  return { value: text, watts, stale, flow: null, word: '', level: '', levelStale: false, dated: false };
 }
 
 function oneWay(entry, flow) {
@@ -91,9 +94,9 @@ function house(read) {
   const used = read('consumption');
   const charged = read('car.power');
   const matching = used.stale === charged.stale && (!used.stale || used.time === charged.time);
-  if (used.value === null || charged.value === null || !matching) return power(used);
+  if (used.value === null || charged.value === null || !matching) return oneWay(used, 'out');
 
-  return power({ ...used, value: Math.max(0, used.value - charged.value) });
+  return oneWay({ ...used, value: Math.max(0, used.value - charged.value) }, 'out');
 }
 
 function percent(value) {

@@ -53,6 +53,7 @@ final class EnergyStatsReaderTest extends StorageTestCase
         self::assertSame(12000.0, $total['generated_kwh']);
         self::assertSame(80.0, $total['autarky']);
         self::assertSame(2000.0, $total['grid_draw_kwh']);
+        self::assertSame(10000.0, $total['consumption_kwh']);
     }
 
     public function testAnEmptyDatabaseKnowsNothing(): void

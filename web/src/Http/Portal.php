@@ -31,28 +31,24 @@ final class Portal
         return new self(Settings::load($settingsFile), new DateTimeImmutable());
     }
 
-    /** Sends a visitor without a login to the login page. Returns the form token. */
-    public function requireLogin(): string
+    /** Sends a visitor without a login to the login page. */
+    public function requireLogin(): Member
     {
-        $session = $this->member();
-        if ($session === null) {
-            header('Location: login.php', true, 302);
-            exit;
-        }
+        [$session, $account] = $this->member() ?? self::redirectToLogin();
         $token = $session->token();
         $session->keep();
 
-        return $token;
+        return new Member($account->name, $token);
     }
 
     public function requireApiLogin(): void
     {
-        $session = $this->member();
-        if ($session === null) {
+        $member = $this->member();
+        if ($member === null) {
             Response::error(401, 'unauthorised')->send();
             exit;
         }
-        $session->keep();
+        $member[0]->keep();
     }
 
     public function database(): PDO
@@ -76,18 +72,26 @@ final class Portal
         return PortalSession::start($handler, $this->settings->stringOr('base_path', '/'));
     }
 
-    private function member(): ?PortalSession
+    /** @return array{PortalSession, Account}|null */
+    private function member(): ?array
     {
         if (!isset($_COOKIE[PortalSession::COOKIE])) {
             return null;
         }
         $session = $this->session();
-        if ($session->account(new SqlAccounts($this->database())) instanceof Account) {
-            return $session;
+        $account = $session->account(new SqlAccounts($this->database()));
+        if ($account !== null) {
+            return [$session, $account];
         }
         $session->discard();
 
         return null;
+    }
+
+    private static function redirectToLogin(): never
+    {
+        header('Location: login.php', true, 302);
+        exit;
     }
 
     private static function fail(Throwable $error): void

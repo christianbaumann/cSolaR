@@ -1,6 +1,10 @@
 import * as vendored from '../vendor/echarts/echarts.esm.min.js';
 
-const TOKENS = ['text', 'muted', 'line', 'card', 'pv', 'battery', 'grid'];
+const TOKENS = [
+  ...['text', 'muted', 'line', 'card'],
+  ...['pv', 'house', 'grid', 'battery', 'soc'],
+  ...['bar-generated', 'bar-self-consumed', 'bar-fed-in', 'bar-consumption', 'bar-grid-draw'],
+];
 
 function themeColors(element) {
   const page = element.ownerDocument;

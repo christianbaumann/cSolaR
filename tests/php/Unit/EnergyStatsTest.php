@@ -23,6 +23,7 @@ final class EnergyStatsTest extends TestCase
             'fed_in_kwh' => 7.7,
             'self_consumed_kwh' => 13.7,
             'grid_draw_kwh' => 3.0,
+            'consumption_kwh' => 16.7,
             'autarky' => 82.04,
             'self_consumption' => 64.02,
         ], $figures, 0.01);
@@ -44,6 +45,7 @@ final class EnergyStatsTest extends TestCase
         self::assertSame(4.0, $figures['fed_in_kwh']);
         self::assertSame(5.0, $figures['grid_draw_kwh']);
         self::assertSame(6.0, $figures['self_consumed_kwh']);
+        self::assertSame(8.0, $figures['consumption_kwh']);
         self::assertSame(60.0, $figures['self_consumption']);
         self::assertSame(75.0, $figures['autarky']);
     }

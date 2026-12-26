@@ -13,6 +13,14 @@ test('gaps are not bridged and a lone value gets a dot', () => {
   assert.equal(pv.symbolSize(1, { dataIndex: 0 }), 5);
 });
 
+test('power is filled from zero, the charge level stays a dashed line', () => {
+  const { series } = option({ slots: [0], buckets: [], selected: {} }, {});
+  const areas = series.map((one) => one.areaStyle?.origin);
+
+  assert.deepEqual(areas, ['auto', 'auto', 'auto', 'auto', undefined]);
+  assert.equal(series[4].lineStyle.type, 'dashed');
+});
+
 test('a finger swiping over the chart scrolls the page', () => {
   const [inside, ...others] = option({ slots: [0], buckets: [], selected: {} }, {}).dataZoom;
 

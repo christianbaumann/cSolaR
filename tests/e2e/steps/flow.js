@@ -9,7 +9,7 @@ const TOKEN = 'unused';
 const MINUTE = 60_000;
 const POLL_MS = 15_000;
 const FIELDS = { solar: 'pv', grid: 'grid', battery: 'battery' };
-const NODES = { 'the grid': 'Netz', 'the battery': 'Batterie' };
+const NODES = { 'the house': 'Haus', 'the grid': 'Netz', 'the battery': 'Batterie' };
 
 const berlin = (parts) => new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', ...parts });
 const TIME = berlin({ hour: '2-digit', minute: '2-digit' });
@@ -21,16 +21,8 @@ function shownTime(date) {
   return day === DATE.format(new Date()) ? TIME.format(date) : `${day} ${TIME.format(date)}`;
 }
 
-// Where a dot goes on the screen: x grows to the right, y downwards.
-const HEADINGS = {
-  'the house>the grid': [1, 0],
-  'the grid>the house': [-1, 0],
-  'the house>the battery': [0, 1],
-  'the battery>the house': [0, -1],
-};
-
 // Runs in the browser: how far the dots get in the first quarter of their animation.
-const heading = (element) => {
+export const heading = (element) => {
   const [animation] = element.getAnimations();
   animation.pause();
   const at = (share) => {
@@ -43,11 +35,29 @@ const heading = (element) => {
   return to.map((position, axis) => Math.sign(position - from[axis]));
 };
 
-const node = (page, name) => page.getByRole('group', { name, exact: true });
+export const node = (page, name) => page.getByRole('group', { name, exact: true });
 const status = (page) => page.locator('#header-status');
+// A page holds one picture per chosen layout; only one of them is visible.
+export const picture = (page) => page.locator('#widget-flow .flow-picture:visible');
 const dots = (page) => page.locator('#widget-flow [data-flow]');
+export function linkOf(page, name) {
+  return picture(page).locator(`.flow-link[data-of="${name}"]`);
+}
 
-const change = (...args) =>
+const centre = async (page, name) => {
+  const box = await node(page, name).locator('.flow-circle').boundingBox();
+
+  return [box.x + box.width / 2, box.y + box.height / 2];
+};
+
+// Where a dot goes on the screen: x grows to the right, y downwards.
+async function direction(page, from, to) {
+  const [start, end] = [await centre(page, NODES[from]), await centre(page, NODES[to])];
+
+  return end.map((position, axis) => Math.sign(Math.round(position - start[axis])));
+}
+
+export const change = (...args) =>
   execFileSync('uv', ['run', '--locked', 'python', '-m', 'tests.e2e.change', ...args], { timeout: 20_000 });
 
 // Remembers when the house and the car were last sent, for the expected times.
@@ -59,7 +69,7 @@ export async function send(request, account, values, ago = 0) {
   account[values.car ? 'carTime' : 'houseTime'] = new Date(time);
 }
 
-async function open(page) {
+export async function open(page) {
   // The fake clock lets the scenarios pass minutes without waiting for them.
   await page.clock.install({ time: new Date() });
   await page.goto('./');
@@ -140,11 +150,11 @@ Then('the status will be {string} with the time of the values', async ({ page, a
 });
 
 Then('the dots will move from {} to {}', async ({ page }, from, to) => {
-  const name = NODES[from] ?? NODES[to];
-  const link = page.locator(`#widget-flow .flow-link[data-of="${name}"]`);
+  const name = NODES[from === 'the house' ? to : from];
+  const link = linkOf(page, name);
   await expect(link).toHaveAttribute('data-flow', from === 'the house' ? 'out' : 'in');
   await expect(link).toBeVisible();
-  expect(await link.evaluate(heading)).toEqual(HEADINGS[`${from}>${to}`]);
+  expect(await link.evaluate(heading)).toEqual(await direction(page, from, to));
 });
 
 const middle = (box) => box.x + box.width / 2;
@@ -164,7 +174,7 @@ Then('the unit at {string} will stand on the line of the number, to its right', 
 });
 
 Then('the dots of {string} will run without a gap from the number at {string} to the icon at {string}', async ({ page }, of, name, end) => {
-  const link = page.locator(`#widget-flow .flow-link[data-of="${of}"]`);
+  const link = linkOf(page, of);
   await expect(link).toBeVisible();
   const text = node(page, name).locator('.flow-power');
   const [dotted, number] = [await link.boundingBox(), await text.boundingBox()];
@@ -177,10 +187,12 @@ Then('the dots of {string} will run without a gap from the number at {string} to
 });
 
 Then('the navigation will stay above {string} scrolled beneath it', async ({ page }, name) => {
-  // A phone held sideways: low enough to scroll every node to the bottom edge.
+  // A phone held sideways, so low that the node can be scrolled down to the navigation.
   await page.setViewportSize({ width: 360, height: 360 });
-  const bar = await page.getByRole('navigation').boundingBox();
   const circle = node(page, name).locator('.flow-circle');
+  const start = await circle.boundingBox();
+  await page.setViewportSize({ width: 360, height: Math.round(start.y + start.height / 2) });
+  const bar = await page.getByRole('navigation').boundingBox();
   const { y, height } = await circle.boundingBox();
   await page.evaluate(`window.scrollBy(0, ${y + height / 2 - (bar.y + bar.height / 2)})`);
   await expect.poll(async () => Math.abs((await circle.boundingBox()).y + height / 2 - (bar.y + bar.height / 2))).toBeLessThan(2);
@@ -200,12 +212,12 @@ const outside = (elements) =>
     .map((element) => `${element.className} ${element.textContent.trim()}`);
 
 Then('the whole flow picture will fit the screen', async ({ page }) => {
-  expect(await page.locator('#widget-flow .flow-picture *:not(svg *)').evaluateAll(outside)).toEqual([]);
+  expect(await picture(page).locator('*:not(svg *)').evaluateAll(outside)).toEqual([]);
   expect(await page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')).toBe(0);
 });
 
 Then('there will be no dots at {string}', async ({ page }, name) => {
-  await expect(page.locator(`#widget-flow .flow-link[data-of="${name}"]`)).toBeHidden();
+  await expect(linkOf(page, name)).toBeHidden();
 });
 
 Then('there will be no dots', async ({ page }) => {
@@ -222,4 +234,35 @@ Then('{string} will not be grey', async ({ page }, name) => {
 
 Then('the overview will show {string}', async ({ page }, text) => {
   await expect(page.locator('#widget-flow').getByText(text)).toBeVisible();
+});
+
+// Runs in the browser: a box for every line of every text.
+const textBoxes = (root) => {
+  const walker = root.ownerDocument.createTreeWalker(root, 4);
+  const boxes = [];
+  while (walker.nextNode()) {
+    const range = root.ownerDocument.createRange();
+    range.selectNodeContents(walker.currentNode);
+    const text = walker.currentNode.textContent.trim();
+    if (text) boxes.push(...Array.from(range.getClientRects(), (rect) => ({ text, ...rect.toJSON() })));
+  }
+
+  return boxes;
+};
+
+function crosses(one, other) {
+  const apartAcross = Math.min(one.right, other.right) <= Math.max(one.left, other.left);
+  const apartDown = Math.min(one.bottom, other.bottom) <= Math.max(one.top, other.top);
+
+  return !apartAcross && !apartDown;
+}
+
+function overlaps(boxes) {
+  return boxes.flatMap((one, index) => boxes.slice(index + 1)
+    .filter((other) => crosses(one, other))
+    .map((other) => `${one.text} / ${other.text}`));
+}
+
+Then('no text of the flow picture will overlap another', async ({ page }) => {
+  expect(overlaps(await picture(page).evaluate(textBoxes))).toEqual([]);
 });

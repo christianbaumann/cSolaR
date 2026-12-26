@@ -1,0 +1,98 @@
+/* Sources to consumers on paths of their own. Positions are px in a 320 x 400 picture. */
+.flow-picture[data-layout='direct'] {
+  width: 320px;
+  height: 400px;
+}
+
+[data-layout='direct'] .flow-node[data-node='solar'] {
+  top: 40px;
+  left: 12px;
+}
+
+[data-layout='direct'] .flow-node[data-node='grid'] {
+  top: 40px;
+  left: 244px;
+}
+
+[data-layout='direct'] .flow-node[data-node='house'] {
+  top: 120px;
+  left: 128px;
+}
+
+[data-layout='direct'] .flow-node[data-node='battery'] {
+  top: 268px;
+  left: 12px;
+}
+
+[data-layout='direct'] .flow-node[data-node='car'] {
+  top: 268px;
+  left: 244px;
+}
+
+[data-layout='direct'] .direct-paths {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 320px;
+  height: 400px;
+  overflow: visible;
+  fill: none;
+}
+
+[data-layout='direct'] .direct-lines {
+  stroke: var(--line);
+  stroke-width: 2px;
+}
+
+/* Round dots of 7px every 16px. */
+[data-layout='direct'] .direct-dots {
+  visibility: hidden;
+  stroke-dasharray: 0 16;
+  stroke-linecap: round;
+  stroke-width: 7px;
+}
+
+[data-layout='direct'] .direct-dots[data-flow] {
+  visibility: visible;
+  animation: direct-run 0.8s linear infinite;
+}
+
+[data-layout='direct'] .direct-dots[data-from='solar'] {
+  stroke: var(--pv);
+}
+
+[data-layout='direct'] .direct-dots[data-from='grid'] {
+  stroke: var(--grid);
+}
+
+[data-layout='direct'] .direct-dots[data-from='battery'] {
+  stroke: var(--battery);
+}
+
+@keyframes direct-run {
+  to {
+    stroke-dashoffset: -16px;
+  }
+}
+
+/* The date and time of an old charge level do not fit into the circle: below the word. */
+[data-layout='direct'] .flow-node[data-node='car'] .flow-level.dated {
+  position: static;
+  order: 1;
+  width: 112px;
+  background: var(--bg);
+  text-align: center;
+  white-space: normal;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-layout='direct'] .flow-node[data-charging]:has(.flow-level:not(:empty)) .icon:not(.stale) .flow-ghost {
+    animation: flow-charge 1.6s ease-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-layout='direct'] .direct-dots[data-flow] {
+    animation: none;
+  }
+}
