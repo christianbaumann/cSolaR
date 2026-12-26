@@ -1,0 +1,58 @@
+/* The house in the middle of a star. Positions are px in a 320 x 380 picture. */
+.flow-picture[data-layout='star'] {
+  width: 320px;
+  height: 380px;
+}
+
+[data-layout='star'] .flow-node[data-node='solar'] {
+  top: 2px;
+  left: 128px;
+}
+
+[data-layout='star'] .flow-node[data-node='grid'] {
+  top: 130px;
+  left: 0;
+}
+
+[data-layout='star'] .flow-node[data-node='house'] {
+  top: 130px;
+  left: 128px;
+}
+
+[data-layout='star'] .flow-node[data-node='battery'] {
+  top: 130px;
+  left: 256px;
+}
+
+[data-layout='star'] .flow-node[data-node='car'] {
+  top: 258px;
+  left: 128px;
+}
+
+[data-layout='star'] .flow-link[data-node='solar'] {
+  top: 66px;
+  left: 156px;
+}
+
+[data-layout='star'] .flow-link[data-node='grid'] {
+  top: 158px;
+  left: 68px;
+}
+
+[data-layout='star'] .flow-link[data-node='battery'] {
+  top: 158px;
+  left: 196px;
+}
+
+[data-layout='star'] .flow-link[data-node='car'] {
+  top: 194px;
+  left: 156px;
+}
+
+/* The date and time of an old charge level do not fit into the circle. */
+[data-layout='star'] .flow-node[data-node='car'] .flow-level.dated {
+  top: 22px;
+  left: 70px;
+  width: 120px;
+  white-space: normal;
+}

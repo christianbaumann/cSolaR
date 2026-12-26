@@ -33,6 +33,9 @@ levels, read anew every 15 s.
 - While the battery charges, a pale layer on the icon grows from that level to full. It stands
   still if the level is old or unknown, or if the device asks for reduced motion.
 - An unplugged car keeps its last charge level, shown with the time it was read.
+- The picture has one of these layouts, chosen under [Einstellungen](#settings): "Stern" (default;
+  solar above the house, grid left, battery right, car below) or "Ring" (car above, solar left,
+  grid right, battery below, joined by a ring).
 
 Autarky, self-consumption, generated and self-consumed energy, grid draw, feed-in and the total
 consumption (car included), read anew every 5 min, for one of:
@@ -87,6 +90,12 @@ today) or "Gesamt".
 - A shaded slot, with a pale, dashed bar, has missing data as described for the statistics:
   "Daten lückenhaft", for month and year bars the number of days.
 - The checkboxes below the chart choose its series and the sums, listed below them.
+
+## Settings
+
+"Einstellungen" sets the layout of the flow picture, one for the phone and one for the computer. A
+window narrower than 720 pixels (45rem) counts as a phone. The choice belongs to the account, so it
+applies on every device; other accounts keep their own.
 
 ## Ingest contract
 
@@ -322,10 +331,11 @@ php tools/create_user.php anna
 
 It asks for the password twice (12 characters or more, at most 72 bytes) and prints SQL to run in
 phpMyAdmin. Names are stored lowercase and may hold `a-z`, `0-9`, `.`, `_` and `-`, at most 32.
-A new password ends that user's logins. Remove a user, which also ends them, with:
+A new password ends that user's logins. Remove a user and their settings, which also ends their logins, with:
 
 ```sql
 DELETE FROM users WHERE name = 'anna';
+DELETE FROM preferences WHERE user = 'anna';
 ```
 
 ## Install on a phone
@@ -394,7 +404,8 @@ In the host's control panel:
 4. In the folder of the domain, create the folder `cSolaR`. Create an FTP user restricted to
    `cSolaR` (`DEPLOY_TARGET=.`) or to the folder of the domain (`DEPLOY_TARGET=cSolaR`).
 5. Apply the files in `web/sql/` in order to the database in phpMyAdmin. Apply new ones after an
-   update in the same way.
+   update in the same way, before publishing it: without `03_preferences.sql` the overview and
+   "Einstellungen" fail.
 
 On your computer:
 

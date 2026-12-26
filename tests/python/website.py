@@ -17,7 +17,7 @@ ROOT = Path(__file__).parents[2]
 DATABASE = {"host": "127.0.0.1", "port": 33060, "user": "csolar", "password": "csolar-test"}
 NAME = "csolar_test"
 TABLES = ("live", "buckets", "days")
-ACCOUNT_TABLES = ("users", "sessions", "login_failures")
+ACCOUNT_TABLES = ("users", "sessions", "login_failures", "preferences")
 TIMEOUT = 10
 
 

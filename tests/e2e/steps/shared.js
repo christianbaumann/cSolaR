@@ -5,7 +5,7 @@ import { expect } from '@playwright/test';
 import { Given, Then, When } from './fixtures.js';
 
 const DEVICES = { phone: { width: 360, height: 740 }, computer: { width: 1280, height: 800 } };
-const PAGES = { Übersicht: './', Berichte: 'reports.php' };
+const PAGES = { Übersicht: './', Berichte: 'reports.php', Einstellungen: 'settings.php' };
 
 export const link = (page, name) => page.getByRole('navigation').getByRole('link', { name });
 
@@ -14,13 +14,15 @@ Given('the account {string} had been created with password {string}', async ({ a
   Object.assign(account, { name, password });
 });
 
-Given('Anna had logged in', async ({ page, account }) => {
+export async function logIn(page, account) {
   await page.goto('login.php');
   await page.getByLabel('Benutzername').fill(account.name);
   await page.getByLabel('Passwort').fill(account.password);
   await page.getByRole('button', { name: 'Anmelden' }).click();
   await expect(page.getByRole('navigation')).toBeVisible();
-});
+}
+
+Given('Anna had logged in', async ({ page, account }) => logIn(page, account));
 
 Given('Anna had opened {string} on a {word}', async ({ page }, name, device) => {
   await page.setViewportSize(DEVICES[device]);

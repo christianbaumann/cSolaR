@@ -240,6 +240,55 @@ main {
   cursor: pointer;
 }
 
+/* "Einstellungen". */
+.settings form {
+  width: 100%;
+  max-width: 22rem;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+}
+
+.settings h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+.settings label {
+  display: block;
+  font-weight: 600;
+}
+
+.settings select,
+.settings button {
+  display: block;
+  width: 100%;
+  min-height: var(--target);
+  margin-top: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 0.75rem;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+}
+
+.settings button {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--card);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Three entries fit a phone without crowding only with their icons above them. */
+@media (max-width: 413.98px) {
+  nav a {
+    flex-direction: column;
+    gap: 0;
+    font-size: 0.75rem;
+  }
+}
+
 @media print {
   header form,
   #theme-toggle,

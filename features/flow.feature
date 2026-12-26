@@ -22,8 +22,20 @@ Feature: Live energy flow on the overview
     Then the number at "Solar" will be centred under its icon
     And the unit at "Solar" will stand on the line of the number, to its right
 
-  Scenario: The picture fits a narrow phone
-    Given Anna had used a phone 320 pixels wide
+  Scenario Outline: Each layout places the devices around the house
+    Given Anna had chosen the layout "<layout>"
+    When Anna opens the overview
+    Then around "Haus" there will be "<above>" above, "<left>" left, "<right>" right and "<below>" below
+    And the picture <ring> a ring
+
+    Examples:
+      | layout | above | left  | right    | below    | ring          |
+      | Stern  | Solar | Netz  | Batterie | Auto     | will not have |
+      | Ring   | Auto  | Solar | Netz     | Batterie | will have     |
+
+  Scenario Outline: The picture fits a narrow phone
+    Given Anna had chosen the layout "<layout>"
+    And Anna had used a phone 320 pixels wide
     And the house had just sent -100000 W of grid power
     And the car had shown 55 % an hour ago
     And the car had just been unplugged
@@ -31,26 +43,36 @@ Feature: Live energy flow on the overview
     Then the whole flow picture will fit the screen
     And the number at "Netz" will be centred under its icon
 
+    Examples:
+      | layout |
+      | Stern  |
+      | Ring   |
+
   Scenario Outline: The dots move with the energy
-    Given the house had just sent <power> W of <source> power
+    Given Anna had chosen the layout "<layout>"
+    And the house had just sent <power> W of <source> power
     When Anna opens the overview
     Then "<node>" will show "<value>"
     And "<node>" will show "<direction>"
     And the dots will move from <from> to <to>
 
     Examples:
-      | power | source  | node     | value   | direction   | from        | to          |
-      | -1200 | grid    | Netz     | 1,20 kW | Einspeisung | the house   | the grid    |
-      | 800   | grid    | Netz     | 0,80 kW | Bezug       | the grid    | the house   |
-      | -600  | battery | Batterie | 0,60 kW | Laden       | the house   | the battery |
-      | 500   | battery | Batterie | 0,50 kW | Entladen    | the battery | the house   |
+      | layout | power | source  | node     | value   | direction   | from        | to          |
+      | Stern  | -1200 | grid    | Netz     | 1,20 kW | Einspeisung | the house   | the grid    |
+      | Stern  | 800   | grid    | Netz     | 0,80 kW | Bezug       | the grid    | the house   |
+      | Stern  | -600  | battery | Batterie | 0,60 kW | Laden       | the house   | the battery |
+      | Stern  | 500   | battery | Batterie | 0,50 kW | Entladen    | the battery | the house   |
+      | Ring   | -1200 | grid    | Netz     | 1,20 kW | Einspeisung | the house   | the grid    |
+      | Ring   | 800   | grid    | Netz     | 0,80 kW | Bezug       | the grid    | the house   |
+      | Ring   | -600  | battery | Batterie | 0,60 kW | Laden       | the house   | the battery |
+      | Ring   | 500   | battery | Batterie | 0,50 kW | Entladen    | the battery | the house   |
 
   Scenario: The dots run up to the numbers
     Given the car had just been charging with 1400 W at 55 %
-    And the house had just sent 500 W of battery power
+    And the house had just sent 900 W of solar power
     When Anna opens the overview
-    Then the dots of "Auto" will run without a gap from the number at "Auto" to the icon at "Haus"
-    And the dots of "Batterie" will run without a gap from the number at "Haus" to the icon at "Batterie"
+    Then the dots of "Solar" will run without a gap from the number at "Solar" to the icon at "Haus"
+    And the dots of "Auto" will run without a gap from the number at "Haus" to the icon at "Auto"
 
   Scenario: The picture scrolls beneath the navigation
     Given the house had just sent 900 W of solar power

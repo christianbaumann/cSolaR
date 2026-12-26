@@ -1,0 +1,74 @@
+/* A ring with the house in its centre. Positions are px in a 320 x 380 picture. */
+.flow-picture[data-layout='ring'] {
+  width: 320px;
+  height: 380px;
+}
+
+[data-layout='ring'] .flow-node[data-node='car'] {
+  top: 2px;
+  left: 128px;
+}
+
+[data-layout='ring'] .flow-node[data-node='solar'] {
+  top: 130px;
+  left: 0;
+}
+
+[data-layout='ring'] .flow-node[data-node='house'] {
+  top: 130px;
+  left: 128px;
+}
+
+[data-layout='ring'] .flow-node[data-node='grid'] {
+  top: 130px;
+  left: 256px;
+}
+
+[data-layout='ring'] .flow-node[data-node='battery'] {
+  top: 258px;
+  left: 128px;
+}
+
+[data-layout='ring'] .flow-link[data-node='car'] {
+  top: 66px;
+  left: 156px;
+}
+
+[data-layout='ring'] .flow-link[data-node='solar'] {
+  top: 158px;
+  left: 68px;
+}
+
+[data-layout='ring'] .flow-link[data-node='grid'] {
+  top: 158px;
+  left: 196px;
+}
+
+[data-layout='ring'] .flow-link[data-node='battery'] {
+  top: 194px;
+  left: 156px;
+}
+
+[data-layout='ring'] .flow-ring {
+  position: absolute;
+  top: 34px;
+  left: 32px;
+  width: 256px;
+  height: 256px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+}
+
+/* Above and below the car is no room: its texts stand beside it. */
+[data-layout='ring'] .flow-node[data-node='car'] .flow-word {
+  position: absolute;
+  top: 6px;
+  left: 70px;
+}
+
+[data-layout='ring'] .flow-node[data-node='car'] .flow-level.dated {
+  top: 22px;
+  left: 70px;
+  width: 120px;
+  white-space: normal;
+}

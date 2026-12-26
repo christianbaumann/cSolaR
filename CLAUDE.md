@@ -32,10 +32,12 @@ Assistant statistics (`tools/gapfill/`, reuses both); the rest of this is the fr
   website, which cannot reach the home network. It buffers 5-minute averages and days (SQLite)
   while offline; live values are never replayed. `collector/`: rules in `domain/`, I/O in
   `adapters/`, stdlib only; `deploy/` installs the systemd service.
-- One write path: collector, CSV history import and gap fill all POST to `api/ingest.php` with
+- One write path for measurements: collector, CSV history import and gap fill all POST to `api/ingest.php` with
   `X-Api-Token`. `contract/ingest.schema.json` defines the body; change schema and
   `contract/examples/` together. Production validates in PHP (`web/src/Domain/Contract/`), not from
   the schema: change both, with one file in `contract/invalid/` per constraint.
+- The second write path is `settings.php`: a form of the logged-in member with its form token,
+  stored per account in `preferences`.
 - Every page under `web/public/` starts with `Portal::open(...)->requireLogin()`, every read API with
   `->requireApiLogin()`; `tests/python/test_auth.py` requests each script without a session. Only
   `login.php`, `logout.php` and `api/ingest.php` are exempt. Accounts: `tools/create_user.php`.
@@ -53,6 +55,11 @@ Assistant statistics (`tools/gapfill/`, reuses both); the rest of this is the fr
 - Widget slots (`cSolaR\View\Page`): a widget `<name>` owns `web/src/View/widgets/<name>.php`
   (inside `<section id="widget-<name>">`), `web/public/assets/widgets/<name>.{js,css}` and its read
   API; leave layout and `app.{js,css}` alone. `#header-status` is free for a widget to fill.
+- Flow layouts are found by folder scan, so a new one is new files only:
+  `web/src/View/flow/<id>.php` returns a `FlowLayout` (German name, position, markup, usually of
+  `FlowMarkup`), `web/public/assets/flow/<id>.js` exports `render(root, model)` (model of
+  `widgets/flow-model.js`; `showNodes` of `widgets/flow-nodes.js` fills `FlowMarkup`), and
+  `<id>.css` scopes every rule to `[data-layout='<id>']`. Shared looks stay in `widgets/flow.css`.
 - Shared JS in `web/public/assets/lib/`: `api.js`, `format.js`, `chart.js`, `berlin-time.js`,
   `latest.js` (drops late answers). Report widgets share `report.{js,css}` (`.report` card, series
   checkboxes, load states).

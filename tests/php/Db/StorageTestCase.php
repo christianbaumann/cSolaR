@@ -21,7 +21,7 @@ abstract class StorageTestCase extends TestCase
     {
         $this->pdo = Database::connect($this->settings());
         $this->pdo->exec('DROP TABLE IF EXISTS live, buckets, days, users, sessions, '
-            . 'login_failures');
+            . 'login_failures, preferences');
         foreach (glob(__DIR__ . '/../../../web/sql/*.sql') ?: [] as $file) {
             $this->apply((string) file_get_contents($file));
         }
