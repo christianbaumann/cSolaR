@@ -22,7 +22,7 @@ function shownTime(date) {
 }
 
 // Runs in the browser: how far the dots get in the first quarter of their animation.
-const heading = (element) => {
+export const heading = (element) => {
   const [animation] = element.getAnimations();
   animation.pause();
   const at = (share) => {
@@ -35,12 +35,12 @@ const heading = (element) => {
   return to.map((position, axis) => Math.sign(position - from[axis]));
 };
 
-const node = (page, name) => page.getByRole('group', { name, exact: true });
+export const node = (page, name) => page.getByRole('group', { name, exact: true });
 const status = (page) => page.locator('#header-status');
 // A page holds one picture per chosen layout; only one of them is visible.
 export const picture = (page) => page.locator('#widget-flow .flow-picture:visible');
 const dots = (page) => page.locator('#widget-flow [data-flow]');
-function linkOf(page, name) {
+export function linkOf(page, name) {
   return picture(page).locator(`.flow-link[data-of="${name}"]`);
 }
 
@@ -234,4 +234,35 @@ Then('{string} will not be grey', async ({ page }, name) => {
 
 Then('the overview will show {string}', async ({ page }, text) => {
   await expect(page.locator('#widget-flow').getByText(text)).toBeVisible();
+});
+
+// Runs in the browser: a box for every line of every text.
+const textBoxes = (root) => {
+  const walker = root.ownerDocument.createTreeWalker(root, 4);
+  const boxes = [];
+  while (walker.nextNode()) {
+    const range = root.ownerDocument.createRange();
+    range.selectNodeContents(walker.currentNode);
+    const text = walker.currentNode.textContent.trim();
+    if (text) boxes.push(...Array.from(range.getClientRects(), (rect) => ({ text, ...rect.toJSON() })));
+  }
+
+  return boxes;
+};
+
+function crosses(one, other) {
+  const apartAcross = Math.min(one.right, other.right) <= Math.max(one.left, other.left);
+  const apartDown = Math.min(one.bottom, other.bottom) <= Math.max(one.top, other.top);
+
+  return !apartAcross && !apartDown;
+}
+
+function overlaps(boxes) {
+  return boxes.flatMap((one, index) => boxes.slice(index + 1)
+    .filter((other) => crosses(one, other))
+    .map((other) => `${one.text} / ${other.text}`));
+}
+
+Then('no text of the flow picture will overlap another', async ({ page }) => {
+  expect(overlaps(await picture(page).evaluate(textBoxes))).toEqual([]);
 });

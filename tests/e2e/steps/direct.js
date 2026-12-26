@@ -67,34 +67,3 @@ Then('the dots on {string} will stand still', async ({ page }, path) => {
   await expectShown(dotsOn(page, path));
   expect(await dotsOn(page, path).evaluate((dots) => dots.getAnimations().length)).toBe(0);
 });
-
-// Runs in the browser: a shown text and the box of its characters.
-const textBoxes = (elements) => {
-  const shown = elements.filter((element) => element.textContent.trim() && element.checkVisibility());
-
-  return shown.map((element) => {
-    const range = element.ownerDocument.createRange();
-    range.selectNodeContents(element);
-
-    return { text: element.textContent.trim(), box: range.getBoundingClientRect().toJSON() };
-  });
-};
-
-function cross({ box: one }, { box: other }) {
-  const apartX = one.right <= other.left || other.right <= one.left;
-
-  return !apartX && one.top < other.bottom && other.top < one.bottom;
-}
-
-function crossingPairs(texts) {
-  return texts.flatMap((one, index) => {
-    const later = texts.slice(index + 1).filter((other) => cross(one, other));
-
-    return later.map((other) => `${one.text} / ${other.text}`);
-  });
-}
-
-Then('no text of the flow picture will overlap another', async ({ page }) => {
-  const texts = picture(page).locator('.flow-value, .flow-unit, .flow-word, .flow-level');
-  expect(crossingPairs(await texts.evaluateAll(textBoxes))).toEqual([]);
-});

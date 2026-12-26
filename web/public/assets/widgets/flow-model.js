@@ -94,9 +94,9 @@ function house(read) {
   const used = read('consumption');
   const charged = read('car.power');
   const matching = used.stale === charged.stale && (!used.stale || used.time === charged.time);
-  if (used.value === null || charged.value === null || !matching) return power(used);
+  if (used.value === null || charged.value === null || !matching) return oneWay(used, 'out');
 
-  return power({ ...used, value: Math.max(0, used.value - charged.value) });
+  return oneWay({ ...used, value: Math.max(0, used.value - charged.value) }, 'out');
 }
 
 function percent(value) {
