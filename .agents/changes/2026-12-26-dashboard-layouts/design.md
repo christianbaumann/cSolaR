@@ -105,6 +105,14 @@ flow.js + flow-model.js: poll, header status, values (shared by all layouts)
 - **Reason:** Only totals are measured; this order matches how the inverter prioritises.
 - **Trade-offs:** Paths are estimates. Proportional split rejected (unlikely paths).
 
+## Clarifications
+
+- "Eigenverbrauch" ratio bar: `#f1d96a`; "Autarkie": `--battery`.
+- Dark-theme `--house` and `--soc`: at least 3:1 against the card, checked by a test.
+- Power split: the house is served before the car.
+- Battery or grid unknown: no paths and no bands.
+- Sankey: a node without flow stays, with "0,00 kW" and charge level, without a band.
+
 ## Rollout
 
 `web/sql/03_preferences.sql` must be applied on the host in phpMyAdmin before the deploy that ships
