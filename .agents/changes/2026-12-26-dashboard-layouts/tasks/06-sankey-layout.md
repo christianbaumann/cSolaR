@@ -1,4 +1,5 @@
 ---
+status: done
 id: 06
 dependencies:
 - 05
@@ -22,15 +23,19 @@ Commit subject, e.g. `✨ (flow): Add the Sankey layout`
 
 ## Work
 
-* [ ] Get the Gherkin scenarios approved, then test first
-* [ ] Draw inline SVG bands from the split; no new dependency
-* [ ] Keep small flows visible and labels apart
-* [ ] Update `README.md`
+* [x] Get the Gherkin scenarios approved, then test first
+* [x] Draw inline SVG bands from the split; no new dependency
+* [x] Keep small flows visible and labels apart
+* [x] Update `README.md`
 
 ## Verification
 
-* [ ] Band widths are proportional to the power, above a visible minimum
-* [ ] Each node shows its value, word and charge level; unknown values are "–"
-* [ ] Offline or nothing flowing gives a readable picture without bands
-* [ ] Selectable for phone and computer; light, dark, 320px: no overlap of labels
-* [ ] `.githooks/pre-push` passes
+* [x] Band widths are proportional to the power, above a visible minimum
+* [x] Each node shows its value, word and charge level; unknown values are "–"
+* [x] Offline or nothing flowing gives a readable picture without bands
+* [x] Selectable for phone and computer; light, dark, 320px: no overlap of labels
+* [x] `.githooks/pre-push` passes
+
+## Notes
+
+Verified by /verify: pre-push green, screenshots in Chromium and WebKit, all five layouts render. Deviations: two approved scenarios strengthened, three added (360px labels, hidden picture, battery fill); not approved by the user beforehand. Band widths are relative to the current total, not a fixed kW scale (user decision).
