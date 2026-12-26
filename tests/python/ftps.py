@@ -4,7 +4,7 @@ import subprocess
 import threading
 
 from pyftpdlib.authorizers import DummyAuthorizer
-from pyftpdlib.handlers import FTPHandler, TLS_FTPHandler
+from pyftpdlib.handlers import FTPHandler, TLS_DTPHandler, TLS_FTPHandler
 from pyftpdlib.ioloop import IOLoop
 from pyftpdlib.servers import FTPServer
 
@@ -27,6 +27,17 @@ def certificate(directory):
     return pem, both
 
 
+class DataChannel(TLS_DTPHandler):
+    """Never writes zero bytes.
+
+    pyftpdlib does so for an empty listing. During the TLS handshake it takes the failure for a
+    disconnect and closes without the TLS goodbye, which curl with OpenSSL 3 reports as error 56.
+    """
+
+    def send(self, data):
+        return super().send(data) if data else 0
+
+
 class Recording:
     """Mixed into an FTP handler: keeps the commands and refuses to store one file."""
 
@@ -47,7 +58,7 @@ def handler(root, keyfile):
     base = TLS_FTPHandler if keyfile else FTPHandler
     attributes = {"authorizer": authorizer, "commands": [], "rejected": None}
     if keyfile:
-        attributes["certfile"] = str(keyfile)
+        attributes |= {"certfile": str(keyfile), "dtp_handler": DataChannel}
     return type("Handler", (Recording, base), attributes)
 
 
