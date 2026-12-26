@@ -74,3 +74,29 @@ Feature: Power report
   Scenario: A phone shows the series compactly
     When Anna opens "Berichte" on a phone
     Then every series will be 24 to 32 pixels high
+
+  Scenario Outline: Each power series has its colour
+    Given the house had generated 3500 W on 21.06.2026 at 12:00
+    When Anna opens the reports
+    Then "<series>" will be drawn and underlined in <colour>
+
+    Examples:
+      | series        | colour  |
+      | Erzeugung     | #d0191e |
+      | Hausverbrauch | #555555 |
+      | Netz          | #33b2c5 |
+      | Batterie      | #17a01a |
+      | Ladestand     | #5a2390 |
+
+  Scenario: Power is filled from zero, the charge level stays a line
+    Given the house had fed 1500 W into the grid on 21.06.2026 at 12:00
+    When Anna opens the reports
+    Then "Netz" will be an area from zero down to -1,5 kW
+    And "Ladestand" will be a dashed line without an area
+
+  Scenario: A theme change recolours the drawn chart
+    Given the house had generated 3500 W on 21.06.2026 at 12:00
+    And Anna had opened the reports
+    When she chooses the theme "Dunkel"
+    Then "Hausverbrauch" and "Ladestand" will be drawn lighter than before
+    And "Erzeugung" will be drawn in #d0191e

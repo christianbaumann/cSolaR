@@ -1,4 +1,5 @@
-/* Black and white; colour only for the flow dots and ratio bars. */
+/* Black and white; colour only for devices and values: chart series, flow dots and ratio bars.
+   Each has its one colour here. */
 :root {
   color-scheme: light;
   --bg: #f5f6f8;
@@ -7,9 +8,17 @@
   --muted: #6b6b6b;
   --line: #ccc;
   --track: #dedede;
-  --pv: #e8a100;
-  --battery: #2e9e5b;
-  --grid: #8a6fd1;
+  --pv: #d0191e;
+  --house: #555555;
+  --grid: #33b2c5;
+  --battery: #17a01a;
+  --soc: #5a2390;
+  --car: #e07b00;
+  --bar-generated: #e06666;
+  --bar-self-consumed: #f1d96a;
+  --bar-fed-in: #22a422;
+  --bar-consumption: #9a9a9a;
+  --bar-grid-draw: #7cd3e2;
   --radius: 14px;
   --gap: 10px;
   --target: 44px;
@@ -25,6 +34,8 @@
     --muted: #9a9a9a;
     --line: #444;
     --track: #333;
+    --house: #a6a6a6;
+    --soc: #a871dc;
   }
 }
 
@@ -36,6 +47,8 @@
   --muted: #9a9a9a;
   --line: #444;
   --track: #333;
+  --house: #a6a6a6;
+  --soc: #a871dc;
 }
 
 *,

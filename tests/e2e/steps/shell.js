@@ -5,14 +5,16 @@ import { link } from './shared.js';
 
 const themeButton = (page) => page.getByRole('button', { name: /^Farbschema/ });
 
-Given('Anna had chosen the theme {string}', async ({ page }, theme) => {
+export async function chooseTheme(page, theme) {
   const button = themeButton(page);
   for (const next of ['Hell', 'Dunkel', 'Auto']) {
     await button.click();
     if (next === theme) break;
   }
   await expect(button).toHaveAccessibleName(`Farbschema: ${theme}`);
-});
+}
+
+Given('Anna had chosen the theme {string}', async ({ page }, theme) => chooseTheme(page, theme));
 
 Then('{string} will be marked as the current page', async ({ page }, name) => {
   await expect(link(page, name)).toHaveAttribute('aria-current', 'page');

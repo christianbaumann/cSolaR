@@ -47,10 +47,24 @@ generation not fed in; a ratio counts only days that know both values. "–" mea
 lückenhaft" (today and month) means that a day since the first record has no data or less than 95 %
 of its intervals; today, the last 10 minutes do not count.
 
+## Colours
+
+Each series has one colour, for its chart line or bar, the line under its checkbox and, for a
+device, the dots of the energy flow:
+
+- Power: generation red, house consumption grey, grid cyan, battery green, charge level purple.
+  The car's dots are orange.
+- Energy bars: generation light red, self-consumption yellow, feed-in green, consumption grey,
+  grid draw light blue. The statistics' ratio bars are green (autarky) and yellow
+  (self-consumption).
+
+In the dark theme, house consumption and charge level are lighter.
+
 ## Power report
 
 5-minute averages of generation, house consumption, grid, battery and its charge level, for one day
-or two (the chosen day and the one before), in German time.
+or two (the chosen day and the one before), in German time. The power values are areas filled from
+zero, the charge level is a dashed line.
 
 - Grid: positive is draw, negative feed-in. Battery: positive is discharging, negative charging.
 - A missing interval is a gap, not zero.

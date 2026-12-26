@@ -47,11 +47,19 @@ Given('it had been {word} {word}', async ({ page }, date, time) => {
   await page.clock.install({ time: new Date(`${iso(date)}T${time}:00+02:00`) });
 });
 
-Given('the house had generated {int} W on {word} at {word}', async ({ request }, pv, date, time) => {
-  const data = { buckets: [{ time: new Date(`${iso(date)}T${time}:00+02:00`).toISOString().replace('.000', ''), pv }] };
+async function sendBucket(request, date, time, values) {
+  const at = new Date(`${iso(date)}T${time}:00+02:00`).toISOString().replace('.000', '');
+  const data = { buckets: [{ time: at, ...values }] };
   const response = await request.post('api/ingest.php', { headers: { 'X-Api-Token': TOKEN }, data });
   expect(response.status()).toBe(200);
-});
+}
+
+Given('the house had generated {int} W on {word} at {word}', async ({ request }, pv, date, time) =>
+  sendBucket(request, date, time, { pv }));
+
+// Feed-in is negative grid power.
+Given('the house had fed {int} W into the grid on {word} at {word}', async ({ request }, watts, date, time) =>
+  sendBucket(request, date, time, { grid: -watts }));
 
 Given('the website had stopped delivering power values', async ({ page }) => {
   await page.route('**/api/power.php*', (route) => route.abort());

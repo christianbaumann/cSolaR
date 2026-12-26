@@ -1,8 +1,4 @@
 /* The flow widget: a ring with the house in its centre. Positions are px in a 320 x 380 picture. */
-#widget-flow {
-  --car: #0e9aa7;
-}
-
 .flow-status {
   font-size: 0.875rem;
 }

@@ -74,3 +74,19 @@ Feature: Energy report
       | device   |
       | phone    |
       | computer |
+
+  Scenario Outline: Each energy value has its colour
+    Given these kWh had been recorded for yesterday
+      | generation | feed-in | consumption | grid draw |
+      | 20         | 8       | 15          | 3         |
+    And Anna had opened the reports
+    When she chooses the energy period "Gestern"
+    Then the bar and the underline of "<value>" will be <colour>
+
+    Examples:
+      | value          | colour  |
+      | Erzeugung      | #e06666 |
+      | Eigenverbrauch | #f1d96a |
+      | Einspeisung    | #22a422 |
+      | Verbrauch      | #9a9a9a |
+      | Netzbezug      | #7cd3e2 |

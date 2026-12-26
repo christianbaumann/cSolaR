@@ -6,11 +6,11 @@ const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
   'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 
 export const series = [
-  { key: 'generated', label: 'Erzeugung', color: 'pv' },
-  { key: 'self_consumed', label: 'Eigenverbrauch', color: 'battery' },
-  { key: 'fed_in', label: 'Einspeisung', color: 'muted' },
-  { key: 'consumption', label: 'Verbrauch', color: 'text' },
-  { key: 'grid_draw', label: 'Netzbezug', color: 'grid' },
+  { key: 'generated', label: 'Erzeugung', color: 'bar-generated' },
+  { key: 'self_consumed', label: 'Eigenverbrauch', color: 'bar-self-consumed' },
+  { key: 'fed_in', label: 'Einspeisung', color: 'bar-fed-in' },
+  { key: 'consumption', label: 'Verbrauch', color: 'bar-consumption' },
+  { key: 'grid_draw', label: 'Netzbezug', color: 'bar-grid-draw' },
 ];
 
 /** A bar's key is a date, a month ('YYYY-MM') or a year. */

@@ -65,3 +65,8 @@ Feature: Energy statistics on the overview
     When Anna opens the overview
     Then "Verbraucht" will stand below the four figures, as wide as two of them
     And the page will not scroll sideways
+
+  Scenario: The ratio bars have the colours of the series
+    When Anna opens the overview
+    Then the bar of "Autarkie" will be #17a01a
+    And the bar of "Eigenverbrauch" will be #f1d96a

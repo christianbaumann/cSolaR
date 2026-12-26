@@ -62,7 +62,7 @@
 }
 
 [data-bar='self_consumption'] {
-  background: var(--pv);
+  background: var(--bar-self-consumed);
 }
 
 .stats-ratios dd[data-text] {

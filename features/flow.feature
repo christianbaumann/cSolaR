@@ -129,3 +129,18 @@ Feature: Live energy flow on the overview
     When her password is changed
     And the overview reads the values again
     Then the login page will be shown
+
+  Scenario Outline: The dots have the colour of their series
+    Given the house had just sent 900 W of solar power
+    And the house had just sent 800 W of grid power
+    And the house had just sent 500 W of battery power
+    And the car had just been charging with 1400 W at 55 %
+    When Anna opens the overview
+    Then the dots at "<node>" will be <colour>
+
+    Examples:
+      | node     | colour  |
+      | Solar    | #d0191e |
+      | Netz     | #33b2c5 |
+      | Batterie | #17a01a |
+      | Auto     | #e07b00 |
