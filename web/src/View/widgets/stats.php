@@ -7,6 +7,7 @@ $statsAmounts = [
     'self_consumed_kwh' => 'Selbst verbraucht',
     'grid_draw_kwh' => 'Netzbezug',
     'fed_in_kwh' => 'Eingespeist',
+    'consumption_kwh' => 'Verbraucht',
 ];
 ?>
 <div class="stats-periods card" role="group" aria-label="Zeitraum">

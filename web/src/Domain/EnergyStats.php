@@ -10,6 +10,14 @@ namespace cSolaR\Domain;
  */
 final class EnergyStats
 {
+    /** Figure => the daily field it adds up. */
+    private const array SUMS = [
+        'generated_kwh' => 'pv_kwh',
+        'grid_draw_kwh' => 'grid_draw_kwh',
+        'fed_in_kwh' => 'feed_in_kwh',
+        'consumption_kwh' => 'consumption_kwh',
+    ];
+
     /**
      * @param list<array<string, ?Energy>> $past the finished days of this month
      * @param array<string, ?float> $totals the lifetime counters
@@ -37,11 +45,10 @@ final class EnergyStats
         [$pv, $selfConsumed] = self::share($days, 'pv_kwh', 'feed_in_kwh');
         [$consumption, $ownSupply] = self::share($days, 'consumption_kwh', 'grid_draw_kwh');
 
-        return [
-            'generated_kwh' => self::sum(array_column($days, 'pv_kwh')),
+        $sums = array_map(static fn (string $field): ?float => self::sum(array_column($days, $field)), self::SUMS);
+
+        return $sums + [
             'self_consumed_kwh' => $selfConsumed,
-            'grid_draw_kwh' => self::sum(array_column($days, 'grid_draw_kwh')),
-            'fed_in_kwh' => self::sum(array_column($days, 'feed_in_kwh')),
             'autarky' => self::percent($ownSupply, $consumption),
             'self_consumption' => self::percent($selfConsumed, $pv),
         ];

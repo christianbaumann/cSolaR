@@ -34,8 +34,8 @@ levels, read anew every 15 s.
   still if the level is old or unknown, or if the device asks for reduced motion.
 - An unplugged car keeps its last charge level, shown with the time it was read.
 
-Autarky, self-consumption, generated and self-consumed energy, grid draw and feed-in, read anew
-every 5 min, for one of:
+Autarky, self-consumption, generated and self-consumed energy, grid draw, feed-in and the total
+consumption (car included), read anew every 5 min, for one of:
 
 - "Heute": from today's 5-minute averages, dated by the newest one ("Stand").
 - "Monat": the calendar month including today. A finished day counts with its recorded daily

@@ -16,6 +16,7 @@ Feature: Energy statistics on the overview
     And the statistics "Eingespeist" will be "7,7 kWh"
     And the statistics "Selbst verbraucht" will be "13,7 kWh"
     And the statistics "Netzbezug" will be "3,0 kWh"
+    And the statistics "Verbraucht" will be "16,7 kWh"
 
   Scenario: The month covers today
     Given these kWh had been measured today
@@ -27,6 +28,7 @@ Feature: Energy statistics on the overview
     And the statistics "Eingespeist" will be "7,7 kWh"
     And the statistics "Selbst verbraucht" will be "13,7 kWh"
     And the statistics "Netzbezug" will be "3,0 kWh"
+    And the statistics "Verbraucht" will be "16,7 kWh"
 
   Scenario: The total comes from the inverter's lifetime counters
     Given the inverter's lifetime counters in kWh had shown
@@ -38,6 +40,7 @@ Feature: Energy statistics on the overview
     And the statistics "Autarkie" will be "80 %"
     And the statistics "Eigenverbrauch" will be "67 %"
     And the statistics "Netzbezug" will be "2.000 kWh"
+    And the statistics "Verbraucht" will be "10.000 kWh"
 
   Scenario: A day without generation shows no self-consumption ratio
     Given these kWh had been measured today
@@ -55,3 +58,10 @@ Feature: Energy statistics on the overview
     And the statistics "Eingespeist" will be "–"
     And the statistics "Selbst verbraucht" will be "–"
     And the statistics "Netzbezug" will be "–"
+    And the statistics "Verbraucht" will be "–"
+
+  Scenario: The consumption spans the width below the other figures
+    Given Anna had used a phone 360 pixels wide
+    When Anna opens the overview
+    Then "Verbraucht" will stand below the four figures, as wide as two of them
+    And the page will not scroll sideways
