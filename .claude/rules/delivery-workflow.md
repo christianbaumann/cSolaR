@@ -1,0 +1,69 @@
+# Delivery workflow
+
+## Branches and pull requests
+
+Code reaches `main` through a pull request. Documents go to `main` directly.
+
+### Branches of a task folder
+
+Each task folder `.agents/changes/<change>/` gets one feature branch and one pull request.
+
+| Branch  | Name                 | Made from  | Worktree                          |
+|---------|----------------------|------------|-----------------------------------|
+| Feature | `<change>`           | `main`     | `.agents/worktrees/<change>`      |
+| Task    | `task/<change>-<id>` | `<change>` | `.agents/worktrees/<change>-<id>` |
+
+- The main checkout stays on `main`, because sessions share it.
+- Reuse a feature branch that exists.
+- Merge `main` into the feature branch before each new task worktree and before the PR. Do not
+  rebase the feature branch.
+- A new worktree needs `composer install`, `npm ci` and `uv sync --locked`.
+- One task is one commit, with its tests and documents. A task branch may be amended or rebased
+  until its merge; push it then with `--force-with-lease`.
+
+### Gates
+
+All tests run on this Mac, UI tests included. There are no selective or benchmark runs.
+
+- The gate is `.githooks/pre-push`, which every push runs on the checked-out tree. Push a branch
+  from the worktree that has it checked out.
+- All sessions share the test database. Run each push and each database or browser test under one
+  lock:
+
+  ```bash
+  lockf -k "$(git rev-parse --path-format=absolute --git-common-dir)/tests.lock" <command>
+  ```
+
+- `docker compose up -d --wait` first. Do not run `docker compose down` while other worktrees exist.
+- Never push or commit with `--no-verify`.
+
+### Merge a task
+
+1. Rebase the task branch onto the feature branch.
+2. Run `/verify`.
+3. Push the task branch. A green `pre-push` is the gate.
+4. After a red gate, fix the task branch and start again at step 1.
+5. In the feature worktree, run `git merge --ff-only task/<change>-<id>` and push. If the feature
+   branch moved, start again at step 1.
+6. Update the task files.
+7. Remove the task worktree, and the task branch here and on `origin`.
+
+### Task and design files
+
+- They stay on `main`. Edit them in the main checkout; feature and task branches never do.
+- After each task merge, commit them and push `main`. This is the one permitted progress commit.
+- The status `done` means merged into the feature branch.
+
+### Bring the feature branch to `main`
+
+When all tasks of the folder are done. A blocked task stops the PR.
+
+1. Merge `main` into the feature branch and push it.
+2. Open the PR with `gh pr create` and watch `ci` with `gh pr checks --watch`.
+3. Fix a red run in a new task worktree, per "Merge a task".
+4. When green and `main` has not moved, run `gh pr merge --merge`.
+5. Merge `origin/main` into the main checkout. Remove the feature worktree and branch.
+
+### Changes without a task folder
+
+Work on a branch in a worktree made from `main`, push it, then open and merge the PR as above.
