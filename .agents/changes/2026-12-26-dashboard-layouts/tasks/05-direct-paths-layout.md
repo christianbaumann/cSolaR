@@ -1,4 +1,5 @@
 ---
+status: done
 id: 05
 dependencies:
 - 03
@@ -23,15 +24,19 @@ Commit subject, e.g. `✨ (flow): Add the direct paths layout`
 
 ## Work
 
-* [ ] Get the Gherkin scenarios approved, then test first
-* [ ] `flow-split.js`: pure function from node watts to source-consumer paths with watts
-* [ ] Draw a path for every possible pair, including grid to battery
-* [ ] Update `README.md`, naming the paths as an estimate
+* [x] Get the Gherkin scenarios approved, then test first
+* [x] `flow-split.js`: pure function from node watts to source-consumer paths with watts
+* [x] Draw a path for every possible pair, including grid to battery
+* [x] Update `README.md`, naming the paths as an estimate
 
 ## Verification
 
-* [ ] Split follows the order in the design; per node, paths add up to its value within rounding
-* [ ] Grid charging and battery feed-in are drawn
-* [ ] Unknown or stale values give no path, never a path from an assumed 0
-* [ ] Selectable for phone and computer; light, dark, reduced motion, 320px
-* [ ] `.githooks/pre-push` passes
+* [x] Split follows the order in the design; per node, paths add up to its value within rounding
+* [x] Grid charging and battery feed-in are drawn
+* [x] Unknown or stale values give no path, never a path from an assumed 0
+* [x] Selectable for phone and computer; light, dark, reduced motion, 320px
+* [x] `.githooks/pre-push` passes
+
+## Notes
+
+Verified by /verify: pre-push green, all 10 paths, unknown and stale cases, screenshots. Deviation: two approved scenarios got grid and battery Given lines. Open: numbers cover parts of the paths (user decision); 'Old values give no path' does not really test staleness; no browser scenario for grid or battery to car.
