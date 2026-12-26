@@ -78,7 +78,9 @@ class Website:
         self.base = f"http://127.0.0.1:{port}/"
         self.url = f"{self.base}api/ingest.php"
         self.log = directory / "server.log"
-        command = ["php", "-S", f"127.0.0.1:{port}", "-t", str(self.web / public)]
+        # Tests rewrite config.php between requests; OPcache would serve the old one for 2 s.
+        command = ["php", "-d", "opcache.enable=0", "-S", f"127.0.0.1:{port}"]
+        command += ["-t", str(self.web / public)]
         with self.log.open("w") as log:
             self.server = subprocess.Popen(command, stdout=log, stderr=log)
         wait_for(port, self.server)

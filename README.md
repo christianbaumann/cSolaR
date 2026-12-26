@@ -370,6 +370,8 @@ The last but one command activates the hooks, once per clone:
 | `pre-push` | any failure of all checks, browser tests included; needs the database and Docker |
 
 Run all checks by hand with `.githooks/pre-push`; CI runs the same script plus dependency audits.
+`tools/ci-local.sh` runs that CI job on this computer with [act](https://github.com/nektos/act), on
+the committed `HEAD`; it stops the local database meanwhile and starts it again.
 The database listens on `127.0.0.1:33060`, the browser tests use port 8765 (`CSOLAR_WEB_PORT`).
 The hosting tests run the published site on Apache and PHP in Docker
 ([`tests/hosting/`](tests/hosting/)), which reaches that database through the Docker host.

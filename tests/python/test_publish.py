@@ -331,7 +331,7 @@ def test_a_delivery_over_https_reaches_the_portal(hosting):
 
 @given(parsers.parse('the portal had been published under "/cSolaR/"'))
 def published_portal(hosting):
-    assert hosting.ports
+    assert hosting.addresses
 
 
 @when(parsers.parse('a visitor requests "{path}"'), target_fixture="answer")

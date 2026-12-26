@@ -1,4 +1,5 @@
 ---
+status: done
 id: 01
 dependencies: []
 ---
@@ -25,16 +26,20 @@ Commit subject, e.g. `💄 Draw charts in the reference colours`
 
 ## Work
 
-* [ ] Get the Gherkin scenarios approved, then test first
-* [ ] Define the tokens of the colour table in `app.css` for light and dark, including `--car`
-* [ ] Give each series in `power-model.js` and `energy-model.js` its token; extend `TOKENS`
-* [ ] Fill the areas to zero in `power-chart.js`, charge level stays a dashed line
-* [ ] Update the colour comment at the top of `app.css` and `README.md`
+* [x] Get the Gherkin scenarios approved, then test first
+* [x] Define the tokens of the colour table in `app.css` for light and dark, including `--car`
+* [x] Give each series in `power-model.js` and `energy-model.js` its token; extend `TOKENS`
+* [x] Fill the areas to zero in `power-chart.js`, charge level stays a dashed line
+* [x] Update the colour comment at the top of `app.css` and `README.md`
 
 ## Verification
 
-* [ ] Each series, its checkbox underline and its flow dot have the colour of the table
-* [ ] Power series are areas from zero; feed-in and charging lie below it; gaps stay gaps
-* [ ] Light and dark: every series is readable
-* [ ] A theme change recolours the drawn charts
-* [ ] `.githooks/pre-push` passes
+* [x] Each series, its checkbox underline and its flow dot have the colour of the table
+* [x] Power series are areas from zero; feed-in and charging lie below it; gaps stay gaps
+* [x] Light and dark: every series is readable
+* [x] A theme change recolours the drawn charts
+* [x] `.githooks/pre-push` passes
+
+## Notes
+
+Verified by /verify: pre-push green, seeded light and dark screenshots, areas below zero and gaps checked by pixel. No design deviations. Pale bar colours have low contrast on white, as the design prescribes.

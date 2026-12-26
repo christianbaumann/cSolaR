@@ -13,6 +13,7 @@ also runs the site on Apache in Docker (`tests/hosting/`).
 | Purpose | All | Single test |
 |---|---|---|
 | Everything, as CI does | `.githooks/pre-push` | |
+| The CI job itself, under `act` | `tools/ci-local.sh` (committed `HEAD`) | |
 | pytest | `uv run pytest` | `uv run pytest tests/python/test_contract.py::test_schema_is_well_formed`, `-k rejected` |
 | PHPUnit unit | `vendor/bin/phpunit` | `vendor/bin/phpunit --filter testReadsAValue` |
 | PHPUnit database | `vendor/bin/phpunit --testsuite db` | add `--filter` |

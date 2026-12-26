@@ -43,7 +43,7 @@
 /* Scaled as a whole, so that the outer texts stay on the screen and every part keeps its place. */
 @media (max-width: 359.98px) {
   .flow-picture {
-    zoom: 0.89;
+    zoom: 0.85;
   }
 }
 

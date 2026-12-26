@@ -25,8 +25,10 @@ Each task folder `.agents/changes/<change>/` gets one feature branch and one pul
 
 All tests run on this Mac, UI tests included. There are no selective or benchmark runs.
 
-- The gate is `.githooks/pre-push`, which every push runs on the checked-out tree. Push a branch
+- The gate of a push is `.githooks/pre-push`, which runs on the checked-out tree. Push a branch
   from the worktree that has it checked out.
+- The gate of a PR is the full CI run, `tools/ci-local.sh`: the `ci` job under `act`, on the
+  committed `HEAD` of the worktree it is run from. GitHub's automatic run is not a gate.
 - All sessions share the test database. Run each push and each database or browser test under one
   lock:
 
@@ -34,6 +36,7 @@ All tests run on this Mac, UI tests included. There are no selective or benchmar
   lockf -k "$(git rev-parse --path-format=absolute --git-common-dir)/tests.lock" <command>
   ```
 
+  `tools/ci-local.sh` takes this lock itself; do not call it under `lockf`.
 - `docker compose up -d --wait` first. Do not run `docker compose down` while other worktrees exist.
 - Never push or commit with `--no-verify`.
 
@@ -59,11 +62,14 @@ All tests run on this Mac, UI tests included. There are no selective or benchmar
 When all tasks of the folder are done. A blocked task stops the PR.
 
 1. Merge `main` into the feature branch and push it.
-2. Open the PR with `gh pr create` and watch `ci` with `gh pr checks --watch`.
-3. Fix a red run in a new task worktree, per "Merge a task".
-4. When green and `main` has not moved, run `gh pr merge --merge`.
-5. Merge `origin/main` into the main checkout. Remove the feature worktree and branch.
+2. Run `tools/ci-local.sh` in the feature worktree.
+3. Fix a red run in a new task worktree, per "Merge a task", and run the script again.
+4. Open the PR with `gh pr create`.
+5. When the script is green and `main` has not moved, run `gh pr merge --merge`. If `main` moved,
+   start again at step 1; after any other fix, at step 2.
+6. Merge `origin/main` into the main checkout. Remove the feature worktree and branch.
 
 ### Changes without a task folder
 
-Work on a branch in a worktree made from `main`, push it, then open and merge the PR as above.
+Work on a branch in a worktree made from `main`, push it, then run the script and open and merge the
+PR as above.

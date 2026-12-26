@@ -1,4 +1,5 @@
 ---
+status: done
 id: 02
 dependencies: []
 ---
@@ -25,14 +26,18 @@ Commit subject, e.g. `✨ (stats): Show total consumption`
 
 ## Work
 
-* [ ] Get the Gherkin scenarios approved, then test first
-* [ ] Add `consumption_kwh` to the figures of each period (`api/stats.php`)
-* [ ] Add the tile "Verbraucht" last, spanning both columns
-* [ ] Update `README.md`
+* [x] Get the Gherkin scenarios approved, then test first
+* [x] Add `consumption_kwh` to the figures of each period (`api/stats.php`)
+* [x] Add the tile "Verbraucht" last, spanning both columns
+* [x] Update `README.md`
 
 ## Verification
 
-* [ ] Heute, Monat and Gesamt each show their consumption; Gesamt from the lifetime counter
-* [ ] Unknown consumption shows "–", not 0
-* [ ] The tile spans the full width below the four tiles; no sideways scrolling at 360px
-* [ ] `.githooks/pre-push` passes
+* [x] Heute, Monat and Gesamt each show their consumption; Gesamt from the lifetime counter
+* [x] Unknown consumption shows "–", not 0
+* [x] The tile spans the full width below the four tiles; no sideways scrolling at 360px
+* [x] `.githooks/pre-push` passes
+
+## Notes
+
+Verified by /verify: pre-push green, new and changed stats scenarios, layout and screenshots at 320 to 1280px, light and dark. No design deviations.

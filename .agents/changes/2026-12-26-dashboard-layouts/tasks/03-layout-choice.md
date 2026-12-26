@@ -1,4 +1,5 @@
 ---
+status: done
 id: 03
 dependencies: []
 ---
@@ -31,21 +32,25 @@ Commit subject, e.g. `✨ (flow): Choose the layout per device`
 
 ## Work
 
-* [ ] Get the Gherkin scenarios approved, then test first
-* [ ] Store per user the phone and desktop layout; no row or unknown id means `star`
-* [ ] Discover layouts from `View/flow/*.php`; each gives id (file name), German name, position,
+* [x] Get the Gherkin scenarios approved, then test first
+* [x] Store per user the phone and desktop layout; no row or unknown id means `star`
+* [x] Discover layouts from `View/flow/*.php`; each gives id (file name), German name, position,
   markup; its module exports `render(root, model)`
-* [ ] `flow.js` renders the model into every layout on the page; CSS at 45rem shows the right one
-* [ ] "Einstellungen": third navigation entry, two selections, save with form token, login required
-* [ ] Update `README.md` (setup: apply the new SQL file before deploying) and `CLAUDE.md` (layout
+* [x] `flow.js` renders the model into every layout on the page; CSS at 45rem shows the right one
+* [x] "Einstellungen": third navigation entry, two selections, save with form token, login required
+* [x] Update `README.md` (setup: apply the new SQL file before deploying) and `CLAUDE.md` (layout
   folders, second write path)
 
 ## Verification
 
-* [ ] A new account sees "Stern" on phone and computer
-* [ ] A choice survives logout and applies on another browser; phone and computer differ if chosen so
-* [ ] Another user's choice stays unchanged
-* [ ] A post without a valid token or an unknown layout id changes nothing
-* [ ] "Ring" looks and behaves as before
-* [ ] In both layouts the dots run in the direction of the energy; no sideways scrolling at 320px
-* [ ] `.githooks/pre-push` passes
+* [x] A new account sees "Stern" on phone and computer
+* [x] A choice survives logout and applies on another browser; phone and computer differ if chosen so
+* [x] Another user's choice stays unchanged
+* [x] A post without a valid token or an unknown layout id changes nothing
+* [x] "Ring" looks and behaves as before
+* [x] In both layouts the dots run in the direction of the energy; no sideways scrolling at 320px
+* [x] `.githooks/pre-push` passes
+
+## Notes
+
+Verified by /verify: pre-push green, scenarios, write-path checks, Ring pixel-compared with before, a third layout added with new files only. Deviations: below 414px the navigation puts icons above labels; additional files (flow-nodes.js, FlowLayout, FlowLayouts, FlowMarkup, SettingsForm, SettingsPage, Member). Before deploying, apply web/sql/03_preferences.sql on the host. The deploy uploads src/ before public/, so pages can return 500 briefly.
