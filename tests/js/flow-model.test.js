@@ -201,3 +201,20 @@ test('two old values of different times are not subtracted', () => {
 
   assert.equal(model(read).nodes.house.value, '2,10');
 });
+
+test('nodes give signed watts, the house without the car', () => {
+  const shown = nodes({ pv: 900, grid: -1200, battery: 500, consumption: 2100, 'car.power': 1400 });
+
+  assert.deepEqual(['solar', 'house', 'car', 'battery', 'grid'].map((name) => shown[name].watts),
+    [900, 700, 1400, 500, -1200]);
+});
+
+test('unknown, old or faulty values give no watts', () => {
+  function watts(read) {
+    return Object.values(model(read).nodes).map((node) => node.watts);
+  }
+
+  assert.deepEqual(watts({}), [null, null, null, null, null]);
+  assert.equal(model({ ...values({ pv: 900 }, 121), ...values({ grid: 800 }) }).nodes.solar.watts, null);
+  assert.deepEqual(watts(values({ pv: 900, grid: 800, faults: ['x'] })), [null, null, null, null, null]);
+});

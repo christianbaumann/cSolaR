@@ -62,7 +62,8 @@ Assistant statistics (`tools/gapfill/`, reuses both); the rest of this is the fr
   `widgets/flow-model.js`; `showNodes` of `widgets/flow-nodes.js` fills `FlowMarkup`), and
   `<id>.css` scopes every rule to `[data-layout='<id>']`. Shared looks stay in `widgets/flow.css`.
 - Shared JS in `web/public/assets/lib/`: `api.js`, `format.js`, `chart.js`, `berlin-time.js`,
-  `latest.js` (drops late answers). Report widgets share `report.{js,css}` (`.report` card, series
+  `latest.js` (drops late answers), `flow-split.js` (estimate of which source supplies which
+  consumer). Report widgets share `report.{js,css}` (`.report` card, series
   checkboxes, load states).
   Colour tokens and `.card` are in `app.css`; icons via `cSolaR\View\Icon`.
 - Watts, kWh and UTC in storage; Europe/Berlin and German on screen; `days` are local dates.
