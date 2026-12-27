@@ -390,6 +390,12 @@ A forced run and `tools/ci-local.sh` first drop the pass of the committed files,
 uncommitted work, and only a green run records it again: after a red or interrupted one, the next
 push runs every check. A forced `pre-push` with uncommitted work records nothing, even when green.
 
+A `pre-push` that runs checks takes `gate.lock` in the git directory of its worktree, so a second run
+in the same checkout waits, while other checkouts go on. A skipped push takes no lock. Run database
+and browser tests by hand under the same lock (on macOS), but not the hook, which would wait for
+itself:
+`lockf -k "$(git rev-parse --path-format=absolute --git-dir)/gate.lock" <command>`.
+
 Run all checks by hand with `CSOLAR_FULL=1 .githooks/pre-push`; CI runs the same script plus
 dependency audits.
 `tools/ci-local.sh` runs that CI job on this computer with [act](https://github.com/nektos/act), on

@@ -3,20 +3,29 @@
 # Needs MariaDB (docker compose up -d --wait) and Docker for the web host of the tests.
 # Runs nothing on a clean tree whose files passed before; CSOLAR_FULL=1 runs the checks anyway
 # and takes that pass back; only green checks on a clean tree record it again.
+# One run per checkout at a time: the hook takes gate.lock itself, so do not call it under that lock.
 # Enabled with the other hooks: git config core.hooksPath .githooks
 . "$(dirname "$0")/checks.sh"
 . .githooks/green.sh
 
-# Both taken before the checks: a commit or an edit undone while they run must not count as tested.
-# Without a key every check runs and nothing is recorded.
-key=$(green_key) || key=
-# Dropped before a forced run, so that a red or killed one leaves no pass behind.
-if [ "${CSOLAR_FULL-}" = 1 ] && [ -n "$key" ]; then green_drop "$key" || exit 1; fi
-if [ -z "$key" ] || ! green_clean; then key=; fi
-if [ "${CSOLAR_FULL-}" != 1 ] && [ -n "$key" ] && green_known "$key"; then
-  echo "pre-push: no checks run, the checked-out state already passed (CSOLAR_FULL=1 runs them)" >&2
-  exit 0
-fi
+# Takes the key of the checked-out state, and ends the hook if that state already passed.
+skip_passed_state() {
+  # Both taken before the checks: a commit or an edit undone while they run must not count as tested.
+  # Without a key every check runs and nothing is recorded.
+  key=$(green_key) || key=
+  # Dropped before a forced run, so that a red or killed one leaves no pass behind.
+  if [ "${CSOLAR_FULL-}" = 1 ] && [ -n "$key" ]; then green_drop "$key" || exit 1; fi
+  if [ -z "$key" ] || ! green_clean; then key=; fi
+  if [ "${CSOLAR_FULL-}" != 1 ] && [ -n "$key" ] && green_known "$key"; then
+    echo "pre-push: no checks run, the checked-out state already passed (CSOLAR_FULL=1 runs them)" >&2
+    exit 0
+  fi
+}
+
+# Asked again once locked: a skipped push waits for nothing, and the wait may change the answer.
+skip_passed_state
+lock_checkout || exit 1
+skip_passed_state
 
 check_limits || exit 1
 check_hosting_image || exit 1

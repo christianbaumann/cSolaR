@@ -1,8 +1,11 @@
 """A temporary repository with the real gate scripts and fake checks and tools."""
 
+import contextlib
 import os
 import shutil
+import signal
 import subprocess
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
@@ -37,6 +40,41 @@ KEPT = {
 }
 
 
+def _spawn(command, folder, env, stderr):
+    with stderr.open("w") as errors:
+        return subprocess.Popen(
+            command,
+            cwd=folder,
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=errors,
+            start_new_session=True,
+        )
+
+
+class Push:
+    """A push that runs beside the test, with a check log of its own."""
+
+    def __init__(self, gate, folder, env):
+        self.log = gate.log.with_name(f"checks-{gate.pushes}.log")
+        self.stderr = gate.log.with_name(f"errors-{gate.pushes}.log")
+        self.log.touch()
+        env = gate.env | env | {"CHECK_LOG": str(self.log)}
+        self.process = _spawn(gate.push_command(), folder, env, self.stderr)
+
+    def checks(self):
+        return self.log.read_text().split()
+
+    def errors(self):
+        return self.stderr.read_text()
+
+    def result(self):
+        code = self.process.wait(timeout=20)
+        result = subprocess.CompletedProcess(self.process.args, code, stderr=self.errors())
+        result.checks = self.checks()
+        return result
+
+
 class Gate:
     def __init__(self, base):
         self.repo = base / "repository"
@@ -45,6 +83,7 @@ class Gate:
         self.tools = base / "tools"
         self.env = KEPT | {"CHECK_LOG": str(self.log), "PATH": f"{self.tools}:{os.environ['PATH']}"}
         self.pushes = 0
+        self.started = []
         self._install_tools()
         self._create()
 
@@ -100,11 +139,37 @@ class Gate:
 
     def push(self, folder=None, **env):
         self.pushes += 1
-        target = f"HEAD:refs/heads/push-{self.pushes}"
-        return self._record(folder or self.repo, "git", "push", str(self.remote), target, **env)
+        return self._record(folder or self.repo, *self.push_command(), **env)
+
+    def push_command(self):
+        """A push of the checked-out commit to a branch of its own."""
+        return ("git", "push", str(self.remote), f"HEAD:refs/heads/push-{self.pushes}")
 
     def pull_request_gate(self, **env):
         return self._record(self.repo, "tools/ci-local.sh", **env)
+
+    def start_push(self, folder=None, **env):
+        self.pushes += 1
+        push = Push(self, folder or self.repo, env)
+        self.started.append(push)
+        return push
+
+    def wait_for(self, condition):
+        end = time.monotonic() + 10
+        while not condition():
+            assert time.monotonic() < end, [push.errors() for push in self.started]
+            time.sleep(0.05)
+
+    def stop(self):
+        """Ends what a failed test left running."""
+        for push in self.started:
+            if push.process.poll() is None:
+                os.killpg(push.process.pid, signal.SIGKILL)
+                push.process.wait()
+        left = self.repo.parent / "left"
+        if left.exists():
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(int(left.read_text()), signal.SIGKILL)
 
     def worktree(self, name):
         folder = self.repo.parent / name
