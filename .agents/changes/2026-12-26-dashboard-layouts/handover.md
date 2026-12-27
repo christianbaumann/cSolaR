@@ -18,11 +18,7 @@ Not confirmed by the user: the wording of the new and changed scenarios on `layo
 
 ## Paused tasks
 
-Released. Resume these first. To take one, delete its row, commit, push.
-
-| task | branch | worktree | done so far | next step | CI run |
-|---|---|---|---|---|---|
-| polish | `layout-polish` | `.agents/worktrees/layout-polish` | `38f3347` direct paths clear of numbers; `69e53f5` test gaps; `8d01fe1` CredentialsTest | step 1 above | none |
+None. A session resumed `layout-polish` on 2026-12-27.
 
 ## User answers (2026-12-27)
 
