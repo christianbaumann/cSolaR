@@ -26,6 +26,10 @@ green_known() {
   [ -f "$(green_folder)/$1" ]
 }
 
+green_drop() {
+  rm -f "$(green_folder)/$1"
+}
+
 green_store() {
   local folder
   folder=$(green_folder)

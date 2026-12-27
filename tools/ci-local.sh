@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs the CI job of .github/workflows/ci.yml with act, on a plain clone of the committed HEAD.
-# Always runs; a green run is recorded, so pre-push skips that state.
+# Always runs; only a green run leaves the state recorded, so that pre-push skips it.
 # Needs act, Docker and Node, and builds the runner image of tools/ci-image first.
 # Takes the test lock itself, so do not call it under lockf.
 # The job brings its own database on the port of the local one, which is stopped meanwhile.
@@ -28,6 +28,8 @@ trap restore EXIT
 
 . "$root/.githooks/green.sh"
 commit=$(git -C "$root" rev-parse HEAD)
+key=$(cd "$root" && green_key "$commit")
+(cd "$root" && green_drop "$key")
 
 # act cannot read the .git file of a worktree.
 git clone --quiet --no-checkout "$root" "$clone/cSolaR"
@@ -47,5 +49,4 @@ docker build --tag "$image" --build-arg "PLAYWRIGHT_VERSION=$playwright" \
 act push --job check --rm --platform "ubuntu-latest=$image" --pull=false
 
 cd "$root"
-key=$(green_key "$commit")
 green_store "$key"

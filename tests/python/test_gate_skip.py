@@ -74,6 +74,40 @@ def passed_pull_request_gate(gate):
     assert result.returncode == 0, result.stderr
 
 
+@given("a forced run of that commit had failed")
+def failed_forced_run(gate):
+    assert gate.push(CSOLAR_FULL="1", FAILING_CHECK="python").returncode != 0
+
+
+@given("a forced run of that commit had been killed")
+def killed_forced_run(gate):
+    result = gate.push(CSOLAR_FULL="1", DURING_CHECKS="kill -9 $$")
+
+    assert result.returncode != 0
+    assert result.checks == ["limits"]
+
+
+@given("a forced run with an uncommitted change had failed")
+def failed_forced_run_on_edits(gate):
+    gate.write(PAGE)
+    failed_forced_run(gate)
+
+
+@given("the change had been undone")
+def undone_change(gate):
+    gate.git("checkout", "--", PAGE)
+
+
+@given("the pull request gate had failed on that commit")
+def failed_pull_request_gate(gate):
+    assert gate.pull_request_gate(ACT_STATUS="1").returncode != 0
+
+
+@given("a forced run of that commit had passed")
+def passed_forced_run(gate):
+    passed(gate.push(CSOLAR_FULL="1"))
+
+
 @when("the same commit is pushed again", target_fixture="result")
 @when("that commit is pushed", target_fixture="result")
 @when("the branch is pushed", target_fixture="result")
@@ -174,6 +208,14 @@ def test_uncommitted_documents_do_not_force_a_run(gate):
 
 def test_a_failed_pull_request_gate_records_nothing(gate):
     assert gate.pull_request_gate(ACT_STATUS="1").returncode != 0
+
+    passed(gate.push())
+
+
+def test_an_interrupted_pull_request_gate_takes_the_pass_back(gate):
+    passed(gate.push())
+    gate.fake_tool("act", "kill -TERM $PPID\n")
+    assert gate.pull_request_gate().returncode != 0
 
     passed(gate.push())
 

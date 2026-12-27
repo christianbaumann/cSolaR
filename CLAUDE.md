@@ -9,7 +9,8 @@ Setup, hooks, limits and server configuration: see `README.md`.
 No build step. Database tests and `pre-push` need `docker compose up -d --wait`
 (`docker compose down` when done; the instance is shared by all worktrees). `tests/python/test_publish.py`
 also runs the site on Apache in Docker (`tests/hosting/`). `pre-push` skips a file state that passed
-before (`README.md` "Development setup"); `CSOLAR_FULL=1` forces a run.
+before (`README.md` "Development setup"); `CSOLAR_FULL=1` forces a run. A forced or `ci-local.sh`
+run that does not succeed takes the pass back.
 
 | Purpose | All | Single test |
 |---|---|---|

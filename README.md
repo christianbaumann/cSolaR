@@ -385,12 +385,15 @@ The last but one command activates the hooks, once per clone:
 committed files without `*.md` and `.agents/`; uncommitted or untracked files besides those force a
 run. Passed states are kept in `.git/green/`, shared by all worktrees, without expiry. Tool versions
 and git-ignored files are not part of a state: after an upgrade, force a run with `CSOLAR_FULL=1`.
+A forced run and `tools/ci-local.sh` first drop the pass of the committed files, also with
+uncommitted work, and only a green run records it again: after a red or interrupted one, the next
+push runs every check. A forced `pre-push` with uncommitted work records nothing, even when green.
 
 Run all checks by hand with `CSOLAR_FULL=1 .githooks/pre-push`; CI runs the same script plus
 dependency audits.
 `tools/ci-local.sh` runs that CI job on this computer with [act](https://github.com/nektos/act), on
 the committed `HEAD`; it stops the local database meanwhile and starts it again. It always runs,
-and a green run counts for `pre-push`. The job runs on
+and only a green run counts for `pre-push`. The job runs on
 the image of [`tools/ci-image/`](tools/ci-image/Dockerfile), `act`'s image plus Chromium and `ccsh`.
 The script builds it, and Docker's cache reuses it until the Playwright version in
 `package-lock.json` or the `ccsh` version in `ci.yml` changes. It does not refresh `act`'s image or

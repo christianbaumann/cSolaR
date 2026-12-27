@@ -71,3 +71,34 @@ Feature: Skip checks for a file state that already passed
     Given a commit had passed the pull request gate
     When that commit is pushed
     Then no check will run
+
+  Scenario: A failed forced run takes the pass back
+    Given a commit had passed every check on push
+    And a forced run of that commit had failed
+    When the same commit is pushed again
+    Then every check will run
+
+  Scenario: An interrupted forced run takes the pass back
+    Given a commit had passed every check on push
+    And a forced run of that commit had been killed
+    When the same commit is pushed again
+    Then every check will run
+
+  Scenario: A failed forced run with uncommitted work takes the pass back
+    Given a commit had passed every check on push
+    And a forced run with an uncommitted change had failed
+    And the change had been undone
+    When the same commit is pushed again
+    Then every check will run
+
+  Scenario: A failed pull request gate takes the pass back
+    Given a commit had passed every check on push
+    And the pull request gate had failed on that commit
+    When the same commit is pushed again
+    Then every check will run
+
+  Scenario: A passed forced run is remembered again
+    Given a commit had passed every check on push
+    And a forced run of that commit had passed
+    When the same commit is pushed again
+    Then no check will run
