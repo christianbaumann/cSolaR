@@ -59,17 +59,18 @@
   border-radius: 50%;
 }
 
-/* Above and below the car is no room: its texts stand beside it. */
+/* Above and below the car is no room: its texts stand beside it, placed so that the date and time of
+   an old charge level clear the ring line. */
 [data-layout='ring'] .flow-node[data-node='car'] .flow-word {
   position: absolute;
-  top: 6px;
-  left: 70px;
+  top: 0;
+  left: 76px;
   margin-top: 0;
 }
 
 [data-layout='ring'] .flow-node[data-node='car'] .flow-level.dated {
-  top: 22px;
-  left: 70px;
-  width: 120px;
+  top: 15px;
+  left: 76px;
+  width: 112px;
   white-space: normal;
 }
