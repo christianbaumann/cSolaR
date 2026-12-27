@@ -170,6 +170,13 @@ Feature: Live energy flow on the overview
     Then "Auto" will show "Nicht verbunden"
     And "Auto" will show 55 % with the time it was read
 
+  Scenario: The ring line stays off the date of an old charge level
+    Given Anna had chosen the layout "Ring"
+    And the car had shown 55 % yesterday
+    And the car had just been unplugged
+    When Anna opens the overview
+    Then the ring will not cross the date of the charge level
+
   Scenario: Missing car data leaves the rest working
     Given the house had just sent 900 W of solar power
     When Anna opens the overview
