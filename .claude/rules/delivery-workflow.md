@@ -23,20 +23,35 @@ Each task folder `.agents/changes/<change>/` gets one feature branch and one pul
 
 ### Gates
 
-All tests run on this Mac, UI tests included. There are no selective or benchmark runs.
+All tests run on this Mac, UI tests included. There are no selective or benchmark runs; a file state
+that passed every check is not checked again, unless a later forced or CI run of it did not succeed
+(`README.md` "Development setup").
 
 - The gate of a push is `.githooks/pre-push`, which runs on the checked-out tree. Push a branch
   from the worktree that has it checked out.
 - The gate of a PR is the full CI run, `tools/ci-local.sh`: the `ci` job under `act`, on the
   committed `HEAD` of the worktree it is run from. GitHub's automatic run is not a gate.
-- All sessions share the test database. Run each push and each database or browser test under one
-  lock:
+- Push without `lockf`: `pre-push` takes `gate.lock` of its worktree itself, only when it runs
+  checks. A second run in that checkout waits; a skipped push does not. Do not call the hook or a
+  push under that lock, or it waits for itself.
+- Run each direct database or browser test under the same lock:
+
+  ```bash
+  lockf -k "$(git rev-parse --path-format=absolute --git-dir)/gate.lock" <command>
+  ```
+
+  Runs in different checkouts do not wait for each other.
+- `tools/ci-local.sh` takes `tests.lock` of the git common directory, so that only one `act` job runs
+  at a time; do not call it under `lockf`.
+- A branch made before the per-checkout databases and lock still uses `csolar_test` and port 8765.
+  Run its pushes and its database and browser tests under the old lock:
 
   ```bash
   lockf -k "$(git rev-parse --path-format=absolute --git-common-dir)/tests.lock" <command>
   ```
 
-  `tools/ci-local.sh` takes this lock itself; do not call it under `lockf`.
+  `docker compose up` from such a branch recreates the database container without the grant for
+  `csolar_test_%`; run `docker compose up -d --wait` from a current checkout afterwards.
 - `docker compose up -d --wait` first. Do not run `docker compose down` while other worktrees exist.
 - Never push or commit with `--no-verify`.
 

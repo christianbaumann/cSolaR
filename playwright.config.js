@@ -1,7 +1,11 @@
 import { defineConfig } from '@playwright/test';
 import { defineBddConfig } from 'playwright-bdd';
 
-const port = Number(process.env.CSOLAR_WEB_PORT ?? 8765);
+import { webPort } from './tests/e2e/checkout.js';
+
+// serve.py, account.py and change.py inherit it and use the database of the browser tests.
+process.env.CSOLAR_SUITE = 'e2e';
+const port = Number(process.env.CSOLAR_WEB_PORT || webPort(import.meta.dirname));
 
 // Browser scenarios are tagged @web; untagged feature files belong to pytest-bdd.
 const testDir = defineBddConfig({
@@ -13,7 +17,7 @@ const testDir = defineBddConfig({
 export default defineConfig({
   testDir,
   retries: 0,
-  // All scenarios share one test database.
+  // All scenarios share one database.
   workers: 1,
   timeout: 30_000,
   globalTimeout: 600_000,

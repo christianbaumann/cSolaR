@@ -12,6 +12,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # tools/ci-local.sh sets these variables, to stay clear of the local database and test runs.
+    env:
+      CSOLAR_DB_PORT: ${{ vars.CSOLAR_DB_PORT || 33060 }}
+      CSOLAR_WEB_PORT: ${{ vars.CSOLAR_WEB_PORT }}
     services:
       mariadb:
         image: mariadb:10.11
@@ -19,9 +23,9 @@ jobs:
           MARIADB_DATABASE: csolar_test
           MARIADB_USER: csolar
           MARIADB_PASSWORD: csolar-test
-          MARIADB_RANDOM_ROOT_PASSWORD: "1"
+          MARIADB_ROOT_PASSWORD: csolar-root
         ports:
-          - 33060:3306
+          - ${{ vars.CSOLAR_DB_PORT || 33060 }}:3306
         options: >-
           --health-cmd "healthcheck.sh --connect --innodb_initialized"
           --health-interval 2s --health-timeout 5s --health-retries 30
@@ -41,11 +45,20 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: astral-sh/setup-uv@v10.4.2
+      # A service has no start script: the grant of docker-compose.yml is run here.
+      - name: Let the test user create databases
+        run: |
+          php -r '$dsn = "mysql:host=127.0.0.1;port=" . getenv("CSOLAR_DB_PORT");
+          (new PDO($dsn, "root", "csolar-root"))
+              ->exec("GRANT ALL PRIVILEGES ON `csolar\_test\_%`.* TO \"csolar\"@\"%\"");'
       - run: composer install --no-interaction --no-progress
       - run: npm ci
       - run: uv sync --locked
-      - run: npm install --global codecharta-analysis@2.5.0
-      - run: npx --no-install playwright install --with-deps chromium
+      - name: Install ccsh
+        run: command -v ccsh >/dev/null || npm install --global codecharta-analysis@2.5.0
+      - name: Install Chromium
+        # The image of tools/ci-image, which act runs on, has the system packages already.
+        run: npx --no-install playwright install $([ "$ACT" = true ] || echo --with-deps) chromium
       - run: .githooks/pre-push
       - name: Audit PHP dependencies
         run: composer audit
