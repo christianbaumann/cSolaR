@@ -149,6 +149,9 @@ DB port    CSOLAR_DB_PORT, default 33060; act uses another
   the other groups.
 - **Reason:** No test retries in this project.
 - **Trade-offs:** Rejected: higher time limits, because they hide faults.
+- **As built:** Five green runs in a row, so Playwright stays parallel. Back-to-back runs on a
+  loaded machine went from about 300 s to 139 to 204 s; "a little over 1 min" was not reached, as
+  Playwright alone took 2 to 4 min there.
 
 ### Prepared runner image for act
 
