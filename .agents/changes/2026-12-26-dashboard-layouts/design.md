@@ -112,6 +112,8 @@ flow.js + flow-model.js: poll, header status, values (shared by all layouts)
 - Power split: the house is served before the car.
 - Battery or grid unknown: no paths and no bands.
 - Sankey: a node without flow stays, with "0,00 kW" and charge level, without a band.
+- Sankey: "band width = kW" is relative to the current total, not a fixed kW scale, so small flows
+  stay readable (`prototype/sankey-scale.html`).
 
 ## Rollout
 
