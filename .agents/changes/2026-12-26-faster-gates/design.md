@@ -44,7 +44,7 @@ task starts with Gherkin scenarios in its own feature file, approved before code
 .githooks/green.sh                 key, clean check, lookup, record (pre-push, ci-local.sh)
 <git common dir>/green/<key>       one empty file per passed state
 <git dir>/gate.lock                lock of one checkout, taken by pre-push
-tests/db/grant.sql                 rights of the test user on csolar_test_%
+docker-compose.yml                 inline grant: test user on csolar_test_%
 tools/ci-image/Dockerfile          runner image for act
 
 database   csolar_test_<first 8 hex of sha1(checkout path)>_{pytest|phpunit|e2e}
@@ -111,6 +111,9 @@ DB port    CSOLAR_DB_PORT, default 33060; act uses another
 - **Decision:** One MariaDB container. Database names `csolar_test_<hash of checkout path>_<suite>`
   for pytest, PHPUnit and Playwright. The browser test port comes from the same hash. A start script
   gives the test user rights on `csolar_test_%`.
+- **As built:** The grant is inline in `docker-compose.yml`: a mounted file would have a path per
+  worktree and recreate the shared container. CI grants in a PHP step with a known root password.
+  The web port is 20000 + hash mod 10000; `act` uses 33061 and 8766.
 - **Reason:** Sessions and suites can run at the same time.
 - **Trade-offs:** Rejected: one container per worktree (Docker has 8 GB). Two checkouts could get
   the same port; unlikely.
