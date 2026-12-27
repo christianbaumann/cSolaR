@@ -62,13 +62,16 @@ DB port    CSOLAR_DB_PORT, default 33060; act uses another
   clean = no uncommitted or untracked files (same exclusions)
   if clean and key is recorded:  skip, and say so
   else:                          run all checks
-                                 if green and clean: record key
+                                 if green, clean before and after,
+                                 and key unchanged: record key
   ```
 
 - **Reason:** One rule covers the same commit pushed twice and a documents-only push. No test
   reads a document.
 - **Trade-offs:** Changes the rule "There are no selective or benchmark runs". Images and licence
   files are not excluded: they are product files, and a test checks the licences.
+- **As built:** The key is taken before the run, so a commit made during the run is not recorded
+  as passed. A red forced run keeps an earlier record of the same state.
 
 ### Where keys are kept
 
