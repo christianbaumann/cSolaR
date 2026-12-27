@@ -8,19 +8,16 @@ Not confirmed by the user: the wording of the new and changed scenarios on `layo
 
 ## Next steps
 
-Fix 2 is done (`4323de5`) and `/verify` passed (fix `6d671a9`, ring line through the car's date).
-Waiting for the user:
+The user approved the four scenario changes on `layout-polish`.
 
-1. Approve the scenarios on `layout-polish` (`git diff main...layout-polish -- features`).
-2. Decide on the proposed scenario "The ring line stays off the date of an old charge level".
-3. Then merge `main` in, push, `tools/ci-local.sh`, PR, merge per `delivery-workflow.md`
-   ("Changes without a task folder"), remove branch and worktree. `pre-push` has not run.
+1. Add the scenario "The ring line stays off the date of an old charge level" with its test.
+2. "No path passes behind a value or word": also assert the expected values and words are there.
+3. `/verify`, merge `main` in, push, `tools/ci-local.sh`, PR, merge per `delivery-workflow.md`
+   ("Changes without a task folder"), remove branch and worktree.
 
 ## Paused tasks
 
-| task | branch | worktree | done so far | next step | CI run |
-|---|---|---|---|---|---|
-| polish | `layout-polish` | `.agents/worktrees/layout-polish` | fix 2, `/verify` | scenario approval | none |
+None. A session resumed `layout-polish` on 2026-12-27.
 
 ## User answers (2026-12-27)
 
@@ -33,6 +30,9 @@ Questions from the end of the run:
 5. Test gaps: close both (done).
 6. `CredentialsTest`: test equal password work, not time (done).
 7. Deploy: the user does it, including `web/sql/03_preferences.sql`.
+
+8. Later round: approve the scenarios, add the ring line one; UI tests stay on this Mac;
+   implementers run `claude-sonnet-5-6`.
 
 ## Uncommitted and failed attempts
 
