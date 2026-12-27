@@ -34,8 +34,10 @@ Then('{string} will stand left of {string}, {string}, {string} and {string}', as
 Then('{string} and {string} will stand left of {string}', async ({ page }, one, other, right) =>
   expectLeftOf(page, [one, other], [right]));
 
-// Runs in the browser: how many screen pixels of the band's right end are filled.
-const thickness = (band) => {
+// Runs in the browser: how many screen pixels of the band's right end are filled. Finds the band
+// itself: a redraw replaces it, so one found in an earlier call may be detached by now.
+const thickness = (root, to) => {
+  const band = root.querySelector(`.sankey-band[data-to="${to}"]`);
   const box = band.getBBox();
   const { DOMPoint } = band.ownerDocument.defaultView;
   const x = box.x + box.width - 0.1;
@@ -51,7 +53,7 @@ const thickness = (band) => {
 const widthTo = async (page, name) => {
   await expect(bandsTo(page, name)).toHaveCount(1);
 
-  return bandsTo(page, name).evaluate(thickness);
+  return picture(page).evaluate(thickness, NODES[name]);
 };
 
 Then('the bands from widest to narrowest will lead to {string}, {string}, {string}, {string}', async ({ page }, ...names) => {
