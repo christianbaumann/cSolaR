@@ -32,10 +32,12 @@ dependencies:
 * [x] A second run in the same checkout waits
 * [x] A skipped push returns while the lock is held
 * [x] A push still wrapped in the old `lockf … tests.lock` ends
-* [-] `ci-local.sh` and the GitHub job are green
+* [x] `ci-local.sh` and the GitHub job are green
 * [x] Relevant repository tests and lints pass, `ccsh gate` included
 
 **Notes:** Merged as `fcff850`. `/verify`: two concurrent full pushes green, interrupts release the
 lock, `lockf` and the hook block each other; `ci-local.sh` green. The GitHub job is open until the PR.
 Residual: all checkouts build the image tag `csolar-hosting`, now possibly at once; a commit made in
 a checkout while its push waits is tested but not pushed.
+
+PR #4: the GitHub job and `ci-local.sh` were green.

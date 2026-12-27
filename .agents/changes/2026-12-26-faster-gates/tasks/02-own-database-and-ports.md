@@ -33,7 +33,7 @@ dependencies: []
 * [x] pytest, PHPUnit and Playwright run at the same time in one checkout, all green
 * [x] Full `pre-push` runs in two checkouts at the same time are both green
 * [x] `ci-local.sh` is green while the local database stays up and a local test run goes on
-* [-] The GitHub job is green on the PR
+* [x] The GitHub job is green on the PR
 * [x] Relevant repository tests and lints pass, `ccsh gate` included
 
 **Notes:** Merged as `3258629`. Verified: three suites at once, two concurrent full `pre-push` runs,
@@ -44,3 +44,5 @@ older one recreates the database container without the grant and wipes its data.
 For task 04: a job started with `&` without `set -m` ignores SIGINT; then
 `test_the_program_delivers_and_ends_quietly_on_ctrl_c` times out and leaves a `collector.main`
 process.
+
+PR #4: the GitHub job and `ci-local.sh` were green.

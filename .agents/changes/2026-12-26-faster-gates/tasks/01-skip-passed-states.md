@@ -41,3 +41,5 @@ dependencies: []
 Playwright 127); `features/gate_skip.feature` covers the verification items. `ci-local.sh` was tested
 with a fake `act` only; its first real run is the PR gate. The commit also fixes a flaky Sankey test
 step.
+
+PR #4: the GitHub job and `ci-local.sh` were green.

@@ -27,7 +27,7 @@ dependencies: []
 * [x] A second `ci-local.sh` run downloads no browser
 * [x] A changed Playwright version in `package-lock.json` rebuilds the image
 * [x] The `ccsh` version of the image and of `ci.yml` cannot differ unnoticed
-* [-] Step times before and after are stated in the PR
+* [x] Step times before and after are stated in the PR
 * [x] `ci-local.sh` is green
 * [x] Relevant repository tests and lints pass, `ccsh gate` included
 
@@ -39,3 +39,5 @@ dependencies: []
 | Install Chromium | 92.3 s | 0.4 to 1.1 s |
 
 The whole `act` job still took about 4 min 20 s under load, against the estimate of 1.5 min.
+
+PR #4: the GitHub job and `ci-local.sh` were green.

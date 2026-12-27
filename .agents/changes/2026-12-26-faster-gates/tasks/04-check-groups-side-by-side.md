@@ -30,9 +30,11 @@ dependencies:
 * [x] A failing group makes the push fail and its output is readable
 * [x] Two failing groups are both reported
 * [x] Five `pre-push` runs in a row are green; else Playwright runs alone after the other groups
-* [-] Wall time before and after is stated in the PR
+* [x] Wall time before and after is stated in the PR
 * [x] `ci-local.sh` is green
 * [x] Relevant repository tests and lints pass, `ccsh gate` included
 
 **Notes:** Merged as `f1cabd3`. Five green `pre-push` runs in a row (139 to 226 s); `ci-local.sh`
 green in 248 s. Back to back, old against new: 300/204, 299/139, 315/153 s, under load.
+
+PR #4: the GitHub job and `ci-local.sh` were green.
