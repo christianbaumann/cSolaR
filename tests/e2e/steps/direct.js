@@ -69,13 +69,15 @@ Then('the dots on {string} will stand still', async ({ page }, path) => {
 });
 
 const PATHS = 10;
+// Five values, the words of grid, battery and car, and the car's old charge level.
+const TEXTS = 5 + 3 + 1;
 const BOXES = '.flow-power, .flow-word, .flow-level.dated';
 
-// Runs in the browser: the value and word boxes which hold a text.
+// Runs in the browser: the value and word boxes which show a text.
 function boxesOf(elements) {
   return elements
     .map((element) => ({ text: element.textContent.trim(), ...element.getBoundingClientRect().toJSON() }))
-    .filter(({ text }) => text);
+    .filter(({ text, width }) => text && width);
 }
 
 // Runs in the browser: every 2px of each path on the screen, and how far a dot reaches from there.
@@ -108,5 +110,6 @@ Then('no path of the flow picture will pass behind a value or word', async ({ pa
   const paths = picture(page).locator('.direct-dots');
   await expect(paths).toHaveCount(PATHS);
   const boxes = await picture(page).locator(BOXES).evaluateAll(boxesOf);
+  expect(boxes).toHaveLength(TEXTS);
   expect(passingBehind(await paths.evaluateAll(coursesOf), boxes)).toEqual([]);
 });
