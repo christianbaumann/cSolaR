@@ -8,17 +8,19 @@ Not confirmed by the user: the wording of the new and changed scenarios on `layo
 
 ## Next steps
 
-1. Finish fix 2: move `.flow-word { margin-top: 2px }` from `assets/flow/bus.css` to
-   `assets/widgets/flow.css`, add `margin-bottom: 2px` to the solar and grid `.flow-word` rule in
-   `assets/flow/direct.css`. Run the flow features, commit with the uncommitted scenario. Untested.
-2. `/verify` by a separate subagent; pre-push has not run on this branch.
-3. Show the user the scenarios verbatim and wait for approval.
-4. Merge `main` in, push, `tools/ci-local.sh`, PR, merge per `delivery-workflow.md`
-   ("Changes without a task folder"), remove branch and worktree.
+Fix 2 is done (`4323de5`) and `/verify` passed (fix `6d671a9`, ring line through the car's date).
+Waiting for the user:
+
+1. Approve the scenarios on `layout-polish` (`git diff main...layout-polish -- features`).
+2. Decide on the proposed scenario "The ring line stays off the date of an old charge level".
+3. Then merge `main` in, push, `tools/ci-local.sh`, PR, merge per `delivery-workflow.md`
+   ("Changes without a task folder"), remove branch and worktree. `pre-push` has not run.
 
 ## Paused tasks
 
-None. A session resumed `layout-polish` on 2026-12-27.
+| task | branch | worktree | done so far | next step | CI run |
+|---|---|---|---|---|---|
+| polish | `layout-polish` | `.agents/worktrees/layout-polish` | fix 2, `/verify` | scenario approval | none |
 
 ## User answers (2026-12-27)
 
@@ -34,11 +36,10 @@ Questions from the end of the run:
 
 ## Uncommitted and failed attempts
 
-- `layout-polish` worktree: `features/flow.feature` holds the fix 2 scenario, red by design (6 rows:
-  Stern, Ring, Direkte Wege at 360 and 1280).
-- Scratchpad script `run2.sh` of the fix agent starts with an already committed step: do not rerun.
-- Full test runs can wait 25 min for the lock. A sleeping Mac or high load makes time limits fail;
-  `caffeinate -i` around a push helps with sleep.
+- Nothing uncommitted.
+- `flow_sankey` "A small flow stays visible" can fail until the fix `9556f90` of faster-gates is in
+  the branch.
+- A sleeping Mac or high load makes time limits fail; `caffeinate -i` around a push helps with sleep.
 
 ## Other sessions
 
