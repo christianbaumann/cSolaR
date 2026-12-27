@@ -67,3 +67,49 @@ Then('the dots on {string} will stand still', async ({ page }, path) => {
   await expectShown(dotsOn(page, path));
   expect(await dotsOn(page, path).evaluate((dots) => dots.getAnimations().length)).toBe(0);
 });
+
+const PATHS = 10;
+// Five values, the words of grid, battery and car, and the car's old charge level.
+const TEXTS = 5 + 3 + 1;
+const BOXES = '.flow-power, .flow-word, .flow-level.dated';
+
+// Runs in the browser: the value and word boxes which show a text.
+function boxesOf(elements) {
+  return elements
+    .map((element) => ({ text: element.textContent.trim(), ...element.getBoundingClientRect().toJSON() }))
+    .filter(({ text, width }) => text && width);
+}
+
+// Runs in the browser: every 2px of each path on the screen, and how far a dot reaches from there.
+function coursesOf(paths) {
+  return paths.map((path) => {
+    const { x, y, width } = path.ownerSVGElement.getBoundingClientRect();
+    const scale = width / path.ownerSVGElement.viewBox.baseVal.width;
+    const points = Array.from({ length: Math.ceil(path.getTotalLength() / 2) + 1 }, (_, step) => {
+      const at = path.getPointAtLength(Math.min(step * 2, path.getTotalLength()));
+
+      return { x: x + at.x * scale, y: y + at.y * scale };
+    });
+
+    return { name: path.dataset.path, points, reach: 3.5 * scale };
+  });
+}
+
+function covers(box, reach, point) {
+  return point.x > box.left - reach && point.x < box.right + reach
+    && point.y > box.top - reach && point.y < box.bottom + reach;
+}
+
+function passingBehind(courses, boxes) {
+  return courses.flatMap(({ name, points, reach }) => boxes
+    .filter((box) => points.some((point) => covers(box, reach, point)))
+    .map((box) => `${name} behind ${box.text}`));
+}
+
+Then('no path of the flow picture will pass behind a value or word', async ({ page }) => {
+  const paths = picture(page).locator('.direct-dots');
+  await expect(paths).toHaveCount(PATHS);
+  const boxes = await picture(page).locator(BOXES).evaluateAll(boxesOf);
+  expect(boxes).toHaveLength(TEXTS);
+  expect(passingBehind(await paths.evaluateAll(coursesOf), boxes)).toEqual([]);
+});

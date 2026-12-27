@@ -4,9 +4,15 @@ declare(strict_types=1);
 
 namespace cSolaR\Tests\Unit;
 
+use cSolaR\Auth\Account;
+use cSolaR\Auth\Accounts;
+use cSolaR\Auth\Attempts;
 use cSolaR\Auth\ClientAddress;
+use cSolaR\Auth\Login;
+use cSolaR\Auth\LoginOutcome;
 use cSolaR\Auth\Password;
 use cSolaR\Auth\Username;
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -70,24 +76,38 @@ final class CredentialsTest extends TestCase
     }
 
     /** Or the time of a refusal would tell which accounts exist. */
-    public function testAnUnknownUserIsCheckedAsSlowlyAsAKnownOne(): void
+    public function testAnUnknownUserCostsTheSamePasswordCheckAsAKnownOne(): void
     {
-        $known = $this->secondsToRefuse(Password::hash('sonnenblume-2026'));
+        $known = $this->passwordChecks(new Account('anna', Password::hash('sonnenblume-2026')));
 
-        self::assertGreaterThan($known / 2, $this->secondsToRefuse(null));
+        self::assertCount(1, $known);
+        self::assertSame($known, $this->passwordChecks(null));
     }
 
-    /** The fastest of three, which a busy machine disturbs least. */
-    private function secondsToRefuse(?string $hash): float
+    /**
+     * What a refused login hands to password_verify: the typed text and the cost of the hash.
+     *
+     * @return list<array{string, array<mixed>}>
+     */
+    private function passwordChecks(?Account $account): array
     {
-        $times = [];
-        for ($i = 0; $i < 3; $i++) {
-            $start = hrtime(true);
-            self::assertFalse(Password::matches('x', $hash));
-            $times[] = (hrtime(true) - $start) / 1e9;
-        }
+        $accounts = self::createStub(Accounts::class);
+        $accounts->method('find')->willReturn($account);
+        $attempts = self::createStub(Attempts::class);
+        $attempts->method('admit')->willReturn(true);
+        $checks = [];
+        $verify = static function (string $typed, string $hash) use (&$checks): bool {
+            $checks[] = [$typed, password_get_info($hash)];
 
-        return min($times);
+            return password_verify($typed, $hash);
+        };
+
+        $login = new Login($accounts, $attempts, $verify);
+        $result = $login->attempt('anna', 'x', '192.0.2.7', new DateTimeImmutable());
+
+        self::assertSame(LoginOutcome::Wrong, $result->outcome);
+
+        return $checks;
     }
 
     /** @return iterable<array{string, string}> */
