@@ -48,6 +48,36 @@ Feature: Live energy flow on the overview
       | Stern  |
       | Ring   |
 
+  Scenario Outline: The texts of each layout stay apart
+    Given Anna had chosen the layout "<layout>"
+    And Anna had used a screen <width> pixels wide
+    And the house had just sent 5210 W of solar power and 2160 W of consumption
+    And the house had just sent -1750 W of grid power
+    And the house had just sent -1300 W of battery power
+    And the battery had just been at 64 %
+    And the car had shown 55 % an hour ago
+    And the car had just been unplugged
+    When Anna opens the overview
+    Then no text of the flow picture will overlap another
+
+    Examples:
+      | layout        | width |
+      | Stern         | 320   |
+      | Stern         | 360   |
+      | Stern         | 1280  |
+      | Ring          | 320   |
+      | Ring          | 360   |
+      | Ring          | 1280  |
+      | Direkte Wege  | 320   |
+      | Direkte Wege  | 360   |
+      | Direkte Wege  | 1280  |
+      | Sankey        | 320   |
+      | Sankey        | 360   |
+      | Sankey        | 1280  |
+      | Sammelschiene | 320   |
+      | Sammelschiene | 360   |
+      | Sammelschiene | 1280  |
+
   Scenario Outline: The dots move with the energy
     Given Anna had chosen the layout "<layout>"
     And the house had just sent <power> W of <source> power

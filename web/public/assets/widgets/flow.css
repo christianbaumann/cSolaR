@@ -176,6 +176,11 @@
   font-size: 0.75rem;
 }
 
+/* A number's box reaches below its line: keeps the word under it clear. */
+.flow-word {
+  margin-top: 2px;
+}
+
 .flow-power.stale .flow-value,
 .flow-word.stale,
 .flow-level.stale {

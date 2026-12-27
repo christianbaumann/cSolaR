@@ -17,6 +17,7 @@
 
 [data-layout='direct'] .flow-node:is([data-node='solar'], [data-node='grid']) .flow-word {
   order: -1;
+  margin-bottom: 2px;
 }
 
 [data-layout='direct'] .flow-node[data-node='solar'] {

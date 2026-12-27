@@ -64,6 +64,7 @@
   position: absolute;
   top: 6px;
   left: 70px;
+  margin-top: 0;
 }
 
 [data-layout='ring'] .flow-node[data-node='car'] .flow-level.dated {
