@@ -9,7 +9,10 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
-CHECKS = ["limits", "hosting_image", "python", "php", "js", "e2e"]
+FIRST = ["limits", "hosting_image"]
+# Run side by side, so they note themselves in any order.
+GROUPS = ["python", "php", "js", "e2e"]
+CHECKS = FIRST + GROUPS
 # The workflow is here because ci-local.sh reads the ccsh version of its image from it.
 SCRIPTS = [
     ".githooks/pre-push",
@@ -20,9 +23,11 @@ SCRIPTS = [
 PAGE = "web/public/index.php"
 # Appended to the real checks.sh: each check only notes that it ran.
 FAKE_CHECKS = """
+grace=${GRACE-$grace}
 run_check() {
   echo "$1" >>"$CHECK_LOG"
   if [ "$1" = limits ]; then eval "${DURING_CHECKS-}"; fi
+  eval "${IN_CHECK-}" || return 1
   [ "${FAILING_CHECK-}" != "$1" ] && [ "${FAILING_CHECK-}" != all ]
 }
 """ + "".join(f"check_{name}() {{ run_check {name}; }}\n" for name in CHECKS)

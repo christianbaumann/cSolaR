@@ -29,9 +29,6 @@ skip_passed_state
 
 check_limits || exit 1
 check_hosting_image || exit 1
-check_python || exit 1
-check_php --testsuite unit,db || exit 1
-check_js || exit 1
-check_e2e || exit 1
+check_groups || exit 1
 
 if [ -n "$key" ] && green_clean && [ "$(green_key)" = "$key" ]; then green_store "$key"; fi

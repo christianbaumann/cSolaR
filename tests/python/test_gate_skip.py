@@ -1,7 +1,7 @@
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from tests.python.gate_repo import CHECKS, PAGE, Gate
+from tests.python.gate_repo import CHECKS, FIRST, PAGE, Gate
 
 scenarios("../../features/gate_skip.feature")
 
@@ -24,7 +24,8 @@ def context():
 
 def passed(result):
     assert result.returncode == 0, result.stderr
-    assert result.checks == CHECKS
+    assert result.checks[:2] == FIRST
+    assert sorted(result.checks) == sorted(CHECKS)
 
 
 @given("a commit had passed every check on push")

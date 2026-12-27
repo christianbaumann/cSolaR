@@ -390,6 +390,12 @@ A forced run and `tools/ci-local.sh` first drop the pass of the committed files,
 uncommitted work, and only a green run records it again: after a red or interrupted one, the next
 push runs every check. A forced `pre-push` with uncommitted work records nothing, even when green.
 
+`pre-push` runs `ccsh gate` and the hosting image build first, then four groups side by side: ruff
+and pytest, PHPStan and PHPUnit, ESLint and node:test, and Playwright. Each group's output is printed
+as a whole, in that order, so the push is silent until the Python group has ended. A failing group
+fails the push after all have ended. Ctrl-C is handed on to the groups; whatever is still running
+after 20 seconds is killed.
+
 A `pre-push` that runs checks takes `gate.lock` in the git directory of its worktree, so a second run
 in the same checkout waits, while other checkouts go on. A skipped push takes no lock. Run database
 and browser tests by hand under the same lock (on macOS), but not the hook, which would wait for
