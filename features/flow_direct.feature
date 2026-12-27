@@ -21,6 +21,7 @@ Feature: Flow layout "Direkte Wege"
       | night           | 0     | 600         | 400     | 200   | 0    | Batterie>Haus, Netz>Haus                           |
       | grid charging   | 0     | 600         | -2000   | 2600  | 0    | Netz>Haus, Netz>Batterie                           |
       | battery feeding | 0     | 600         | 2000    | -1400 | 0    | Batterie>Haus, Batterie>Netz                       |
+      | both supply car | 0     | 1100        | 700     | 400   | 500  | Batterie>Haus, Batterie>Auto, Netz>Auto            |
 
   Scenario: Unknown values give no path
     Given the house had just sent 900 W of solar power
@@ -36,6 +37,9 @@ Feature: Flow layout "Direkte Wege"
 
   Scenario: Old values give no path
     Given the house had sent 900 W of solar power 3 minutes ago
+    And the house had also sent these watts 3 minutes ago
+      | consumption | battery | grid |
+      | 500         | 0       | -400 |
     When Anna opens the overview
     Then "Solar" will be grey
     And there will be no dots
