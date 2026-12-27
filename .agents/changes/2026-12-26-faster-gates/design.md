@@ -149,6 +149,9 @@ DB port    CSOLAR_DB_PORT, default 33060; act uses another
 - **Reason:** Removes most of the 55 to 60 s Chromium install. Estimate: `act` about 1.5 min.
 - **Trade-offs:** One more file to maintain. Rejected: a cache volume, which still installs the
   system packages on each run.
+- **As built:** `act` installs Chromium without `--with-deps` (14.0 s against 2.3 s), and runs
+  with `--pull=false`, so it also no longer refreshes `mariadb:10.11`. `ci-local.sh` needs Node
+  on the host.
 
 ## To solve during implementation
 
