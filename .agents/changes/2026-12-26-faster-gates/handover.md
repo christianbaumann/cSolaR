@@ -17,13 +17,7 @@ Not confirmed: scenarios for 04 and 05 (not drafted yet); the second commit of t
 
 ## Paused tasks
 
-Released. Resume these first. To take one, delete its row, commit, push.
-
-| task | branch | worktree | done so far | next step | CI run |
-|---|---|---|---|---|---|
-| 01 | `task/2026-12-26-faster-gates-01` | `.agents/worktrees/2026-12-26-faster-gates-01` | `093814f` verified; `9556f90` fixes a Sankey test step; not pushed | push | none |
-| 02 | `task/2026-12-26-faster-gates-02` | `.agents/worktrees/2026-12-26-faster-gates-02` | `f79396c`, `ci-local.sh` green; not verified, not pushed | rebase, open checks, `/verify` | none |
-| 03 | `task/2026-12-26-faster-gates-03` | `.agents/worktrees/2026-12-26-faster-gates-03` | `5d7eb5a`, verified, `ci-local.sh` green twice; not pushed | rebase after 01, push | none |
+None. A session resumed tasks 01, 02 and 03 on 2026-12-27.
 
 Feature branch `2026-12-26-faster-gates` is at `91c04e5`, not on `origin`.
 
