@@ -36,8 +36,9 @@ levels, read anew every 15 s.
 - An unplugged car keeps its last charge level, shown with the time it was read.
 - The picture has one of these layouts, chosen under [Einstellungen](#settings): "Stern" (default;
   solar above the house, grid left, battery right, car below), "Ring" (car above, solar left,
-  grid right, battery below, joined by a ring), "Direkte Wege" (dots from each source to its
-  consumers), "Sammelschiene" (solar and grid above a bus line, house, battery and car below; the
+  grid right, battery below, joined by a ring), "Direkte Wege" (solar and grid above, battery
+  and car below, house at the bottom; dots from each source to its consumers, no path crosses a
+  number), "Sammelschiene" (solar and grid above a bus line, house, battery and car below; the
   dots run to the bus from a source and away from it to a consumer) or "Sankey" (sources left,
   consumers right, joined by bands as wide as their power).
 - The paths of "Direkte Wege" and the bands of "Sankey" are an estimate, since only the totals are

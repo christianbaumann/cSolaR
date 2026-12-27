@@ -57,6 +57,23 @@ Feature: Flow layout "Direkte Wege"
     Then the whole flow picture will fit the screen
     And no text of the flow picture will overlap another
 
+  Scenario Outline: No path passes behind a value or word
+    Given Anna had used a screen <width> pixels wide
+    And the house had just sent 100200 W of solar power and 120000 W of consumption
+    And the house had just sent -100000 W of grid power
+    And the house had just sent 100000 W of battery power
+    And the battery had just been at 100 %
+    And the car had shown 55 % an hour ago
+    And the car had just been unplugged
+    When Anna opens the overview
+    Then no path of the flow picture will pass behind a value or word
+
+    Examples:
+      | width |
+      | 320   |
+      | 360   |
+      | 1280  |
+
   Scenario: Reduced motion stops the dots
     Given Anna had asked her device for reduced motion
     And the house had just sent 900 W of solar power and 500 W of consumption
