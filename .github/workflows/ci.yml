@@ -44,8 +44,11 @@ jobs:
       - run: composer install --no-interaction --no-progress
       - run: npm ci
       - run: uv sync --locked
-      - run: npm install --global codecharta-analysis@2.5.0
-      - run: npx --no-install playwright install --with-deps chromium
+      - name: Install ccsh
+        run: command -v ccsh >/dev/null || npm install --global codecharta-analysis@2.5.0
+      - name: Install Chromium
+        # The image of tools/ci-image, which act runs on, has the system packages already.
+        run: npx --no-install playwright install $([ "$ACT" = true ] || echo --with-deps) chromium
       - run: .githooks/pre-push
       - name: Audit PHP dependencies
         run: composer audit

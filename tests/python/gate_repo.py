@@ -7,7 +7,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
 CHECKS = ["limits", "hosting_image", "python", "php", "js", "e2e"]
-SCRIPTS = [".githooks/pre-push", ".githooks/green.sh", "tools/ci-local.sh"]
+# The workflow is here because ci-local.sh reads the ccsh version of its image from it.
+SCRIPTS = [
+    ".githooks/pre-push",
+    ".githooks/green.sh",
+    "tools/ci-local.sh",
+    ".github/workflows/ci.yml",
+]
 PAGE = "web/public/index.php"
 # Appended to the real checks.sh: each check only notes that it ran.
 FAKE_CHECKS = """
@@ -17,10 +23,11 @@ run_check() {
   [ "${FAILING_CHECK-}" != "$1" ] && [ "${FAILING_CHECK-}" != all ]
 }
 """ + "".join(f"check_{name}() {{ run_check {name}; }}\n" for name in CHECKS)
-# lockf is missing on Linux; docker reports no running database.
+# lockf is missing on Linux; docker reports no running database; node names a version.
 FAKE_TOOLS = {
     "lockf": 'shift 2\nexec "$@"\n',
     "docker": "exit 0\n",
+    "node": "echo 1.0.0\n",
     "act": 'echo act >>"$CHECK_LOG"\nexit "${ACT_STATUS-0}"\n',
 }
 KEPT = {
@@ -56,7 +63,7 @@ class Gate:
         self.run(self.repo.parent, "git", "init", "-q", "--bare", str(self.remote))
         self.run(self.repo.parent, "git", "init", "-q", str(self.repo))
         for script in SCRIPTS:
-            (self.repo / script).parent.mkdir(exist_ok=True)
+            (self.repo / script).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / script, self.repo / script)
         checks = (ROOT / ".githooks/checks.sh").read_text()
         (self.repo / ".githooks/checks.sh").write_text(checks + FAKE_CHECKS)

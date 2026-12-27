@@ -1,11 +1,13 @@
 #!/bin/bash
 # Runs the CI job of .github/workflows/ci.yml with act, on a plain clone of the committed HEAD.
 # Always runs; a green run is recorded, so pre-push skips that state.
-# Needs act and Docker. Takes the test lock itself, so do not call it under lockf.
+# Needs act, Docker and Node, and builds the runner image of tools/ci-image first.
+# Takes the test lock itself, so do not call it under lockf.
 # The job brings its own database on the port of the local one, which is stopped meanwhile.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
+image=csolar-act
 
 if [ "${1-}" != --locked ]; then
   common=$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)
@@ -35,7 +37,14 @@ database=$(compose ps --status running --quiet mariadb)
 [ -z "$database" ] || compose stop
 
 cd "$clone/cSolaR"
-act push --job check --rm --platform ubuntu-latest=catthehacker/ubuntu:act-latest
+
+# Unchanged versions come from Docker's build cache.
+playwright=$(node -p 'require("./package-lock.json").packages["node_modules/playwright"].version')
+ccsh=$(sed -n 's/.*codecharta-analysis@\([0-9.]*\).*/\1/p' .github/workflows/ci.yml)
+docker build --tag "$image" --build-arg "PLAYWRIGHT_VERSION=$playwright" \
+  --build-arg "CCSH_VERSION=$ccsh" tools/ci-image
+
+act push --job check --rm --platform "ubuntu-latest=$image" --pull=false
 
 cd "$root"
 key=$(green_key "$commit")
