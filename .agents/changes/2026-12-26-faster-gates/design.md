@@ -36,6 +36,7 @@ task starts with Gherkin scenarios in its own feature file, approved before code
 | [03](tasks/03-prepared-act-image.md) prepared `act` image | setup time of `act` | |
 | [04](tasks/04-check-groups-side-by-side.md) check groups side by side | time of one run | 02 |
 | [05](tasks/05-lock-per-checkout.md) lock per checkout, taken by `pre-push` | waiting between sessions | 01, 02 |
+| [06](tasks/06-drop-record-on-rerun.md) drop the record when a state is run again | a failed rerun staying "passed" | 01 |
 
 ## Interfaces
 
@@ -62,13 +63,17 @@ DB port    CSOLAR_DB_PORT, default 33060; act uses another
   clean = no uncommitted or untracked files (same exclusions)
   if clean and key is recorded:  skip, and say so
   else:                          run all checks
-                                 if green and clean: record key
+                                 if green, clean before and after,
+                                 and key unchanged: record key
   ```
 
 - **Reason:** One rule covers the same commit pushed twice and a documents-only push. No test
   reads a document.
 - **Trade-offs:** Changes the rule "There are no selective or benchmark runs". Images and licence
   files are not excluded: they are product files, and a test checks the licences.
+- **As built:** The key is taken before the run, so a commit made during the run is not recorded
+  as passed. A forced run or `ci-local.sh` run drops the record of the
+  state first and writes it again only on success (task 06).
 
 ### Where keys are kept
 
@@ -146,6 +151,9 @@ DB port    CSOLAR_DB_PORT, default 33060; act uses another
 - **Reason:** Removes most of the 55 to 60 s Chromium install. Estimate: `act` about 1.5 min.
 - **Trade-offs:** One more file to maintain. Rejected: a cache volume, which still installs the
   system packages on each run.
+- **As built:** `act` installs Chromium without `--with-deps` (14.0 s against 2.3 s), and runs
+  with `--pull=false`, so it also no longer refreshes `mariadb:10.11`. `ci-local.sh` needs Node
+  on the host.
 
 ## To solve during implementation
 

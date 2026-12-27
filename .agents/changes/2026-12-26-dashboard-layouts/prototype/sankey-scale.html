@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sankey band widths</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f5f6f8; --card: #fff; --text: #111; --muted: #6b6b6b; --house: #555; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #000; --card: #17181a; --text: #f2f2f2; --muted: #9a9a9a; --house: #a6a6a6; }
+  }
+  body { margin: 0; padding: 1rem; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, sans-serif; }
+  h2 { font-size: 1.05rem; margin: 2rem 0 0.25rem; }
+  p { margin: 0.25rem 0 0.75rem; max-width: 60rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+  figure { margin: 0; padding: 0.75rem; background: var(--card); border-radius: 12px; }
+  figcaption { font-weight: 700; margin-bottom: 0.5rem; }
+  svg { display: block; fill: var(--text); font-size: 12px; }
+  .note { color: var(--muted); }
+  fieldset { margin-top: 2rem; border: 1px solid var(--muted); border-radius: 12px; max-width: 40rem; }
+  label { display: block; padding: 0.3rem 0; }
+  textarea { width: 100%; box-sizing: border-box; font: inherit; }
+  button { font: inherit; padding: 0.5rem 1.5rem; margin-top: 0.5rem; }
+</style>
+
+<h1>3. "Sankey": what scale for the band widths?</h1>
+<p>Same three moments in each version. Widths are computed; labels and icons are simplified.</p>
+<div id="versions"></div>
+
+<form id="answer">
+  <fieldset>
+    <legend>3. Choose one</legend>
+    <label><input type="radio" name="q3" value="a" checked> a. Relative to the current total (as built, recommended)</label>
+    <label><input type="radio" name="q3" value="b"> b. Fixed kW scale</label>
+    <label><input type="radio" name="q3" value="c"> c. Fixed scale, relative at low power</label>
+    <label>Comment<textarea name="comment" rows="3"></textarea></label>
+    <button>Send</button>
+    <p id="result" role="status"></p>
+  </fieldset>
+</form>
+
+<script>
+const SPACE = 220;        // px of all bands together (relative), and of FULL watts (fixed)
+const FULL = 10000;       // W
+const LOW = 2000;         // W: below this total, version c is relative
+const MIN = 4;
+const GAP = 12;
+const LABEL = 62;
+
+const VERSIONS = [
+  { id: 'a', title: 'a. Relative to the current total (as built)', pxPerWatt: (total) => SPACE / total,
+    note: 'The picture always fills the same room. A small flow looks as wide as a large one.' },
+  { id: 'b', title: 'b. Fixed scale: 220 px = 10 kW', pxPerWatt: () => SPACE / FULL,
+    note: 'Widths compare over time. At night the bands are thin lines, several at the 4 px minimum.' },
+  { id: 'c', title: 'c. Fixed scale, relative below 2 kW total', pxPerWatt: (total) => SPACE / (total < LOW ? total : FULL),
+    note: 'Night stays readable, but the widths jump when the total crosses 2 kW.' },
+];
+
+const MOMENTS = [
+  { title: 'Mittag, 8,2 kW', paths: [['solar', 'house', 900], ['solar', 'car', 3700], ['solar', 'battery', 1600], ['solar', 'grid', 2000]] },
+  { title: 'Abend, 1,6 kW', paths: [['solar', 'house', 500], ['battery', 'house', 700], ['grid', 'house', 400]] },
+  { title: 'Nacht, 0,3 kW', paths: [['battery', 'house', 260], ['grid', 'house', 60]] },
+];
+
+const NODES = {
+  solar: ['Solar', '#d0191e'], house: ['Haus', 'var(--house)'], car: ['Auto', '#e07b00'],
+  battery: ['Batterie', '#17a01a'], grid: ['Netz', '#33b2c5'],
+};
+
+const kw = (watts) => (watts / 1000).toFixed(2).replace('.', ',') + ' kW';
+const sum = (list) => list.reduce((total, value) => total + value, 0);
+
+function picture(paths, pxPerWatt) {
+  const total = sum(paths.map((path) => path[2]));
+  const bands = paths.map(([from, to, watts]) => ({ from, to, watts, width: Math.max(MIN, watts * pxPerWatt(total)) }));
+  const columns = [0, 1].map((end) => Object.keys(NODES)
+    .map((name) => {
+      const own = bands.filter((band) => [band.from, band.to][end] === name);
+      const bar = sum(own.map((band) => band.width));
+      return { name, end, bar, watts: sum(own.map((band) => band.watts)), slot: Math.max(LABEL, bar) };
+    })
+    .filter((node) => node.bar));
+  const heightOf = (column) => sum(column.map((node) => node.slot)) + GAP * (column.length - 1);
+  const height = Math.max(...columns.map(heightOf));
+
+  const tops = [{}, {}];
+  let shapes = '';
+  for (const column of columns) {
+    let top = (height - heightOf(column)) / 2;
+    for (const { name, end, bar, watts, slot } of column) {
+      const [word, colour] = NODES[name];
+      const barTop = top + (slot - bar) / 2;
+      const x = end ? 268 : 52;
+      tops[end][name] = barTop;
+      shapes += `<rect x="${end ? 206 : 106}" y="${barTop}" width="8" height="${bar}" style="fill:${colour}"/>`
+        + `<text x="${x}" y="${top + slot / 2 - 4}" text-anchor="middle" font-weight="700">${kw(watts)}</text>`
+        + `<text x="${x}" y="${top + slot / 2 + 12}" text-anchor="middle">${word}</text>`;
+      top += slot + GAP;
+    }
+  }
+  for (const { from, to, width } of bands) {
+    const a = tops[0][from];
+    const b = tops[1][to];
+    tops[0][from] += width;
+    tops[1][to] += width;
+    shapes += `<path opacity="0.4" style="fill:${NODES[to][1]}" d="M114 ${a}C160 ${a} 160 ${b} 206 ${b}`
+      + `v${width}C160 ${b + width} 160 ${a + width} 114 ${a + width}Z"/>`;
+  }
+  return `<svg width="320" height="${height}" viewBox="0 0 320 ${height}">${shapes}</svg>`;
+}
+
+document.getElementById('versions').innerHTML = VERSIONS.map((version) => `
+  <h2>${version.title}</h2>
+  <p class="note">${version.note}</p>
+  <div class="row">${MOMENTS.map((moment) =>
+    `<figure><figcaption>${moment.title}</figcaption>${picture(moment.paths, version.pxPerWatt)}</figure>`).join('')}</div>`)
+  .join('');
+
+document.getElementById('answer').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  const comment = form.get('comment').trim();
+  const text = `3: ${form.get('q3')}${comment ? ` (${comment})` : ''}`;
+  const result = document.getElementById('result');
+  try {
+    await navigator.clipboard.writeText(text);
+    result.textContent = `Copied "${text}". Paste it into the chat.`;
+  } catch {
+    result.textContent = `Type this into the chat: ${text}`;
+  }
+});
+</script>
+</html>
