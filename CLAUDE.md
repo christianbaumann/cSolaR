@@ -8,11 +8,12 @@ Setup, hooks, limits and server configuration: see `README.md`.
 
 No build step. Database tests and `pre-push` need `docker compose up -d --wait`
 (`docker compose down` when done; the instance is shared by all worktrees). `tests/python/test_publish.py`
-also runs the site on Apache in Docker (`tests/hosting/`).
+also runs the site on Apache in Docker (`tests/hosting/`). `pre-push` skips a file state that passed
+before (`README.md` "Development setup"); `CSOLAR_FULL=1` forces a run.
 
 | Purpose | All | Single test |
 |---|---|---|
-| Everything, as CI does | `.githooks/pre-push` | |
+| Everything, as CI does | `CSOLAR_FULL=1 .githooks/pre-push` | |
 | The CI job itself, under `act` | `tools/ci-local.sh` (committed `HEAD`) | |
 | pytest | `uv run pytest` | `uv run pytest tests/python/test_contract.py::test_schema_is_well_formed`, `-k rejected` |
 | PHPUnit unit | `vendor/bin/phpunit` | `vendor/bin/phpunit --filter testReadsAValue` |

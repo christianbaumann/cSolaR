@@ -23,7 +23,8 @@ Each task folder `.agents/changes/<change>/` gets one feature branch and one pul
 
 ### Gates
 
-All tests run on this Mac, UI tests included. There are no selective or benchmark runs.
+All tests run on this Mac, UI tests included. There are no selective or benchmark runs; a file state
+that passed every check is not checked again (`README.md` "Development setup").
 
 - The gate of a push is `.githooks/pre-push`, which runs on the checked-out tree. Push a branch
   from the worktree that has it checked out.

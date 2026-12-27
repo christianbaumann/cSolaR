@@ -381,9 +381,16 @@ The last but one command activates the hooks, once per clone:
 | `pre-commit` | lint, fast test and limit failures, for the kinds of files staged |
 | `pre-push` | any failure of all checks, browser tests included; needs the database and Docker |
 
-Run all checks by hand with `.githooks/pre-push`; CI runs the same script plus dependency audits.
+`pre-push` runs nothing when the checked-out files passed before, and says so. A state is the
+committed files without `*.md` and `.agents/`; uncommitted or untracked files besides those force a
+run. Passed states are kept in `.git/green/`, shared by all worktrees, without expiry. Tool versions
+and git-ignored files are not part of a state: after an upgrade, force a run with `CSOLAR_FULL=1`.
+
+Run all checks by hand with `CSOLAR_FULL=1 .githooks/pre-push`; CI runs the same script plus
+dependency audits.
 `tools/ci-local.sh` runs that CI job on this computer with [act](https://github.com/nektos/act), on
-the committed `HEAD`; it stops the local database meanwhile and starts it again.
+the committed `HEAD`; it stops the local database meanwhile and starts it again. It always runs,
+and a green run counts for `pre-push`.
 The database listens on `127.0.0.1:33060`, the browser tests use port 8765 (`CSOLAR_WEB_PORT`).
 The hosting tests run the published site on Apache and PHP in Docker
 ([`tests/hosting/`](tests/hosting/)), which reaches that database through the Docker host.
