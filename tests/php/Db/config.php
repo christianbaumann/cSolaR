@@ -1,8 +1,10 @@
 <?php
 
-// The throwaway database of docker-compose.yml.
-return [
-    'db_dsn' => 'mysql:host=127.0.0.1;port=33060;dbname=csolar_test;charset=utf8mb4',
-    'db_user' => 'csolar',
-    'db_password' => 'csolar-test',
-];
+// The throwaway database of docker-compose.yml, one per checkout; created when missing.
+
+require_once __DIR__ . '/TestDatabase.php';
+
+$settings = cSolaR\Tests\Db\TestDatabase::settings();
+cSolaR\Tests\Db\TestDatabase::create($settings);
+
+return $settings;

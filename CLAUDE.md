@@ -7,7 +7,7 @@ Setup, hooks, limits and server configuration: see `README.md`.
 ## Commands
 
 No build step. Database tests and `pre-push` need `docker compose up -d --wait`
-(`docker compose down` when done; the instance is shared by all worktrees). `tests/python/test_publish.py`
+(the instance is shared by all worktrees; `docker compose down` only when no other one runs tests). `tests/python/test_publish.py`
 also runs the site on Apache in Docker (`tests/hosting/`). `pre-push` skips a file state that passed
 before (`README.md` "Development setup"); `CSOLAR_FULL=1` forces a run. A forced or `ci-local.sh`
 run that does not succeed takes the pass back.
@@ -80,7 +80,8 @@ Assistant statistics (`tools/gapfill/`, reuses both); the rest of this is the fr
 - Per slice: Gherkin scenarios approved by the user before code, then test first. No test retries.
 - Browser scenarios are tagged `@web` (steps in `tests/e2e/steps`, login and navigation in
   `shared.js`). Untagged feature files run with pytest-bdd from `tests/python`. Playwright serves a
-  copy of `web/` with the test database, so it needs the database too.
+  copy of `web/` with its test database, so it needs the database too.
 - Tests that need the database: `@db` on the feature (pytest), `tests/php/Db` (PHPUnit). `pre-commit`
-  skips them. They recreate the tables in the shared `csolar_test`, so do not run two at once.
+  skips them. Each checkout and suite (pytest, PHPUnit, Playwright) has its own database
+  (`README.md`); runs of the same suite in one checkout recreate the same tables, so not two at once.
 - Gitmoji commit subjects. One commit per slice including docs.

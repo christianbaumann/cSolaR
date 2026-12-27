@@ -392,13 +392,18 @@ push runs every check. A forced `pre-push` with uncommitted work records nothing
 Run all checks by hand with `CSOLAR_FULL=1 .githooks/pre-push`; CI runs the same script plus
 dependency audits.
 `tools/ci-local.sh` runs that CI job on this computer with [act](https://github.com/nektos/act), on
-the committed `HEAD`; it stops the local database meanwhile and starts it again. It always runs,
+the committed `HEAD`; the job has ports of its own, so the local database stays up. It always runs,
 and only a green run counts for `pre-push`. The job runs on
 the image of [`tools/ci-image/`](tools/ci-image/Dockerfile), `act`'s image plus Chromium and `ccsh`.
 The script builds it, and Docker's cache reuses it until the Playwright version in
 `package-lock.json` or the `ccsh` version in `ci.yml` changes. It does not refresh `act`'s image or
 the database image: `docker pull catthehacker/ubuntu:act-latest` and `docker pull mariadb:10.11` do.
-The database listens on `127.0.0.1:33060`, the browser tests use port 8765 (`CSOLAR_WEB_PORT`).
+
+One MariaDB container serves all checkouts on `127.0.0.1:33060` (`CSOLAR_DB_PORT` tells the tests
+another port). Each checkout and suite has its own database, created when missing:
+`csolar_test_<first 8 hex of sha1(checkout path)>_{pytest|phpunit|e2e}`. The browser tests use a port
+between 20000 and 29999 from the same hash; `CSOLAR_WEB_PORT` overrides it. Databases of removed
+checkouts go away when the container is recreated.
 The hosting tests run the published site on Apache and PHP in Docker
 ([`tests/hosting/`](tests/hosting/)), which reaches that database through the Docker host.
 

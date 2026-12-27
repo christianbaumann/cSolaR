@@ -1,6 +1,8 @@
 """The website under test: a copy of web/ behind `php -S`, with the test database."""
 
+import hashlib
 import json
+import os
 import shutil
 import socket
 import subprocess
@@ -12,19 +14,41 @@ from pathlib import Path
 
 import pymysql
 
-ROOT = Path(__file__).parents[2]
+# Resolved: a checkout reached through a link is the same checkout.
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def database_name(suite, checkout=ROOT):
+    """One database per checkout and suite; tests/php/Db/TestDatabase.php hashes alike."""
+    digest = hashlib.sha1(str(checkout).encode()).hexdigest()[:8]
+    return f"csolar_test_{digest}_{suite}"
+
+
 # Matches docker-compose.yml.
-DATABASE = {"host": "127.0.0.1", "port": 33060, "user": "csolar", "password": "csolar-test"}
-NAME = "csolar_test"
+DATABASE = {"host": "127.0.0.1", "user": "csolar", "password": "csolar-test"}
+DATABASE["port"] = int(os.environ.get("CSOLAR_DB_PORT") or 33060)
+# playwright.config.js sets the suite of the browser tests.
+NAME = database_name(os.environ.get("CSOLAR_SUITE") or "pytest")
 TABLES = ("live", "buckets", "days")
 ACCOUNT_TABLES = ("users", "sessions", "login_failures", "preferences")
 TIMEOUT = 10
 
 
-def connect():
+def open_connection(database=None):
     return pymysql.connect(
-        **DATABASE, database=NAME, autocommit=True, connect_timeout=TIMEOUT, read_timeout=TIMEOUT
+        **DATABASE,
+        database=database,
+        autocommit=True,
+        connect_timeout=TIMEOUT,
+        read_timeout=TIMEOUT,
     )
+
+
+def connect(name=NAME):
+    """Creates the database when it is missing."""
+    with open_connection() as server, server.cursor() as cursor:
+        cursor.execute(f"CREATE DATABASE IF NOT EXISTS `{name}`")
+    return open_connection(name)
 
 
 def reset_tables(connection):

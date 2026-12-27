@@ -3,7 +3,7 @@
 # Always runs; only a green run leaves the state recorded, so that pre-push skips it.
 # Needs act, Docker and Node, and builds the runner image of tools/ci-image first.
 # Takes the test lock itself, so do not call it under lockf.
-# The job brings its own database on the port of the local one, which is stopped meanwhile.
+# The job gets ports of its own, so the local database and its test runs go on.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -14,17 +14,8 @@ if [ "${1-}" != --locked ]; then
   exec lockf -k "$common/tests.lock" "$root/tools/ci-local.sh" --locked
 fi
 
-compose() {
-  docker compose -f "$root/docker-compose.yml" "$@"
-}
-
 clone=$(mktemp -d)
-database=
-restore() {
-  rm -rf "$clone"
-  [ -z "$database" ] || compose start --wait
-}
-trap restore EXIT
+trap 'rm -rf "$clone"' EXIT
 
 . "$root/.githooks/green.sh"
 commit=$(git -C "$root" rev-parse HEAD)
@@ -35,9 +26,6 @@ key=$(cd "$root" && green_key "$commit")
 git clone --quiet --no-checkout "$root" "$clone/cSolaR"
 git -C "$clone/cSolaR" checkout --quiet --detach "$commit"
 
-database=$(compose ps --status running --quiet mariadb)
-[ -z "$database" ] || compose stop
-
 cd "$clone/cSolaR"
 
 # Unchanged versions come from Docker's build cache.
@@ -46,7 +34,8 @@ ccsh=$(sed -n 's/.*codecharta-analysis@\([0-9.]*\).*/\1/p' .github/workflows/ci.
 docker build --tag "$image" --build-arg "PLAYWRIGHT_VERSION=$playwright" \
   --build-arg "CCSH_VERSION=$ccsh" tools/ci-image
 
-act push --job check --rm --platform "ubuntu-latest=$image" --pull=false
+act push --job check --rm --platform "ubuntu-latest=$image" --pull=false \
+  --var CSOLAR_DB_PORT=33061 --var CSOLAR_WEB_PORT=8766
 
 cd "$root"
 green_store "$key"

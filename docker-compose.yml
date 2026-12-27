@@ -1,4 +1,4 @@
-# Local test database only. The credentials match tests/php/Db/config.php.
+# Local test database only. The credentials match tests/php/Db/TestDatabase.php.
 name: csolar-test
 services:
   mariadb:
@@ -10,6 +10,10 @@ services:
       MARIADB_RANDOM_ROOT_PASSWORD: "1"
     ports:
       - "127.0.0.1:33060:3306"
+    # Inline, not a mounted file: a path differs per worktree and would recreate the container.
+    configs:
+      - source: grant
+        target: /docker-entrypoint-initdb.d/grant.sql
     tmpfs:
       - /var/lib/mysql
     healthcheck:
@@ -17,3 +21,8 @@ services:
       interval: 2s
       timeout: 5s
       retries: 30
+configs:
+  grant:
+    # Each checkout and suite creates its own database.
+    content: |
+      GRANT ALL PRIVILEGES ON `csolar\_test\_%`.* TO 'csolar'@'%';
