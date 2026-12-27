@@ -1,5 +1,6 @@
 ---
 id: 04
+status: done
 dependencies:
 - 02
 ---
@@ -17,18 +18,21 @@ dependencies:
 
 ## Work
 
-* [ ] Write the Gherkin scenarios and get the user's approval before code
-* [ ] Run `ccsh gate` and the hosting image build first, then these groups at the same time: ruff + pytest, phpstan + PHPUnit, eslint + node:test, Playwright
-* [ ] Collect the output per group and print it as a whole; keep the time limits
-* [ ] Fail when any group fails, after all have ended; leave no process behind on interrupt
-* [ ] Keep `pre-commit` unchanged
-* [ ] Test first; update the documents
+* [x] Write the Gherkin scenarios and get the user's approval before code
+* [x] Run `ccsh gate` and the hosting image build first, then these groups at the same time: ruff + pytest, phpstan + PHPUnit, eslint + node:test, Playwright
+* [x] Collect the output per group and print it as a whole; keep the time limits
+* [x] Fail when any group fails, after all have ended; leave no process behind on interrupt
+* [x] Keep `pre-commit` unchanged
+* [x] Test first; update the documents
 
 ## Verification
 
-* [ ] A failing group makes the push fail and its output is readable
-* [ ] Two failing groups are both reported
-* [ ] Five `pre-push` runs in a row are green; else Playwright runs alone after the other groups
-* [ ] Wall time before and after is stated in the PR
-* [ ] `ci-local.sh` is green
-* [ ] Relevant repository tests and lints pass, `ccsh gate` included
+* [x] A failing group makes the push fail and its output is readable
+* [x] Two failing groups are both reported
+* [x] Five `pre-push` runs in a row are green; else Playwright runs alone after the other groups
+* [-] Wall time before and after is stated in the PR
+* [x] `ci-local.sh` is green
+* [x] Relevant repository tests and lints pass, `ccsh gate` included
+
+**Notes:** Merged as `f1cabd3`. Five green `pre-push` runs in a row (139 to 226 s); `ci-local.sh`
+green in 248 s. Back to back, old against new: 300/204, 299/139, 315/153 s, under load.

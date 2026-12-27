@@ -105,6 +105,9 @@ DB port    CSOLAR_DB_PORT, default 33060; act uses another
 - **Trade-offs:** A new file name, because a caller that still wraps `git push` in
   `lockf … tests.lock` would otherwise wait for itself. Rejected: lock in the hook before the
   databases are separate (the suites still share data then). Until task 05, a skipped push waits.
+- **As built:** `perl` `flock` takes the lock on macOS and Linux, as Linux has no `lockf`. It
+  blocks and is blocked by `lockf -k gate.lock`. Checks do not inherit it. A push that waited asks
+  again whether the state has passed.
 
 ### One database per worktree and suite
 
@@ -146,6 +149,9 @@ DB port    CSOLAR_DB_PORT, default 33060; act uses another
   the other groups.
 - **Reason:** No test retries in this project.
 - **Trade-offs:** Rejected: higher time limits, because they hide faults.
+- **As built:** Five green runs in a row, so Playwright stays parallel. Back-to-back runs on a
+  loaded machine went from about 300 s to 139 to 204 s; "a little over 1 min" was not reached, as
+  Playwright alone took 2 to 4 min there.
 
 ### Prepared runner image for act
 
