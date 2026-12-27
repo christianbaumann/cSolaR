@@ -29,11 +29,6 @@
     var(--wire) 267px 44px / 2px 44px no-repeat;
 }
 
-/* A number's box reaches below its line: keeps the word under it clear. */
-[data-layout='bus'] .flow-word {
-  margin-top: 2px;
-}
-
 /* Above the bus the texts stand over the circle, and the circles share one line. */
 [data-layout='bus'] .flow-node[data-node='solar'],
 [data-layout='bus'] .flow-node[data-node='grid'] {

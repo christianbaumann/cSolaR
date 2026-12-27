@@ -7,6 +7,7 @@ import { Given, Then, When } from './fixtures.js';
 // The token tests/e2e/serve.py configures.
 const TOKEN = 'unused';
 const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
 const POLL_MS = 15_000;
 const FIELDS = { solar: 'pv', grid: 'grid', battery: 'battery' };
 const NODES = { 'the house': 'Haus', 'the grid': 'Netz', 'the battery': 'Batterie' };
@@ -91,10 +92,16 @@ Given('the house had sent {int} W of solar power {int} minutes ago', async ({ re
 Given('the car had just been charging with {int} W at {int} %', async ({ request, account }, power, soc) =>
   send(request, account, { car: { connected: true, charging: true, power, soc } }));
 
-Given('the car had shown {int} % an hour ago', async ({ request, account }, soc) => {
-  await send(request, account, { car: { connected: true, charging: false, power: 0, soc } }, 60 * MINUTE);
+async function showCharge(request, account, soc, ago) {
+  await send(request, account, { car: { connected: true, charging: false, power: 0, soc } }, ago);
   account.socTime = account.carTime;
-});
+}
+
+Given('the car had shown {int} % an hour ago', async ({ request, account }, soc) =>
+  showCharge(request, account, soc, 60 * MINUTE));
+
+Given('the car had shown {int} % yesterday', async ({ request, account }, soc) =>
+  showCharge(request, account, soc, DAY));
 
 Given('the car had just been unplugged', async ({ request, account }) =>
   send(request, account, { car: { connected: false, charging: false, power: 0 } }));
@@ -265,4 +272,43 @@ function overlaps(boxes) {
 
 Then('no text of the flow picture will overlap another', async ({ page }) => {
   expect(overlaps(await picture(page).evaluate(textBoxes))).toEqual([]);
+});
+
+// Runs in the browser: the line boxes cut to the height of the digits. A line box has room below them
+// which shows nothing.
+const inked = (element, boxes) => {
+  const context = element.ownerDocument.createElement('canvas').getContext('2d');
+  context.font = element.ownerDocument.defaultView.getComputedStyle(element).font;
+  const digits = context.measureText('0123456789');
+
+  return boxes.map((box) => {
+    const baseline = box.top + digits.fontBoundingBoxAscent;
+
+    return { ...box, top: baseline - digits.actualBoundingBoxAscent, bottom: baseline + digits.actualBoundingBoxDescent };
+  });
+};
+
+// Runs in the browser: the boxes which reach the line of a round ring, its border.
+function onRing(ring, boxes) {
+  const { left, top, width } = ring.getBoundingClientRect();
+  const radius = width / 2;
+  const [x, y] = [left + radius, top + radius];
+  const inner = radius - parseFloat(ring.ownerDocument.defaultView.getComputedStyle(ring).borderTopWidth);
+
+  return boxes.filter((box) => {
+    const nearest = Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom));
+    const farthest = Math.hypot(Math.max(x - box.left, box.right - x), Math.max(y - box.top, box.bottom - y));
+
+    return nearest < radius && farthest > inner;
+  });
+}
+
+Then('the ring will not cross the date of the charge level', async ({ page, account }) => {
+  const ring = picture(page).locator('.flow-ring');
+  const level = node(page, 'Auto').locator('.flow-level.dated');
+  await expect(ring).toBeVisible();
+  await expect(level).toBeVisible();
+  await expect(level).toContainText(shownTime(account.socTime));
+  const boxes = await level.evaluate(inked, await level.evaluate(textBoxes));
+  expect(await ring.evaluate(onRing, boxes)).toEqual([]);
 });

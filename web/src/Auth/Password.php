@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace cSolaR\Auth;
 
+use Closure;
+
 /** Passwords are taken as typed, never trimmed or normalised. */
 final class Password
 {
@@ -27,10 +29,11 @@ final class Password
         return password_hash($password, PASSWORD_BCRYPT, ['cost' => self::COST]);
     }
 
-    public static function matches(mixed $typed, ?string $hash): bool
+    public static function matches(mixed $typed, ?string $hash, ?Closure $verify = null): bool
     {
         $usable = is_string($typed) && self::isUsable($typed);
-        $verified = password_verify($usable ? $typed : '', $hash ?? self::UNKNOWN_HASH);
+        $verify ??= password_verify(...);
+        $verified = $verify($usable ? $typed : '', $hash ?? self::UNKNOWN_HASH);
 
         return $usable && $hash !== null && $verified;
     }

@@ -4,29 +4,45 @@
   height: 400px;
 }
 
+/* Above the two upper circles the texts stand over them, and the circles share one line. */
+[data-layout='direct'] .flow-node:is([data-node='solar'], [data-node='grid']) {
+  top: 0;
+  height: 106px;
+  justify-content: flex-end;
+}
+
+[data-layout='direct'] .flow-node:is([data-node='solar'], [data-node='grid']) .flow-power {
+  order: -2;
+}
+
+[data-layout='direct'] .flow-node:is([data-node='solar'], [data-node='grid']) .flow-word {
+  order: -1;
+  margin-bottom: 2px;
+}
+
 [data-layout='direct'] .flow-node[data-node='solar'] {
-  top: 40px;
   left: 12px;
 }
 
 [data-layout='direct'] .flow-node[data-node='grid'] {
-  top: 40px;
   left: 244px;
 }
 
-[data-layout='direct'] .flow-node[data-node='house'] {
-  top: 120px;
-  left: 128px;
+[data-layout='direct'] .flow-node:is([data-node='battery'], [data-node='car']) {
+  top: 228px;
 }
 
 [data-layout='direct'] .flow-node[data-node='battery'] {
-  top: 268px;
   left: 12px;
 }
 
 [data-layout='direct'] .flow-node[data-node='car'] {
-  top: 268px;
   left: 244px;
+}
+
+[data-layout='direct'] .flow-node[data-node='house'] {
+  top: 298px;
+  left: 128px;
 }
 
 [data-layout='direct'] .direct-paths {

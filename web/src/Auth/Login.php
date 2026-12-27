@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace cSolaR\Auth;
 
+use Closure;
 use DateTimeImmutable;
 
 final readonly class Login
 {
-    public function __construct(private Accounts $accounts, private Attempts $attempts)
-    {
+    /** `$verify` stands for password_verify, so that a test sees the check. */
+    public function __construct(
+        private Accounts $accounts,
+        private Attempts $attempts,
+        private ?Closure $verify = null,
+    ) {
     }
 
     public function attempt(mixed $name, mixed $password, string $client, DateTimeImmutable $now): LoginResult
@@ -25,7 +30,7 @@ final readonly class Login
         if (!$this->attempts->admit($client, $now)) {
             return LoginOutcome::Blocked;
         }
-        if (!Password::matches($password, $account?->passwordHash)) {
+        if (!Password::matches($password, $account?->passwordHash, $this->verify)) {
             return LoginOutcome::Wrong;
         }
         $this->attempts->clear($client);
