@@ -11,11 +11,11 @@
   justify-content: flex-end;
 }
 
-[data-layout='direct'] .flow-node:is([data-node='solar'], [data-node='grid']) .flow-power {
+[data-layout='direct'] .flow-node:is([data-node='solar'], [data-node='grid']) .flow-word {
   order: -2;
 }
 
-[data-layout='direct'] .flow-node:is([data-node='solar'], [data-node='grid']) .flow-word {
+[data-layout='direct'] .flow-node:is([data-node='solar'], [data-node='grid']) .flow-power {
   order: -1;
   margin-bottom: 2px;
 }
