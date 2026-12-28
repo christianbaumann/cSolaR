@@ -140,8 +140,8 @@
   font-size: 0.7rem;
 }
 
-/* Below the battery, which is read first. */
-.flow-node[data-node='battery'] .flow-level {
+/* Below the icon, which is read first. */
+.flow-node:is([data-node='battery'], [data-node='car']) .flow-level {
   top: 45px;
 }
 
